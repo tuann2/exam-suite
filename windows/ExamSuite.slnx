@@ -1,0 +1,10 @@
+<Solution>
+  <!-- Mọi project của bản Windows. Project giao diện (WinUI) chỉ build trên Windows; ExamSuite.Portable.slnx là phần
+       build và test được trên mọi hệ điều hành (plan-windows-v1.md Phần 2). -->
+  <Folder Name="/src/">
+    <Project Path="src/ExamSuite.Core/ExamSuite.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ExamSuite.Core.Tests/ExamSuite.Core.Tests.csproj" />
+  </Folder>
+</Solution>

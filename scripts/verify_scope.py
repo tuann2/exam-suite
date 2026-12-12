@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Mức kiểm của scripts/verify_local.sh theo file đổi so với merge-base(origin/main, HEAD) (Nt0 chốt 2026-10-22).
 
-  none  chỉ android/** và tài liệu: không có bước macOS nào bị ảnh hưởng. verify_local.sh chỉ kiểm danh tính git rồi ghi
-        status (bằng chứng phần Android là check `android` của CI và `local/verify-android`, review-and-merge.md mục 2).
+  none  chỉ android/**, windows/** và tài liệu: không có bước macOS nào bị ảnh hưởng. verify_local.sh chỉ kiểm danh tính
+        git rồi ghi status (bằng chứng phần Android là check `android` của CI và `local/verify-android`, phần Windows là
+        check `windows` của CI, review-and-merge.md mục 2; ADR 0015).
   core  thêm oracle và test của lõi Swift mà chỉ ExamKit cùng script đọc (fixtures/invalid-json, vectors, packages,
         expected-verdicts.json, schema/, Packages/ExamKit/Tests, script kiểm đề): check.sh --core trên macOS và Linux.
   full  mọi thứ khác (code app, lõi Swift, fixtures/exams và fixtures/invalid mà test giao diện cũng đọc, script, project,
@@ -26,7 +27,8 @@ import tempfile
 from pathlib import Path
 
 # Không ảnh hưởng bước macOS nào. Tài liệu chỉ là Markdown; docs/install.md vào DMG nhưng verify_local.sh không đóng DMG.
-NEUTRAL = ["android/*", "docs/*", "AGENTS.md", "CLAUDE.md", ".github/workflows/android.yml"]
+NEUTRAL = ["android/*", "windows/*", "docs/*", "AGENTS.md", "CLAUDE.md", ".github/workflows/android.yml",
+           ".github/workflows/windows.yml"]
 # Chỉ lõi Swift (ExamKit/ExamFile và test của chúng) cùng script Python đọc; test giao diện ExamFeatures không đọc.
 CORE = [
     "fixtures/invalid-json/*", "fixtures/vectors/*", "fixtures/packages/*", "fixtures/expected-verdicts.json",
@@ -51,7 +53,7 @@ def scope(files: list[str]) -> tuple[str, str]:
     worst = max(levels.values(), key=LEVELS.index)
     examples = [f for f, lv in levels.items() if lv == worst][:3]
     more = "" if sum(lv == worst for lv in levels.values()) <= 3 else ", …"
-    why = {"none": "chỉ android/ và tài liệu", "core": "oracle/test lõi Swift", "full": "chạm phần macOS"}[worst]
+    why = {"none": "chỉ android/, windows/ và tài liệu", "core": "oracle/test lõi Swift", "full": "chạm phần macOS"}[worst]
     return worst, f"{why}: {', '.join(examples)}{more}"
 
 
@@ -105,6 +107,8 @@ def self_test() -> list[str]:
     cases = {
         ("android/core/src/main/kotlin/X.kt", "docs/plans/active/android-v1.md", "AGENTS.md"): "none",
         ("android/app/build.gradle.kts", ".github/workflows/android.yml"): "none",
+        ("windows/src/ExamSuite.Core/Model/Model.cs", ".github/workflows/windows.yml", "docs/product/windows.md"): "none",
+        ("windows/Directory.Packages.props", "android/x.kt"): "none",
         ("android/core/X.kt", "fixtures/invalid-json/nan.json", "Packages/ExamKit/Tests/ExamFileTests/A.swift"): "core",
         ("fixtures/vectors/composer.json", "schema/exam-v1.schema.json", "scripts/validate_exam.py"): "core",
         # Đối chứng âm: những file sau phải là full dù đi cùng file nhẹ.
@@ -123,6 +127,9 @@ def self_test() -> list[str]:
         (".github/workflows/ci.yml",): "full",
         ("README.md",): "full",
         ("android-notes.md",): "full",
+        ("windows-notes.md",): "full",
+        ("windows/x.cs", "Packages/ExamKit/Sources/ExamFile/OEFReader.swift"): "full",
+        ("windows/x.cs", "fixtures/oef/co-ban.oef"): "full",
         (): "full",
     }
     failures = []

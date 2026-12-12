@@ -25,4 +25,7 @@ the active execution plan and do not require a separate decision.
 | [0013](0013-ios-swiftui-hanh-vi-macos.md) | Bản iOS: SwiftUI, hành vi theo bản macOS, dùng lại lõi và tầng dữ liệu Swift; package theo nền tảng (ExamFeatures chỉ macOS, SharedFeatures dùng chung, MobileFeatures chỉ iOS) | Accepted |
 | [0014](0014-doc-file-oef.md) | Đọc file `.oef` của Open Exam Suite (chỉ đọc, bản Protobuf): một hợp đồng chuyển đổi, bộ đọc Swift ở ExamFile và Kotlin ở `android/core`, oracle chung `fixtures/oef/`, id dẫn xuất | Accepted |
 
-Quyết định tiếp theo lấy số 0015.
+| [0015](0015-windows-dotnet-winui.md) | Bản Windows: C# .NET 10 + WinUI 3, hai bản app, lõi viết lại bằng C# (oracle chung), file tham chiếu tại chỗ, cùng repo `windows/`, CI theo PR cho `windows/` | Accepted |
+| [0016](0016-windows-thu-vien.md) | Thư viện của bản Windows: nền tảng Microsoft, SQLite, công cụ test; ngoài danh sách phải có ADR | Accepted |
+
+Quyết định tiếp theo lấy số 0017.

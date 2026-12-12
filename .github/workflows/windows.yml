@@ -1,0 +1,51 @@
+name: Windows
+
+# Kiểm windows/ trên runner Windows theo mỗi PR chạm windows/ hoặc oracle dùng chung (Nt0 chốt QW10 2026-12-12,
+# docs/product/plan-windows-v1.md Phần 4, ADR 0015). Check `windows` xanh trên SHA cuối là bằng chứng merge cho phần
+# luật repo + build + test của windows/. Không đổi workflow `CI` của macOS và `Android`. Tag phát hành Windows là
+# `windows-v*` (W5 thêm job đóng gói khi gắn tag).
+on:
+  pull_request:
+    paths:
+      - "windows/**"
+      - "fixtures/**"
+      - "schema/**"
+      - "Packages/SharedFeatures/Sources/LibraryData/Resources/Samples/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: windows/global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Cache NuGet
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('windows/Directory.Packages.props', 'windows/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Luật repo, build, test
+        shell: pwsh
+        run: windows/scripts/check_windows.ps1
+      - name: Báo cáo khi thất bại
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-results
+          path: windows/**/TestResults/
+          retention-days: 7
