@@ -83,7 +83,13 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
         khôi phục, khôi phục đúng nội dung và file gốc; Ctrl+W khi có thay đổi → Lưu ghi đúng file, nháp được dọn; Sửa từ
         Thư viện mở đúng file
   - [x] `check_windows.ps1` build và đóng `.zip` cả bản Admin
-  - [ ] Review độc lập (rủi ro cao: lưu file soạn đề, khôi phục sau crash); kéo thả trên cây đề và ảnh chưa thử bằng chuột thật
+  - [x] Review độc lập (AGY, 11 phát hiện, 2 chặn merge): đã sửa hết. Nháp ghi theo số thế hệ (ghi nền chậm không dựng lại
+        nháp cũ sau khi lưu hay ghi đè nháp mới); Hoàn tác về bản đã lưu thì xoá nháp; huỷ thoát giữ nháp của cửa sổ đã chọn
+        Không lưu; hộp thoại của một cửa sổ xếp hàng (`Ui.ShowDialogAsync`) và chống hỏi lặp; file mở kèm xử lý xong mới hỏi
+        khôi phục; `ReadWithMedia` một lượt giải nén; `info.json` ghi có thử lại, thiếu thì vẫn cứu nháp; kéo phần xuống cuối;
+        kéo thả ảnh lỗi không làm sập app; báo ảnh thiếu/sai tên trong khung ảnh; tên file gợi ý tránh tên thiết bị; không mở
+        hai cửa sổ cùng file khi khôi phục hay Lưu thành. Test 31 (`ExamSuite.Authoring.Tests`)
+  - [ ] Re-review; kéo thả trên cây đề và ảnh chưa thử bằng chuột thật
   - [ ] PR (sau khi #19 merge)
 - [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3
 

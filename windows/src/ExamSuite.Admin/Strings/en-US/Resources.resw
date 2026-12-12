@@ -73,6 +73,7 @@
   <data name="Question.ImageMissing" xml:space="preserve"><value>Image {0} isn't in the exam package. Choose the image again or remove it from the question.</value></data>
   <data name="Question.ImageBadName" xml:space="preserve"><value>Image {0} is misnamed (it must follow SHA-256), can't be used, and will be dropped on save; use Add/Replace Image… to add it again.</value></data>
   <data name="Question.ImageFromWeb" xml:space="preserve"><value>Only image files on this PC can be added. Save the image to your PC first.</value></data>
+  <data name="Question.ImageQuestionDeleted" xml:space="preserve"><value>The question was deleted while the image was being read; the image wasn't added.</value></data>
   <data name="Question.NewId" xml:space="preserve"><value>Assign New ID</value></data>
   <data name="Question.NewIdHint" xml:space="preserve"><value>This ID duplicates another row. A question given a new ID is no longer linked to past attempts.</value></data>
   <data name="Section.NewIdHint" xml:space="preserve"><value>This section's ID duplicates another row. Assign a new ID to fix it.</value></data>
@@ -117,6 +118,7 @@
   <data name="Close.DontSave" xml:space="preserve"><value>Don't Save</value></data>
   <data name="Save.Failed" xml:space="preserve"><value>Couldn't save the exam: {0}</value></data>
   <data name="Save.Done" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Save.OpenElsewhere" xml:space="preserve"><value>This file is open in another editing window. Close that window or choose a different name.</value></data>
   <data name="Open.Failed" xml:space="preserve"><value>Couldn't open “{0}”: {1}</value></data>
   <data name="Try.HasErrors" xml:space="preserve"><value>The exam still has {0} errors. Fix them before trying it.</value></data>
   <data name="EditError.TooManyOptions" xml:space="preserve"><value>The question already has 26 options (A–Z).</value></data>

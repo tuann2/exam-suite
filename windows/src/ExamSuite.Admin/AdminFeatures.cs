@@ -77,13 +77,24 @@ public sealed class AdminFeatures(string dataDirectory) : IAppExtensions
 
     public async Task<bool> ConfirmExitAsync()
     {
+        var asked = new List<AuthoringWindow>();
         foreach (var window in _windows.Where(w => w.Document.IsDirty).ToList())
         {
             window.Activate();
-            if (!await window.ConfirmCloseAsync()) return false;
+            asked.Add(window);
+            if (!await window.ConfirmCloseAsync())
+            {
+                // Huỷ thoát: cửa sổ đã chọn Không lưu vẫn mở, nháp của chúng phải được giữ.
+                foreach (var w in asked) w.CancelDiscard();
+                return false;
+            }
         }
         return true;
     }
+
+    /// <summary>File đang mở ở một cửa sổ soạn đề khác <paramref name="except"/>.</summary>
+    public bool IsOpenElsewhere(string path, AuthoringWindow except) =>
+        _windows.Any(w => w != except && w.Document.FilePath is { } p && LibraryStore.SamePath(p, path));
 
     public void CloseAll()
     {
@@ -162,7 +173,11 @@ public sealed class AdminFeatures(string dataDirectory) : IAppExtensions
             {
                 try
                 {
-                    var (doc, slot) = await Task.Run(() => Recovery.Restore(draft));
+                    // File gốc đang mở ở cửa sổ khác: khôi phục như đề chưa lưu, không gắn file (mỗi file một cửa sổ).
+                    var target = draft.OriginalPath is { } original && _windows.Any(w => w.Document.FilePath is { } p && LibraryStore.SamePath(p, original))
+                        ? draft with { OriginalPath = null }
+                        : draft;
+                    var (doc, slot) = await Task.Run(() => Recovery.Restore(target));
                     Show(doc, slot);
                 }
                 catch (Exception e) when (e is ExamFileError or IOException or UnauthorizedAccessException)

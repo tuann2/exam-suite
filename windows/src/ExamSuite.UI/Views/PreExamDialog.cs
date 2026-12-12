@@ -143,6 +143,6 @@ public static class PreExamDialog
         Refresh();
         name.Loaded += (_, _) => name.Focus(FocusState.Programmatic);
 
-        return await dialog.ShowAsync() == ContentDialogResult.Primary && vm.CanStart ? vm.BuildRequest() : null;
+        return await Ui.ShowDialogAsync(dialog) == ContentDialogResult.Primary && vm.CanStart ? vm.BuildRequest() : null;
     }
 }

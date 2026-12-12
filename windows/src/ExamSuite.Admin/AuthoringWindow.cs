@@ -58,6 +58,7 @@ public sealed class AuthoringWindow : Window
     private bool _fromField;
     private bool _closeConfirmed;
     private bool _discardOnClose;
+    private bool _prompting;
     private bool _previewVisible = true;
     private TreeRow? _dragging;
     private TextBlock? _rowIssues;
@@ -283,13 +284,12 @@ public sealed class AuthoringWindow : Window
     private void OnDocumentChanged()
     {
         UpdateTitle();
+        _discardOnClose = false;
         _validateTimer.Stop();
         _validateTimer.Start();
-        if (Document.IsDirty)
-        {
-            _recoveryTimer.Stop();
-            _recoveryTimer.Start();
-        }
+        _recoveryTimer.Stop();
+        if (Document.IsDirty) _recoveryTimer.Start();
+        else _slot.Clear(); // Hoàn tác về đúng bản đã lưu: nháp cũ không còn gì để khôi phục.
         if (_fromField)
         {
             UpdateSelectedRowLabel();
@@ -334,11 +334,12 @@ public sealed class AuthoringWindow : Window
         if (!Document.IsDirty) return;
         var (exam, media) = Draft.ForSaving();
         var original = Document.FilePath;
+        var generation = _slot.NextGeneration();
         void Write()
         {
             try
             {
-                _slot.Write(exam, media, original);
+                _slot.Write(exam, media, original, generation);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
@@ -478,13 +479,24 @@ public sealed class AuthoringWindow : Window
 
     private async Task DeleteSectionAsync(int index)
     {
+        if (_prompting || index >= Exam.Sections.Count) return;
         var section = Exam.Sections[index];
         if (section.Questions.Count > 0)
         {
-            var answer = await Ui.ShowAsync(Content.XamlRoot, AdminLoc.S("Section.DeleteTitle"),
-                AdminLoc.F("Section.DeleteBody", section.Title, Loc.Culture.Number(section.Questions.Count)),
-                AdminLoc.S("Cmd.Delete"), close: Loc.S("Common.Cancel"), defaultButton: ContentDialogButton.Close);
-            if (answer != ContentDialogResult.Primary) return;
+            _prompting = true;
+            ContentDialogResult answer;
+            try
+            {
+                answer = await Ui.ShowAsync(Content.XamlRoot, AdminLoc.S("Section.DeleteTitle"),
+                    AdminLoc.F("Section.DeleteBody", section.Title, Loc.Culture.Number(section.Questions.Count)),
+                    AdminLoc.S("Cmd.Delete"), close: Loc.S("Common.Cancel"), defaultButton: ContentDialogButton.Close);
+            }
+            finally
+            {
+                _prompting = false;
+            }
+            // Đề có thể đã đổi trong lúc hỏi: chỉ xoá nếu dòng đó vẫn là phần vừa hỏi.
+            if (answer != ContentDialogResult.Primary || index >= Exam.Sections.Count || Exam.Sections[index].Id != section.Id) return;
         }
         Edit(d => d.RemoveSection(index), select: Exam.Sections.Count > 1 ? new TreeRow.SectionRow(Math.Max(0, index - 1)) : TreeRow.Exam);
     }
@@ -775,7 +787,8 @@ public sealed class AuthoringWindow : Window
         switch (target)
         {
             case TreeRow.SectionRow s:
-                destination = s.Index;
+                // Nửa trên dòng phần: trước phần đó; nửa dưới: sau phần đó (kéo được xuống cuối khi phần cuối chưa có câu).
+                destination = s.Index + (lower ? 1 : 0);
                 break;
             case TreeRow.QuestionRow q:
                 destination = q.Path.Section + 1;
@@ -783,7 +796,6 @@ public sealed class AuthoringWindow : Window
             default:
                 return;
         }
-        _ = lower;
         var final = destination > origin ? destination - 1 : destination;
         Edit(d => d.MoveSections([origin], destination), select: new TreeRow.SectionRow(final));
     }
@@ -1060,7 +1072,11 @@ public sealed class AuthoringWindow : Window
             _ = LoadInto(holder, bytes, 320);
             box.Children.Add(Ui.Secondary(image, 12));
         }
-        else if (question.Image is { } missing) box.Children.Add(Ui.Secondary(missing, 12));
+        else if (question.Image is { } missing)
+        {
+            var key = MediaNaming.IsValidPath(missing) ? "Question.ImageMissing" : "Question.ImageBadName";
+            box.Children.Add(Ui.Text(AdminLoc.F(key, missing), 13, brush: Ui.Resource("AppCriticalBrush")));
+        }
         else box.Children.Add(Ui.Secondary(AdminLoc.S("Question.NoImage"), 12));
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var id = question.Id;
@@ -1081,9 +1097,16 @@ public sealed class AuthoringWindow : Window
                     ShowNotice(AdminLoc.S("Question.ImageFromWeb"), InfoBarSeverity.Warning);
                 return;
             }
-            var items = await e.DataView.GetStorageItemsAsync();
-            if (items.OfType<StorageFile>().FirstOrDefault() is { } file && !string.IsNullOrEmpty(file.Path)) await AddImageAsync(file.Path, path, id);
-            else ShowNotice(AdminLoc.S("Question.ImageFromWeb"), InfoBarSeverity.Warning);
+            try
+            {
+                var items = await e.DataView.GetStorageItemsAsync();
+                if (items.OfType<StorageFile>().FirstOrDefault() is { } file && !string.IsNullOrEmpty(file.Path)) await AddImageAsync(file.Path, path, id);
+                else ShowNotice(AdminLoc.S("Question.ImageFromWeb"), InfoBarSeverity.Warning);
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or IOException)
+            {
+                ShowNotice(AdminLoc.S("Question.ImageFromWeb"), InfoBarSeverity.Warning);
+            }
         };
         panel.Children.Add(box);
         panel.Children.Add(FieldIssue(IssueField.Image, null, null));
@@ -1122,7 +1145,7 @@ public sealed class AuthoringWindow : Window
         var target = Draft.QuestionAt(path)?.Id == id ? path : Draft.PathOf(id);
         if (target is not { } at)
         {
-            ShowNotice(AdminLoc.S("EditError.Generic"), InfoBarSeverity.Warning);
+            ShowNotice(AdminLoc.S("Question.ImageQuestionDeleted"), InfoBarSeverity.Warning);
             return;
         }
         Edit(d => d.SetImage(at, bytes, Path.GetExtension(file)).Inverse, select: new TreeRow.QuestionRow(at));
@@ -1235,6 +1258,11 @@ public sealed class AuthoringWindow : Window
         {
             path = await AdminPickers.PickSaveLocationAsync(this, Document.SuggestedFileName());
             if (path is null) return false;
+            if (_features.IsOpenElsewhere(path, this))
+            {
+                ShowNotice(AdminLoc.S("Save.OpenElsewhere"), InfoBarSeverity.Error);
+                return false;
+            }
         }
         try
         {
@@ -1256,9 +1284,19 @@ public sealed class AuthoringWindow : Window
     public async Task<bool> ConfirmCloseAsync()
     {
         if (!Document.IsDirty) return true;
-        var answer = await Ui.ShowAsync(Content.XamlRoot, AdminLoc.F("Close.Title", DisplayName), AdminLoc.S("Close.Body"),
-            AdminLoc.S("Close.Save"), AdminLoc.S("Close.DontSave"), Loc.S("Common.Cancel"));
-        if (answer == ContentDialogResult.Primary) return await SaveAsync();
+        if (_prompting) return false;
+        _prompting = true;
+        ContentDialogResult answer;
+        try
+        {
+            answer = await Ui.ShowAsync(Content.XamlRoot, AdminLoc.F("Close.Title", DisplayName), AdminLoc.S("Close.Body"),
+                AdminLoc.S("Close.Save"), AdminLoc.S("Close.DontSave"), Loc.S("Common.Cancel"));
+            if (answer == ContentDialogResult.Primary) return await SaveAsync();
+        }
+        finally
+        {
+            _prompting = false;
+        }
         if (answer == ContentDialogResult.Secondary)
         {
             _discardOnClose = true;
@@ -1270,10 +1308,13 @@ public sealed class AuthoringWindow : Window
     /// <summary>Đóng từ menu/Ctrl+W: <c>Window.Close()</c> không phát <c>AppWindow.Closing</c>, nên hỏi lưu ở đây.</summary>
     private async Task RequestCloseAsync()
     {
-        if (!await ConfirmCloseAsync()) return;
+        if (_closeConfirmed || !await ConfirmCloseAsync()) return;
         _closeConfirmed = true;
         Close();
     }
+
+    /// <summary>Thoát app bị huỷ sau khi cửa sổ này đã chọn Không lưu: giữ nháp như cũ.</summary>
+    public void CancelDiscard() => _discardOnClose = false;
 
     public void CloseWithoutAsking()
     {
@@ -1285,6 +1326,7 @@ public sealed class AuthoringWindow : Window
     {
         if (_closeConfirmed || !Document.IsDirty) return;
         args.Cancel = true;
+        if (_prompting) return;
         if (await ConfirmCloseAsync())
         {
             _closeConfirmed = true;
@@ -1327,6 +1369,7 @@ public sealed class AuthoringWindow : Window
         catch (ExamFileError e)
         {
             ShowNotice(Messages.Error(e), InfoBarSeverity.Error);
+            if (e is ExamFileError.InvalidMediaPath or ExamFileError.MissingMedia) SetIssueListOpen(true);
             return;
         }
         await _features.Shell.TryExamAsync(path);

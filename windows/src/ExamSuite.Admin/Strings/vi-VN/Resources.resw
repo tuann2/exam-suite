@@ -73,6 +73,7 @@
   <data name="Question.ImageMissing" xml:space="preserve"><value>Ảnh {0} không có trong gói đề. Chọn lại ảnh hoặc xoá ảnh khỏi câu.</value></data>
   <data name="Question.ImageBadName" xml:space="preserve"><value>Ảnh {0} sai tên (phải theo SHA-256), không dùng được và sẽ bị bỏ khi lưu; dùng Thêm/Thay ảnh… để thêm lại.</value></data>
   <data name="Question.ImageFromWeb" xml:space="preserve"><value>Chỉ nhận ảnh là file trên máy. Lưu ảnh về máy trước rồi thêm.</value></data>
+  <data name="Question.ImageQuestionDeleted" xml:space="preserve"><value>Câu đã bị xoá trong lúc đọc ảnh; ảnh không được thêm.</value></data>
   <data name="Question.NewId" xml:space="preserve"><value>Cấp id mới</value></data>
   <data name="Question.NewIdHint" xml:space="preserve"><value>Id này trùng với dòng khác. Câu được cấp id mới không còn nối với lịch sử thi cũ.</value></data>
   <data name="Section.NewIdHint" xml:space="preserve"><value>Id của phần này trùng với dòng khác. Cấp id mới để sửa.</value></data>
@@ -117,6 +118,7 @@
   <data name="Close.DontSave" xml:space="preserve"><value>Không lưu</value></data>
   <data name="Save.Failed" xml:space="preserve"><value>Không lưu được đề: {0}</value></data>
   <data name="Save.Done" xml:space="preserve"><value>Đã lưu.</value></data>
+  <data name="Save.OpenElsewhere" xml:space="preserve"><value>File này đang mở ở một cửa sổ soạn đề khác. Đóng cửa sổ đó hoặc chọn tên khác.</value></data>
   <data name="Open.Failed" xml:space="preserve"><value>Không mở được “{0}”: {1}</value></data>
   <data name="Try.HasErrors" xml:space="preserve"><value>Đề còn {0} lỗi, sửa trước khi thử.</value></data>
   <data name="EditError.TooManyOptions" xml:space="preserve"><value>Câu đã có đủ 26 lựa chọn (A–Z), không thêm được nữa.</value></data>

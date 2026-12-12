@@ -46,7 +46,8 @@ public sealed class RecoveryStore(string directory)
                 TryDelete(dir);
                 continue;
             }
-            if (ReadInfo(Path.Combine(dir, InfoFile)) is not var (original, title, savedAt)) continue;
+            // info.json thiếu hay hỏng (tắt giữa hai lần ghi): vẫn cứu nháp, không gắn file gốc, tên lấy từ nháp.
+            var (original, title, savedAt) = ReadInfo(Path.Combine(dir, InfoFile)) ?? FallbackInfo(Path.Combine(dir, DraftFile));
             found.Add(new RecoveredDraft(id, dir, original, title, savedAt));
         }
         return found.OrderByDescending(d => d.SavedAt).ToList();
@@ -102,6 +103,19 @@ public sealed class RecoveryStore(string directory)
         }
     }
 
+    private static (string? Original, string Title, DateTimeOffset SavedAt) FallbackInfo(string draftPath)
+    {
+        var savedAt = new DateTimeOffset(File.GetLastWriteTimeUtc(draftPath), TimeSpan.Zero);
+        try
+        {
+            return (null, ExamPackageReader.Read(draftPath, ReadMode.Lenient).Exam.Title, savedAt);
+        }
+        catch (ExamFileError)
+        {
+            return (null, Path.GetFileName(Path.GetDirectoryName(draftPath)) ?? "", savedAt);
+        }
+    }
+
     private static (string? Original, string Title, DateTimeOffset SavedAt)? ReadInfo(string path)
     {
         try
@@ -120,11 +134,17 @@ public sealed class RecoveryStore(string directory)
     }
 }
 
-/// <summary>Thư mục nháp của một cửa sổ soạn đề. Ghi nháp chạy nền được (khoá nội bộ); <see cref="Discard"/> khi lưu/đóng sạch.</summary>
+/// <summary>
+/// Thư mục nháp của một cửa sổ soạn đề. Ghi nháp chạy nền được: mỗi lần chụp nội dung lấy một số thế hệ
+/// (<see cref="NextGeneration"/>); <see cref="Write"/> chỉ ghi khi số đó còn là mới nhất, và <see cref="Clear"/>,
+/// <see cref="Discard"/>, <see cref="Dispose"/> nâng thế hệ, nên một lần ghi nền chậm không bao giờ dựng lại nháp cũ sau
+/// khi đã lưu hay ghi đè nháp mới hơn.
+/// </summary>
 public sealed class RecoverySlot : IDisposable
 {
     private readonly object _gate = new();
     private FileStream? _lock;
+    private long _generation;
 
     internal RecoverySlot(string directory, FileStream lockStream)
     {
@@ -134,12 +154,21 @@ public sealed class RecoverySlot : IDisposable
 
     public string Directory { get; }
 
-    /// <summary>Ghi nháp: gói đầy đủ của đề lúc gọi (ảnh còn dùng) và info.json. Bỏ qua nếu thư mục đã bỏ.</summary>
-    public void Write(Exam exam, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> media, string? originalPath, DateTimeOffset? now = null)
+    /// <summary>Số thế hệ cho một lần chụp nội dung sắp ghi (gọi trên luồng chụp, trước khi đưa việc ghi ra nền).</summary>
+    public long NextGeneration()
+    {
+        lock (_gate) return ++_generation;
+    }
+
+    /// <summary>
+    /// Ghi nháp: gói đầy đủ của đề lúc chụp và info.json. Bỏ qua nếu thư mục đã bỏ hoặc <paramref name="generation"/> không
+    /// còn là lần chụp mới nhất. <c>true</c> nếu đã ghi.
+    /// </summary>
+    public bool Write(Exam exam, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> media, string? originalPath, long generation, DateTimeOffset? now = null)
     {
         lock (_gate)
         {
-            if (_lock is null) return;
+            if (_lock is null || generation != _generation) return false;
             ExamPackageWriter.WriteAtomically(exam, media, Path.Combine(Directory, RecoveryStore.DraftFile));
             using var buffer = new MemoryStream();
             using (var json = new Utf8JsonWriter(buffer))
@@ -152,26 +181,55 @@ public sealed class RecoverySlot : IDisposable
             }
             var info = Path.Combine(Directory, RecoveryStore.InfoFile);
             var temp = info + ".tmp";
-            File.WriteAllBytes(temp, buffer.ToArray());
-            File.Move(temp, info, overwrite: true);
+            try
+            {
+                File.WriteAllBytes(temp, buffer.ToArray());
+                MoveWithRetry(temp, info);
+            }
+            finally
+            {
+                TryDelete(temp);
+            }
+            return true;
         }
     }
 
-    /// <summary>Đề vừa lưu: xoá nháp nhưng giữ khoá (cửa sổ còn mở, sửa tiếp thì ghi nháp mới).</summary>
+    /// <summary>Đổi tên đè; trình diệt virus hay bộ đánh chỉ mục có thể giữ file trong chốc lát.</summary>
+    private static void MoveWithRetry(string source, string target)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                File.Move(source, target, overwrite: true);
+                return;
+            }
+            catch (Exception e) when (attempt < 20 && e is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(100);
+            }
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    /// <summary>Đề vừa lưu, hoặc Hoàn tác về đúng bản đã lưu: xoá nháp nhưng giữ khoá (cửa sổ còn mở).</summary>
     public void Clear()
     {
         lock (_gate)
         {
-            foreach (var name in new[] { RecoveryStore.DraftFile, RecoveryStore.InfoFile })
-            {
-                try
-                {
-                    File.Delete(Path.Combine(Directory, name));
-                }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-                {
-                }
-            }
+            _generation++;
+            TryDelete(Path.Combine(Directory, RecoveryStore.DraftFile));
+            TryDelete(Path.Combine(Directory, RecoveryStore.InfoFile));
         }
     }
 
@@ -180,6 +238,7 @@ public sealed class RecoverySlot : IDisposable
     {
         lock (_gate)
         {
+            _generation++;
             _lock?.Dispose();
             _lock = null;
             try
@@ -197,6 +256,7 @@ public sealed class RecoverySlot : IDisposable
     {
         lock (_gate)
         {
+            _generation++;
             _lock?.Dispose();
             _lock = null;
         }

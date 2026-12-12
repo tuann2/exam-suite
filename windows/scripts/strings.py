@@ -321,6 +321,7 @@ A: dict[str, tuple[str, str]] = {
     "Question.ImageMissing": ("Ảnh {0} không có trong gói đề. Chọn lại ảnh hoặc xoá ảnh khỏi câu.", "Image {0} isn't in the exam package. Choose the image again or remove it from the question."),
     "Question.ImageBadName": ("Ảnh {0} sai tên (phải theo SHA-256), không dùng được và sẽ bị bỏ khi lưu; dùng Thêm/Thay ảnh… để thêm lại.", "Image {0} is misnamed (it must follow SHA-256), can't be used, and will be dropped on save; use Add/Replace Image… to add it again."),
     "Question.ImageFromWeb": ("Chỉ nhận ảnh là file trên máy. Lưu ảnh về máy trước rồi thêm.", "Only image files on this PC can be added. Save the image to your PC first."),
+    "Question.ImageQuestionDeleted": ("Câu đã bị xoá trong lúc đọc ảnh; ảnh không được thêm.", "The question was deleted while the image was being read; the image wasn't added."),
     "Question.NewId": ("Cấp id mới", "Assign New ID"),
     "Question.NewIdHint": ("Id này trùng với dòng khác. Câu được cấp id mới không còn nối với lịch sử thi cũ.", "This ID duplicates another row. A question given a new ID is no longer linked to past attempts."),
     "Section.NewIdHint": ("Id của phần này trùng với dòng khác. Cấp id mới để sửa.", "This section's ID duplicates another row. Assign a new ID to fix it."),
@@ -368,6 +369,7 @@ A: dict[str, tuple[str, str]] = {
     "Close.DontSave": ("Không lưu", "Don't Save"),
     "Save.Failed": ("Không lưu được đề: {0}", "Couldn't save the exam: {0}"),
     "Save.Done": ("Đã lưu.", "Saved."),
+    "Save.OpenElsewhere": ("File này đang mở ở một cửa sổ soạn đề khác. Đóng cửa sổ đó hoặc chọn tên khác.", "This file is open in another editing window. Close that window or choose a different name."),
     "Open.Failed": ("Không mở được “{0}”: {1}", "Couldn't open “{0}”: {1}"),
     "Try.HasErrors": ("Đề còn {0} lỗi, sửa trước khi thử.", "The exam still has {0} errors. Fix them before trying it."),
     # Lỗi khi sửa

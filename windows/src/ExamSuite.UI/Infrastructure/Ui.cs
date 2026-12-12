@@ -127,6 +127,26 @@ public static class Ui
         return item;
     }
 
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<XamlRoot, SemaphoreSlim> DialogGates = new();
+
+    /// <summary>
+    /// Hiện hộp thoại; WinUI chỉ cho một <c>ContentDialog</c> mỗi cửa sổ cùng lúc (mở chồng thì ném lỗi), nên các hộp thoại
+    /// của cùng một cửa sổ xếp hàng lần lượt.
+    /// </summary>
+    public static async Task<ContentDialogResult> ShowDialogAsync(ContentDialog dialog)
+    {
+        var gate = DialogGates.GetValue(dialog.XamlRoot, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync();
+        try
+        {
+            return await dialog.ShowAsync();
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
     public static async Task<ContentDialogResult> ShowAsync(XamlRoot root, string title, object content, string primary, string? secondary = null, string? close = null, ContentDialogButton defaultButton = ContentDialogButton.Primary)
     {
         var dialog = new ContentDialog
@@ -139,7 +159,7 @@ public static class Ui
         };
         if (secondary is not null) dialog.SecondaryButtonText = secondary;
         if (close is not null) dialog.CloseButtonText = close;
-        return await dialog.ShowAsync();
+        return await ShowDialogAsync(dialog);
     }
 }
 

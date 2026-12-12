@@ -61,17 +61,18 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
         _library.Closed += (_, _) => ExitApp();
         _library.Activate();
         if (Store.RecoveredFrom is { } broken) _library.ShowNotice(Loc.F("Library.StoreRecovered", Path.GetFileName(broken)), InfoBarSeverity.Warning);
-        if (files.Count > 0) _ = AddFilesAsync(files);
         if (Extensions is not null && _library.Content is FrameworkElement root)
         {
-            // Hộp thoại cần XamlRoot của cửa sổ đã dựng xong.
-            void OnLoaded(object sender, RoutedEventArgs e)
+            // Hộp thoại cần XamlRoot của cửa sổ đã dựng xong; thêm file mở kèm rồi mới hỏi khôi phục nháp (lần lượt).
+            async void OnLoaded(object sender, RoutedEventArgs e)
             {
                 root.Loaded -= OnLoaded;
-                _ = Extensions.AttachAsync(this);
+                if (files.Count > 0) await AddFilesAsync(files);
+                await Extensions.AttachAsync(this);
             }
             root.Loaded += OnLoaded;
         }
+        else if (files.Count > 0) _ = AddFilesAsync(files);
     }
 
     private async void OnLibraryClosing(AppWindow sender, AppWindowClosingEventArgs args)
@@ -89,11 +90,22 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
     /// </summary>
     public async Task RequestExitAsync()
     {
-        if (_attempt is { HasUnsubmittedWork: true } attempt && !await attempt.ConfirmAbandonAsync()) return;
-        if (Extensions is { HasUnsavedWork: true } ext && !await ext.ConfirmExitAsync()) return;
+        if (_confirmingExit) return;
+        _confirmingExit = true;
+        try
+        {
+            if (_attempt is { HasUnsubmittedWork: true } attempt && !await attempt.ConfirmAbandonAsync()) return;
+            if (Extensions is { HasUnsavedWork: true } ext && !await ext.ConfirmExitAsync()) return;
+        }
+        finally
+        {
+            _confirmingExit = false;
+        }
         _exiting = true;
         _library?.Close();
     }
+
+    private bool _confirmingExit;
 
     public void RequestExit() => _ = RequestExitAsync();
 
@@ -139,6 +151,11 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
         }
         if (item is null) return;
         _library.Select(item);
+        if (!item.CanStart)
+        {
+            _library.ShowNotice(Messages.Status(item.Status.Kind) + (item.Status.Problem is { } p ? ": " + Messages.Problem(p) : ""), InfoBarSeverity.Warning);
+            return;
+        }
         StartPreExam(item, null);
     }
 

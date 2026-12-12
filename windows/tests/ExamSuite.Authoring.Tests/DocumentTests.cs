@@ -132,6 +132,61 @@ public sealed class DocumentTests : IDisposable
     }
 
     [Fact]
+    public void Ghi_nháp_chậm_không_dựng_lại_nháp_cũ_sau_khi_lưu_hay_ghi_đè_nháp_mới()
+    {
+        var store = new RecoveryStore(Temp("Recovery"));
+        using var slot = store.Claim(Guid.NewGuid());
+        var empty = new Dictionary<string, ReadOnlyMemory<byte>>();
+        var v1 = Build.Exam([Build.Section(1, Build.Question(1))]) with { Title = "V1" };
+        var v2 = v1 with { Title = "V2" };
+        var draft = Path.Combine(slot.Directory, RecoveryStore.DraftFile);
+
+        // Chụp V1 (ghi nền chưa chạy), rồi đề được lưu: Clear nâng thế hệ, lần ghi V1 đến muộn bị bỏ.
+        var old = slot.NextGeneration();
+        slot.Clear();
+        Assert.False(slot.Write(v1, empty, null, old));
+        Assert.False(File.Exists(draft));
+
+        // Hai lần chụp: lần cũ đến sau lần mới không ghi đè.
+        var first = slot.NextGeneration();
+        var second = slot.NextGeneration();
+        Assert.True(slot.Write(v2, empty, null, second));
+        Assert.False(slot.Write(v1, empty, null, first));
+        Assert.Equal("V2", ExamPackageReader.Read(draft, ReadMode.Lenient).Exam.Title);
+
+        // Sau Dispose (đóng cửa sổ) không ghi nữa.
+        var late = slot.NextGeneration();
+        slot.Dispose();
+        Assert.False(slot.Write(v1, empty, null, late));
+        Assert.Equal("V2", ExamPackageReader.Read(draft, ReadMode.Lenient).Exam.Title);
+    }
+
+    [Fact]
+    public void Nháp_thiếu_info_vẫn_được_cứu()
+    {
+        var store = new RecoveryStore(Temp("Recovery"));
+        var slot = store.Claim(Guid.NewGuid());
+        slot.Write(Build.Exam([Build.Section(1, Build.Question(1))]) with { Title = "Còn nháp" }, new Dictionary<string, ReadOnlyMemory<byte>>(), @"C:\x.exam", slot.NextGeneration());
+        slot.Dispose();
+        File.Delete(Path.Combine(slot.Directory, RecoveryStore.InfoFile));
+        var orphan = Assert.Single(store.FindOrphans());
+        Assert.Equal("Còn nháp", orphan.Title);
+        Assert.Null(orphan.OriginalPath);
+    }
+
+    [Fact]
+    public void Tên_file_gợi_ý_tránh_tên_thiết_bị_và_không_cắt_đôi_surrogate()
+    {
+        var doc = AuthoringDocument.New();
+        doc.Perform(d => d.SetTitle("nul"));
+        Assert.Equal("exam.exam", doc.SuggestedFileName());
+        doc.Perform(d => d.SetTitle(new string('a', 119) + "\U0001F600" + "bc"));
+        var name = Path.GetFileNameWithoutExtension(doc.SuggestedFileName());
+        Assert.Equal(119, name.Length);
+        Assert.False(char.IsHighSurrogate(name[^1]));
+    }
+
+    [Fact]
     public void Tên_file_gợi_ý_bỏ_ký_tự_cấm()
     {
         var doc = AuthoringDocument.New();
@@ -147,7 +202,7 @@ public sealed class DocumentTests : IDisposable
         doc.Perform(d => d.SetTitle("Nháp"));
         var slot = store.Claim(doc.DocumentId);
         var (exam, media) = doc.Draft.ForSaving();
-        slot.Write(exam, media, @"C:\de\goc.exam", DateTimeOffset.Parse("2026-12-12T08:00:00Z", System.Globalization.CultureInfo.InvariantCulture));
+        Assert.True(slot.Write(exam, media, @"C:\de\goc.exam", slot.NextGeneration(), DateTimeOffset.Parse("2026-12-12T08:00:00Z", System.Globalization.CultureInfo.InvariantCulture)));
         Assert.Empty(store.FindOrphans()); // cửa sổ còn giữ
 
         slot.Dispose(); // app tắt đột ngột: khoá nhả, nháp còn
@@ -176,7 +231,7 @@ public sealed class DocumentTests : IDisposable
     {
         var store = new RecoveryStore(Temp("Recovery"));
         var a = store.Claim(Guid.NewGuid());
-        a.Write(Build.Exam([Build.Section(1, Build.Question(1))]), new Dictionary<string, ReadOnlyMemory<byte>>(), null);
+        a.Write(Build.Exam([Build.Section(1, Build.Question(1))]), new Dictionary<string, ReadOnlyMemory<byte>>(), null, a.NextGeneration());
         a.Dispose();
         var empty = store.Claim(Guid.NewGuid());
         empty.Dispose();

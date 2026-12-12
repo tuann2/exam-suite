@@ -96,13 +96,21 @@ public sealed class AuthoringDocument
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Tên gợi ý cho Lưu thành: tên đề bỏ ký tự không hợp lệ trong tên file Windows.</summary>
+    private static readonly HashSet<string> ReservedNames = new(
+        new[] { "CON", "PRN", "AUX", "NUL" }.Concat(Enumerable.Range(1, 9).SelectMany(n => new[] { "COM" + n.ToString(System.Globalization.CultureInfo.InvariantCulture), "LPT" + n.ToString(System.Globalization.CultureInfo.InvariantCulture) })),
+        StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Tên gợi ý cho Lưu thành: tên đề bỏ ký tự không hợp lệ trong tên file Windows, tối đa 120 ký tự (không cắt đôi cặp
+    /// surrogate), không trùng tên thiết bị của Windows (CON, NUL, COM1…).
+    /// </summary>
     public string SuggestedFileName()
     {
         var invalid = Path.GetInvalidFileNameChars().Concat(['<', '>', ':', '"', '/', '\\', '|', '?', '*']).ToHashSet();
-        var name = new string(Exam.Title.Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c).ToArray()).Trim().TrimEnd('.');
-        if (name.Length == 0) name = "exam";
-        if (name.Length > 120) name = name[..120];
+        var name = new string(Exam.Title.Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c).ToArray()).Trim();
+        if (name.Length > 120) name = name[..(char.IsHighSurrogate(name[119]) ? 119 : 120)];
+        name = name.Trim().TrimEnd('.').Trim();
+        if (name.Length == 0 || ReservedNames.Contains(name)) name = "exam";
         return name + "." + ExamFormat.FileExtension;
     }
 }
