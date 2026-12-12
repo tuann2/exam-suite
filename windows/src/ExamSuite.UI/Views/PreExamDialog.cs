@@ -126,6 +126,7 @@ public static class PreExamDialog
                 StartBlocker.RandomCountOutOfRange => Loc.F("PreExam.Blocker.RandomCount", Loc.Culture.Number(vm.Exam.QuestionCount)),
                 StartBlocker.TimeLimitOutOfRange => Loc.S("PreExam.Blocker.TimeLimit"),
                 StartBlocker.PracticeLocked => Loc.S("PreExam.Blocker.PracticeLocked"),
+                StartBlocker.NoQuestionsToPractice => Loc.S("PreExam.Blocker.NoQuestionsToPractice"),
                 _ => "",
             };
             AutomationProperties.SetName(blocker, blocker.Text);

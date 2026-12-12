@@ -135,6 +135,7 @@ S: dict[str, tuple[str, str]] = {
     "PreExam.Blocker.RandomCount": ("Số câu phải từ 1 tới {0}.", "The number of questions must be from 1 to {0}."),
     "PreExam.Blocker.TimeLimit": ("Thời gian phải từ 1 tới 600 phút.", "The time limit must be from 1 to 600 minutes."),
     "PreExam.Blocker.PracticeLocked": ("Đề này ẩn đáp án nên không luyện tập được.", "This exam hides answers, so practice isn't available."),
+    "PreExam.Blocker.NoQuestionsToPractice": ("Không còn câu nào trong đề để luyện lại.", "No questions from that set remain in the exam."),
     "Common.Cancel": ("Huỷ", "Cancel"),
     "Common.Close": ("Đóng", "Close"),
     "Common.OK": ("OK", "OK"),

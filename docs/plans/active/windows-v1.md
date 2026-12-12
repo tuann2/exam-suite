@@ -4,7 +4,7 @@ Date: 2026-12-12
 
 ## Status
 
-Active. Đang làm W2 (nhánh `feature/windows-w2`, PR #18 trên nền `feature/windows-w1` PR #17). Lộ trình ở [plan-windows-v1.md](../../product/plan-windows-v1.md)
+Active. W1 (PR #17) và W2 (PR #18) đã xong và đạt re-review độc lập; W3 đã dựng xong trên nhánh `feature/windows-w3` (đã gộp bản sửa W2, chờ PR #17 merge để mở PR theo luật xếp chồng tối đa một tầng). Lộ trình ở [plan-windows-v1.md](../../product/plan-windows-v1.md)
 Phần 3 (Cách A).
 
 ## Outcome

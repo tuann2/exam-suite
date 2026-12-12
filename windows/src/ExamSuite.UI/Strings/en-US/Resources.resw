@@ -122,6 +122,7 @@ New file:
   <data name="PreExam.Blocker.RandomCount" xml:space="preserve"><value>The number of questions must be from 1 to {0}.</value></data>
   <data name="PreExam.Blocker.TimeLimit" xml:space="preserve"><value>The time limit must be from 1 to 600 minutes.</value></data>
   <data name="PreExam.Blocker.PracticeLocked" xml:space="preserve"><value>This exam hides answers, so practice isn't available.</value></data>
+  <data name="PreExam.Blocker.NoQuestionsToPractice" xml:space="preserve"><value>No questions from that set remain in the exam.</value></data>
   <data name="Common.Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Common.OK" xml:space="preserve"><value>OK</value></data>
