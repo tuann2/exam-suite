@@ -109,7 +109,7 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
     `check_windows.ps1 -UI`; chạy trên VM (CI chưa bật)
   - [x] Đo đề chuẩn trên bản Release: `docs/notes/windows-measurements.md`; đổi câu từ ~200 ms xuống 5–13 ms
   - [x] Bộ cài Inno Setup (`windows/installer/ExamSuite.iss`), `install_inno.ps1`, job `release` theo tag `windows-v*`,
-    `CHANGELOG-windows.md`, `docs/install-windows.md`, `docs/process/windows-release.md`, `windows/THIRD_PARTY_NOTICES.md`
+    `windows/CHANGELOG.md`, `docs/install-windows.md`, `docs/process/windows-release.md`, `windows/THIRD_PARTY_NOTICES.md`
   - [ ] Sửa lỗi từ test tay GW1/GW2 (chờ Nt0)
   - [ ] `app.ready` vượt ngân sách 1 s (1,8–7,5 s trên VM): thử ReadyToRun, đo trên máy Windows thật
 
@@ -190,6 +190,8 @@ không chép `ExamSuite.pri` (đã có target chép).
   Contrast themes đọc bằng `SystemParametersInfo(SPI_GETHIGHCONTRAST)`, nghe đổi bằng `UISettings.ColorValuesChanged`.
 - 2026-12-12 (W5): Bản Release để đo build với `-p:ExamSuiteIsolation=true` để không ghi `%LocalAppData%` của VM; bản phát
   hành không bật (`check_windows_rules.py --release-dir`).
+- 2026-12-12 (W5): Changelog ở `windows/CHANGELOG.md` (như `android/CHANGELOG.md`) thay `CHANGELOG-windows.md` của plan: file
+  ở gốc repo làm `verify_local.sh` chạy mức full (build macOS, iOS) cho PR chỉ chạm `windows/`.
 - 2026-12-12 (W5): UI test chạy trên VM qua `check_windows.ps1 -UI` (VM không có Python: `C:\src\uitest.ps1`), chưa vào CI
   (QW10: thử CI sau khi ổn định).
 - 2026-12-12: Thứ tự chạy test: lõi chạy được trên Mac nếu cài .NET 10 SDK, nhưng Mac chưa cài (plan); W1 chạy trên VM.

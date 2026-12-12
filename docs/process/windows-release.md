@@ -9,7 +9,7 @@ Cách đóng và phát hành bản Windows (plan-windows-v1.md W5, QW8). Bản W
    trên VM (`check_windows.ps1 -UI`, mục Kiểm chứng của exec-plan) đã đạt.
 2. `<Version>` trong `windows/src/ExamSuite.Student/ExamSuite.Student.csproj` và
    `windows/src/ExamSuite.Admin/ExamSuite.Admin.csproj` bằng phiên bản sắp phát hành, giống nhau ở cả hai file.
-3. `CHANGELOG-windows.md` có mục `## [<phiên bản>] – …`. Job `release` lấy mục này làm ghi chú của Release.
+3. `windows/CHANGELOG.md` có mục `## [<phiên bản>] – …`. Job `release` lấy mục này làm ghi chú của Release.
 4. Đã thử cài bộ cài lấy từ artifact của CI trên một máy Windows sạch: cài, mở `.exam` từ File Explorer, gỡ cài.
 
 ## Gắn tag

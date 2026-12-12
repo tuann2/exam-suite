@@ -70,7 +70,7 @@ jobs:
 
   # Tag windows-v<phiên bản>[-nhãn] (Nt0 gắn trên commit của main đã qua cổng GW3): phiên bản phải khớp <Version> của hai
   # project app, không thì dừng trước khi build. Release là Pre-release, ghi chú lấy từ mục cùng phiên bản của
-  # CHANGELOG-windows.md. Chưa ký mã (QW8).
+  # windows/CHANGELOG.md. Chưa ký mã (QW8).
   release:
     name: Bộ cài và GitHub Release (tag windows-v*)
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/windows-v')
@@ -117,12 +117,12 @@ jobs:
           $base = ($version -split '-')[0]
           $notes = New-Object System.Collections.Generic.List[string]
           $found = $false
-          foreach ($line in Get-Content -Encoding utf8 CHANGELOG-windows.md) {
+          foreach ($line in Get-Content -Encoding utf8 windows/CHANGELOG.md) {
             if ($line.StartsWith("## [$base]")) { $found = $true; continue }
             if ($found -and $line.StartsWith('## [')) { break }
             if ($found) { $notes.Add($line) }
           }
-          if ($notes.Count -eq 0) { $notes.Add('Xem CHANGELOG-windows.md.') }
+          if ($notes.Count -eq 0) { $notes.Add('Xem windows/CHANGELOG.md.') }
           $notes.Add('')
           $notes.Add('Cài đặt: docs/install-windows.md. Bản chưa ký mã: SmartScreen sẽ cảnh báo (More info → Run anyway).')
           Set-Content -Encoding utf8 release-notes.md $notes
