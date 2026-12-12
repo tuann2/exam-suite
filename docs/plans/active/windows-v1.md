@@ -98,10 +98,22 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
   - [x] `ExamSuite.Admin`: menu Tệp › Import đề… (Thư viện và cửa sổ soạn đề), cửa sổ riêng "Import đề" (`ImportWindow`: tiến độ + Huỷ, hộp xác nhận 4 ô có viền không placeholder, đóng là Huỷ), mở đề chưa lưu `AuthoringDocument.Unsaved` + bảng Báo cáo import ẩn/hiện được bấm nhảy tới câu; chữ vi/en trong bảng `A` của `strings.py` (213 khoá)
   - [x] Kiểm chứng trên VM `meetnote-win`: `ExamSuite.Portable.slnx` 385/385 test xanh; build `ExamSuite.Student` (ARM64, 0 tệp Authoring/Import theo ADR 0003) và `ExamSuite.Admin` (ARM64 + x64) 0 cảnh báo 0 lỗi; chạy thử luồng Import → Xác nhận → Cửa sổ soạn đề chưa lưu → bấm mục báo cáo nhảy tới câu qua UI Automation
   - [x] Review độc lập (subagent `research`, 9 phát hiện: 1 nhóm chặn merge ở `AdminMessages`/`strings.py`, 4 nên sửa, 4 nhỏ): đã sửa toàn bộ, bổ sung test DoS `.docx` và đột biến `.vce` có tính lại CRC, chạy lại xanh trên VM
-  - [ ] PR (mở sau khi PR #20 merge)
-- [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3
+  - [x] PR #21 (merge 2026-12-12)
+- [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3 (nhánh `feature/windows-w5`)
+  - [x] Một tiến trình (`AppLaunch`, `AppInstance` theo thư mục dữ liệu): lần mở sau chuyển file sang tiến trình đang chạy
+  - [x] Máy ngủ (`PBT_APMSUSPEND` + `RegisterSuspendResumeNotification`) tự tạm dừng; đăng xuất/tắt máy
+    (`WM_QUERYENDSESSION` + `ShutdownBlockReasonCreate`) chặn kèm lý do và hỏi như khi thoát; thử trên VM bằng thông điệp giả lập
+  - [x] Contrast themes: `ReadingPalette.Contrast`, đọc `SPI_GETHIGHCONTRAST`, vẽ lại khi đổi; thử bật/tắt trên VM
+  - [x] Chế độ cô lập (`--ExamSuiteUITest`, `--ExamSuiteUITestChosenFile`) chỉ Debug và bản đo `-p:ExamSuiteIsolation=true`
+  - [x] UI test `tests/ExamSuite.UITests` (FlaUI + Axe.Windows): luồng 1, 3 (Học viên), luồng 4, Import `.txt` (Admin);
+    `check_windows.ps1 -UI`; chạy trên VM (CI chưa bật)
+  - [x] Đo đề chuẩn trên bản Release: `docs/notes/windows-measurements.md`; đổi câu từ ~200 ms xuống 5–13 ms
+  - [x] Bộ cài Inno Setup (`windows/installer/ExamSuite.iss`), `install_inno.ps1`, job `release` theo tag `windows-v*`,
+    `CHANGELOG-windows.md`, `docs/install-windows.md`, `docs/process/windows-release.md`, `windows/THIRD_PARTY_NOTICES.md`
+  - [ ] Sửa lỗi từ test tay GW1/GW2 (chờ Nt0)
+  - [ ] `app.ready` vượt ngân sách 1 s (1,8–7,5 s trên VM): thử ReadyToRun, đo trên máy Windows thật
 
-## Bàn giao (2026-12-12, Claude → Gehihi)
+## Bàn giao W1–W3 (2026-12-12, đã xong; giữ để tra cứu)
 
 Trạng thái nhánh và PR:
 - PR #17 `feature/windows-w1` (W1): AGY duyệt (9/9 mục review đạt), check `windows` của CI xanh. Còn thiếu
@@ -171,6 +183,15 @@ không chép `ExamSuite.pri` (đã có target chép).
   (`screen_elements`, `element_action`). Kiểm bằng mắt (bố cục, màu) là việc của cổng GW1.
 - 2026-12-12: Solution dùng định dạng `.slnx` (mặc định của .NET 10): `ExamSuite.slnx` và `ExamSuite.Portable.slnx` thay
   cho `.sln` + `.slnf` của bản nháp plan.
+- 2026-12-12 (W5): Bộ cài cài cho người dùng hiện tại (`PrivilegesRequired=lowest`, `%LocalAppData%\Programs`, liên kết
+  file ở HKCU): không cần quyền quản trị, không UAC. Bản Học viên là mặc định của `.exam`; `.oef` và bản Admin chỉ ở Open
+  with. Gỡ cài giữ dữ liệu như bản macOS.
+- 2026-12-12 (W5): `AccessibilitySettings` của WinRT làm app không đóng gói sập (lỗi khởi tạo kiểu khi mở cửa sổ làm bài):
+  Contrast themes đọc bằng `SystemParametersInfo(SPI_GETHIGHCONTRAST)`, nghe đổi bằng `UISettings.ColorValuesChanged`.
+- 2026-12-12 (W5): Bản Release để đo build với `-p:ExamSuiteIsolation=true` để không ghi `%LocalAppData%` của VM; bản phát
+  hành không bật (`check_windows_rules.py --release-dir`).
+- 2026-12-12 (W5): UI test chạy trên VM qua `check_windows.ps1 -UI` (VM không có Python: `C:\src\uitest.ps1`), chưa vào CI
+  (QW10: thử CI sau khi ổn định).
 - 2026-12-12: Thứ tự chạy test: lõi chạy được trên Mac nếu cài .NET 10 SDK, nhưng Mac chưa cài (plan); W1 chạy trên VM.
 
 ## Validation

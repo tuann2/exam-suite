@@ -78,6 +78,22 @@ public sealed class AppDriver : IDisposable
         throw new TimeoutException("Không thấy cửa sổ; đang có: " + string.Join(" | ", App.GetAllTopLevelWindows(Automation).Select(w => w.Title)));
     }
 
+    /// <summary>Có cửa sổ nào của app có tiêu đề bắt đầu bằng <paramref name="prefix"/> (cửa sổ đang đóng thì bỏ qua).</summary>
+    public bool HasWindow(string prefix)
+    {
+        foreach (var window in App.GetAllTopLevelWindows(Automation))
+        {
+            try
+            {
+                if ((window.Title ?? "").StartsWith(prefix, StringComparison.Ordinal)) return true;
+            }
+            catch (System.Runtime.InteropServices.COMException)
+            {
+            }
+        }
+        return false;
+    }
+
     public Window Library => WaitWindow(t => t is "Exam Suite" or "Exam Suite Admin");
 
     /// <summary>Phần tử đầu tiên có loại và tên (khớp đúng hoặc bắt đầu bằng một trong các tên), chờ tới khi có.</summary>
@@ -109,7 +125,7 @@ public sealed class AppDriver : IDisposable
         {
             return false;
         }
-        return names.Any(n => name == n || name.StartsWith(n, StringComparison.Ordinal));
+        return names.Length == 0 || names.Any(n => name == n || name.StartsWith(n, StringComparison.Ordinal));
     }
 
     /// <summary>Tìm trong mọi cửa sổ của app (menu thả xuống nằm ở cửa sổ popup riêng).</summary>
@@ -165,6 +181,9 @@ public sealed class AppDriver : IDisposable
     /// <summary>Ngoại lệ của kiểm trợ năng: (luật, loại phần tử hoặc null cho mọi loại). Mỗi mục có lý do.</summary>
     private static readonly (string Rule, string? Type)[] KnownIssues =
     [
+        // Dòng của danh sách Xem lại bài (ListViewItem, UIA Group) bị mép dưới vùng cuộn cắt một phần: khung UIA là phần
+        // thấy được nên Axe coi là cỡ bất thường. Báo nhầm của danh sách cuộn (lần chạy W5, dòng "Câu 8" cắt ở mép dưới).
+        ("BoundingRectangleSizeReasonable", "Group"),
     ];
 
     public void Dispose()

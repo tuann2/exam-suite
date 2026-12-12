@@ -45,7 +45,7 @@ public sealed class StudentFlowTests
         app.AssertAccessible("Xem lại bài");
 
         attempt.Close();
-        app.WaitUntil(() => app.App.GetAllTopLevelWindows(app.Automation).All(w => !w.Title.StartsWith(Sample, StringComparison.Ordinal)), "đóng cửa sổ làm bài đã nộp không hỏi");
+        app.WaitUntil(() => !app.HasWindow(Sample), "đóng cửa sổ làm bài đã nộp không hỏi");
         library.Close();
         app.WaitUntil(() => app.App.HasExited, "đóng Thư viện thì app thoát");
     }
@@ -63,11 +63,11 @@ public sealed class StudentFlowTests
         attempt.Close();
         AppDriver.Click(attempt, "Tiếp tục làm", "Keep Working");
         Thread.Sleep(500);
-        Assert.Contains(app.App.GetAllTopLevelWindows(app.Automation), w => w.Title.StartsWith(Sample, StringComparison.Ordinal));
+        Assert.True(app.HasWindow(Sample), "Tiếp tục làm giữ cửa sổ làm bài");
 
         attempt.Close();
         AppDriver.Click(attempt, "Bỏ bài", "Abandon");
-        app.WaitUntil(() => app.App.GetAllTopLevelWindows(app.Automation).All(w => !w.Title.StartsWith(Sample, StringComparison.Ordinal)), "Bỏ bài thì cửa sổ làm bài đóng");
+        app.WaitUntil(() => !app.HasWindow(Sample), "Bỏ bài thì cửa sổ làm bài đóng");
     }
 
     private static void Invoke(AutomationElement button, Window primaryOf)
@@ -115,14 +115,31 @@ public sealed class AdminFlowTests
             B) 3
             C) 4
             Answer: A, C
+
+            Q3:
+            Câu thiếu đáp án đúng nên bị bỏ, để báo cáo import có một mục:
+            A. Một
+            B. Hai
             """, new UTF8Encoding(false));
         using var app = AppDriver.Launch(admin: true, dir, source);
         var library = app.Library;
         var file = AppDriver.Find(library, ControlType.MenuItem, "Tệp", "File");
-        file.Patterns.ExpandCollapse.Pattern.Expand();
-        AppDriver.Invoke(app.FindInApp(ControlType.MenuItem, "Import đề…", "Import Exam…"));
+        file.Click();
+        app.FindInApp(ControlType.MenuItem, "Import đề…", "Import Exam…").Click();
         var import = app.WaitWindow(t => t is "Import đề" or "Import Exam");
         var open = AppDriver.Find(import, ControlType.Button, "Mở để soạn", "Open in Editor");
+        // File .txt không có ngưỡng đậu và thời gian thi: hai ô để trống, người dùng phải điền (import.md, hộp xác nhận).
+        AppDriver.Find(import, ControlType.Edit, "Ngưỡng đậu", "Pass mark").Patterns.Value.Pattern.SetValue("70");
+        AppDriver.Find(import, ControlType.Edit, "Thời gian thi", "Time limit").Patterns.Value.Pattern.SetValue("30");
+        try
+        {
+            app.WaitUntil(() => open.IsEnabled, "đọc xong file import, nút Mở để soạn bật");
+        }
+        catch (TimeoutException e)
+        {
+            var texts = import.FindAllDescendants(cf => cf.ByControlType(ControlType.Text)).Select(t => t.Name);
+            throw new TimeoutException(e.Message + "; chữ trên cửa sổ: " + string.Join(" | ", texts), e);
+        }
         app.AssertAccessible("Import đề: xác nhận");
         AppDriver.Invoke(open);
         var editor = app.WaitWindow(t => t != library.Title && t is not ("Import đề" or "Import Exam") && !t.StartsWith("PopupHost", StringComparison.Ordinal) && t.Length > 0);

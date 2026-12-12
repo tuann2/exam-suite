@@ -523,6 +523,7 @@ public sealed class AttemptWindow : Window
             }
             cache.Header.Text = Loc.F("Attempt.Answered", Loc.Culture.Number(vm.AnsweredCount), Loc.Culture.Number(vm.QuestionCount));
             cache.Progress.Value = vm.AnsweredCount;
+            AutomationProperties.SetName(cache.Progress, cache.Header.Text);
             return cache.View;
         }
         var buttons = new Button[cells.Count];
@@ -539,6 +540,8 @@ public sealed class AttemptWindow : Window
         var stack = new StackPanel { Spacing = 10, Padding = new Thickness(12, 16, 16, 16) };
         header = Ui.Text(Loc.F("Attempt.Answered", Loc.Culture.Number(answered), Loc.Culture.Number(total)), 13, bold: true);
         progress = new ProgressBar { Maximum = Math.Max(1, total), Value = answered };
+        // Thanh tiến độ cần tên cho trình đọc màn hình (Axe.Windows NameNotNull): cùng chữ với dòng "Đã làm".
+        AutomationProperties.SetName(progress, header.Text);
         stack.Children.Add(header);
         stack.Children.Add(progress);
         // Số câu từ 1.000 có dấu ngăn nghìn: ô rộng hơn để không bị cắt.
@@ -696,7 +699,9 @@ public sealed class AttemptWindow : Window
         stack.Children.Add(headline);
         stack.Children.Add(Ui.Text(Loc.F("Results.Score", Loc.Culture.Percent(r.Percent), InterfaceCulture.Scale1000(r.Score1000)), 20, bold: true));
         var bar = new Grid { Height = 14, MaxWidth = 520, HorizontalAlignment = HorizontalAlignment.Left, Width = 520 };
-        bar.Children.Add(new ProgressBar { Maximum = 1000, Value = r.Score1000, Height = 10, VerticalAlignment = VerticalAlignment.Center });
+        var scoreBar = new ProgressBar { Maximum = 1000, Value = r.Score1000, Height = 10, VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(scoreBar, Loc.F("Results.Score", Loc.Culture.Percent(r.Percent), InterfaceCulture.Scale1000(r.Score1000)));
+        bar.Children.Add(scoreBar);
         if (r.Payload is not null)
         {
             bar.Children.Add(new Border { Width = 2, Height = 14, Background = Ui.Resource("TextFillColorPrimaryBrush"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(520 * r.PassPercent / 100.0, 0, 0, 0) });
@@ -758,6 +763,7 @@ public sealed class AttemptWindow : Window
                 else
                 {
                     var progress = new ProgressBar { Maximum = s.Total, Value = s.Correct, VerticalAlignment = VerticalAlignment.Center };
+                    AutomationProperties.SetName(progress, s.Title + ": " + Loc.F("Results.SectionValue", Loc.Culture.Number(s.Correct), Loc.Culture.Number(s.Total), Loc.Culture.Percent(s.Percent)));
                     Grid.SetColumn(progress, 1);
                     row.Children.Add(progress);
                     var value = Ui.Text(Loc.F("Results.SectionValue", Loc.Culture.Number(s.Correct), Loc.Culture.Number(s.Total), Loc.Culture.Percent(s.Percent)), 13, wrap: false);
