@@ -45,6 +45,15 @@ XAML_TEXT_ATTRS = {"Text", "Content", "Header", "PlaceholderText", "Title", "Lab
 ISOLATION_MARKER = b"ExamSuiteUITest"
 
 
+SKIPPED_DIRS = {"bin", "obj", "artifacts"}
+
+
+def skipped(path: Path) -> bool:
+    """Thư mục build/đóng gói không thuộc mã nguồn; trên Windows glob không phân biệt hoa thường nên thư mục như
+    Microsoft.UI.Xaml khớp *.xaml (CI PR #19): chỉ xét file."""
+    return bool(SKIPPED_DIRS & set(path.parts)) or not path.is_file()
+
+
 def local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
@@ -83,7 +92,7 @@ def check_projects(root: Path) -> list[str]:
     allowed = APP_PACKAGES | TEST_PACKAGES
     for name in sorted(package_versions(root / "Directory.Packages.props") - allowed):
         problems.append(f"Directory.Packages.props: gói {name} không có trong ADR 0016")
-    projects = {p.resolve(): project_info(p) for p in root.rglob("*.csproj") if "obj" not in p.parts and "bin" not in p.parts}
+    projects = {p.resolve(): project_info(p) for p in root.rglob("*.csproj") if not skipped(p)}
     for path, info in projects.items():
         rel = path.relative_to(root)
         for name in info["direct"]:
@@ -118,7 +127,7 @@ def check_strings(root: Path) -> list[str]:
     root = root.resolve()
     problems = []
     for strings in root.rglob("Strings"):
-        if not strings.is_dir() or "bin" in strings.parts or "obj" in strings.parts:
+        if not strings.is_dir() or SKIPPED_DIRS & set(strings.parts):
             continue
         vi, en = strings / "vi-VN" / "Resources.resw", strings / "en-US" / "Resources.resw"
         if not vi.exists() and not en.exists():
@@ -138,7 +147,7 @@ def check_strings(root: Path) -> list[str]:
                 problems.append(f"{rel}: {k} rỗng")
     for project in UI_CODE_PROJECTS:
         for cs in (root / "src" / project).rglob("*.cs") if (root / "src" / project).exists() else []:
-            if "bin" in cs.parts or "obj" in cs.parts:
+            if skipped(cs):
                 continue
             for number, line in enumerate(cs.read_text(encoding="utf-8").splitlines(), 1):
                 code = line.split("//", 1)[0] if "l10n-ignore" not in line else ""
@@ -148,7 +157,7 @@ def check_strings(root: Path) -> list[str]:
                     if VIETNAMESE.search(literal):
                         problems.append(f"{cs.relative_to(root)}:{number}: chuỗi tiếng Việt viết cứng {literal} (dùng Loc.S và .resw)")
     for xaml in root.rglob("*.xaml"):
-        if "bin" in xaml.parts or "obj" in xaml.parts:
+        if skipped(xaml):
             continue
         try:
             tree = read_xml(xaml)
@@ -164,12 +173,12 @@ def check_strings(root: Path) -> list[str]:
 
 
 def check_publish(publish: Path) -> list[str]:
-    return [f"ADR 0003: thư mục publish bản Học viên có {p.name}" for p in publish.rglob("*.dll") if p.stem.startswith(ADMIN_ONLY)]
+    return [f"ADR 0003: thư mục publish bản Học viên có {p.name}" for p in publish.rglob("*.dll") if p.is_file() and p.stem.startswith(ADMIN_ONLY)]
 
 
 def check_release(release: Path) -> list[str]:
     problems = []
-    for p in list(release.rglob("ExamSuite*.dll")) + list(release.rglob("ExamSuite*.exe")):
+    for p in [f for f in list(release.rglob("ExamSuite*.dll")) + list(release.rglob("ExamSuite*.exe")) if f.is_file()]:
         if ISOLATION_MARKER in p.read_bytes() or ISOLATION_MARKER.decode().encode("utf-16-le") in p.read_bytes():
             problems.append(f"{p.name}: binary Release có chuỗi chế độ cô lập {ISOLATION_MARKER.decode()}")
     return problems
