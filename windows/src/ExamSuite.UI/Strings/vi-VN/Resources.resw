@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="App.Language" xml:space="preserve"><value>vi</value></data>
+  <data name="App.Name" xml:space="preserve"><value>Exam Suite</value></data>
+  <data name="App.AdminName" xml:space="preserve"><value>Exam Suite Admin</value></data>
+  <data name="Menu.File" xml:space="preserve"><value>Tệp</value></data>
+  <data name="Menu.View" xml:space="preserve"><value>Xem</value></data>
+  <data name="Menu.Attempt" xml:space="preserve"><value>Bài làm</value></data>
+  <data name="Menu.Help" xml:space="preserve"><value>Trợ giúp</value></data>
+  <data name="Menu.AddExam" xml:space="preserve"><value>Thêm đề…</value></data>
+  <data name="Menu.Exit" xml:space="preserve"><value>Thoát</value></data>
+  <data name="Menu.About" xml:space="preserve"><value>Giới thiệu Exam Suite</value></data>
+  <data name="Menu.Refresh" xml:space="preserve"><value>Làm mới trạng thái</value></data>
+  <data name="Menu.ZoomIn" xml:space="preserve"><value>Phóng to</value></data>
+  <data name="Menu.ZoomOut" xml:space="preserve"><value>Thu nhỏ</value></data>
+  <data name="Menu.ActualSize" xml:space="preserve"><value>Cỡ thật</value></data>
+  <data name="Menu.ReadingBackground" xml:space="preserve"><value>Nền đọc</value></data>
+  <data name="Menu.QuestionPanel" xml:space="preserve"><value>Bảng câu hỏi</value></data>
+  <data name="Reading.System" xml:space="preserve"><value>Theo hệ thống</value></data>
+  <data name="Reading.White" xml:space="preserve"><value>Trắng</value></data>
+  <data name="Reading.Sepia" xml:space="preserve"><value>Giấy ngà</value></data>
+  <data name="Reading.SoftGray" xml:space="preserve"><value>Xám dịu</value></data>
+  <data name="Reading.Dark" xml:space="preserve"><value>Tối</value></data>
+  <data name="Library.Title" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="Library.AllExams" xml:space="preserve"><value>Tất cả đề</value></data>
+  <data name="Library.History" xml:space="preserve"><value>Lịch sử thi</value></data>
+  <data name="Library.Search" xml:space="preserve"><value>Tìm theo tên hoặc mã đề</value></data>
+  <data name="Library.Sort" xml:space="preserve"><value>Sắp xếp</value></data>
+  <data name="Library.SortRecent" xml:space="preserve"><value>Gần đây</value></data>
+  <data name="Library.SortName" xml:space="preserve"><value>Tên</value></data>
+  <data name="Library.SortLastScore" xml:space="preserve"><value>Điểm lần trước</value></data>
+  <data name="Library.Empty" xml:space="preserve"><value>Thư viện chưa có đề. Bấm Thêm đề… (Ctrl+O) để chọn file .exam hoặc .oef.</value></data>
+  <data name="Library.NoMatches" xml:space="preserve"><value>Không có đề nào khớp với từ tìm.</value></data>
+  <data name="Library.Welcome" xml:space="preserve"><value>Chào mừng tới Exam Suite. Hai đề mẫu đã có sẵn để bạn làm quen: chọn một đề rồi bấm Luyện tập.</value></data>
+  <data name="Library.Practice" xml:space="preserve"><value>Luyện tập</value></data>
+  <data name="Library.Exam" xml:space="preserve"><value>Thi</value></data>
+  <data name="Library.ViewHistory" xml:space="preserve"><value>Xem lịch sử thi</value></data>
+  <data name="Library.Locate" xml:space="preserve"><value>Tìm file…</value></data>
+  <data name="Library.Remove" xml:space="preserve"><value>Xoá khỏi thư viện</value></data>
+  <data name="Library.Removed" xml:space="preserve"><value>Đã xoá khỏi thư viện.</value></data>
+  <data name="Library.Undo" xml:space="preserve"><value>Hoàn tác</value></data>
+  <data name="Library.Sample" xml:space="preserve"><value>Đề mẫu</value></data>
+  <data name="Library.Questions" xml:space="preserve"><value>{0} câu</value></data>
+  <data name="Library.Sections" xml:space="preserve"><value>{0} phần</value></data>
+  <data name="Library.Minutes" xml:space="preserve"><value>{0} phút</value></data>
+  <data name="Library.PassMark" xml:space="preserve"><value>đậu {0}</value></data>
+  <data name="Library.LastAttempt" xml:space="preserve"><value>Lần gần nhất: {0} · {1}</value></data>
+  <data name="Library.Format.Oef" xml:space="preserve"><value>Open Exam Suite (.oef)</value></data>
+  <data name="Library.AddedReport" xml:space="preserve"><value>Đã thêm {0} đề.</value></data>
+  <data name="Library.AlreadyInLibrary" xml:space="preserve"><value>Đề đã có trong thư viện: {0}</value></data>
+  <data name="Library.NotAdded" xml:space="preserve"><value>Không thêm được:</value></data>
+  <data name="Library.ConflictTitle" xml:space="preserve"><value>Đề này đã có trong thư viện từ file khác</value></data>
+  <data name="Library.ConflictBody" xml:space="preserve"><value>Đề “{0}” đang dùng file:
+{1}
+
+File mới:
+{2}</value></data>
+  <data name="Library.UseNewFile" xml:space="preserve"><value>Dùng file mới</value></data>
+  <data name="Library.LocateWrongExam" xml:space="preserve"><value>File đã chọn là đề khác, không thay được.</value></data>
+  <data name="Library.SessionOpen" xml:space="preserve"><value>Đang có bài chưa nộp.</value></data>
+  <data name="Library.StoreRecovered" xml:space="preserve"><value>Kho thư viện cũ không mở được nên đã được đổi tên thành {0} và tạo kho mới.</value></data>
+  <data name="History.Empty" xml:space="preserve"><value>Chưa có lần thi nào.</value></data>
+  <data name="History.Row" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="Status.Ready" xml:space="preserve"><value>Sẵn sàng</value></data>
+  <data name="Status.Checking" xml:space="preserve"><value>Đang kiểm tra</value></data>
+  <data name="Status.Missing" xml:space="preserve"><value>Không tìm thấy file</value></data>
+  <data name="Status.Corrupt" xml:space="preserve"><value>File hỏng</value></data>
+  <data name="Status.NeedsNewerApp" xml:space="preserve"><value>Cần app mới hơn</value></data>
+  <data name="Status.Invalid" xml:space="preserve"><value>Đề có lỗi</value></data>
+  <data name="Status.ReadableWithIssues" xml:space="preserve"><value>Có lỗi</value></data>
+  <data name="Error.NotExamFile" xml:space="preserve"><value>{0}: không phải file đề (.exam hoặc .oef).</value></data>
+  <data name="Error.FileNotFound" xml:space="preserve"><value>Không tìm thấy file {0}.</value></data>
+  <data name="Error.Unreadable" xml:space="preserve"><value>Không đọc được file (không có quyền, file đang bị khoá hoặc ổ đã rút ra).</value></data>
+  <data name="Error.NotAZipArchive" xml:space="preserve"><value>File không phải gói đề hợp lệ.</value></data>
+  <data name="Error.MissingManifest" xml:space="preserve"><value>Gói đề thiếu exam.json.</value></data>
+  <data name="Error.CorruptedEntry" xml:space="preserve"><value>Gói đề bị hỏng ({0}).</value></data>
+  <data name="Error.InvalidJson" xml:space="preserve"><value>Nội dung đề (exam.json) không hợp lệ.</value></data>
+  <data name="Error.UnsupportedVersion" xml:space="preserve"><value>Đề cần Exam Suite mới hơn (định dạng phiên bản {0}). Hãy cập nhật Exam Suite.</value></data>
+  <data name="Error.InvalidVersion" xml:space="preserve"><value>Phiên bản định dạng của đề không hợp lệ.</value></data>
+  <data name="Error.UnknownFields" xml:space="preserve"><value>Đề có trường không được hỗ trợ: {0}.</value></data>
+  <data name="Error.DuplicateJsonKeys" xml:space="preserve"><value>Đề có khoá bị lặp: {0}.</value></data>
+  <data name="Error.NullValues" xml:space="preserve"><value>Đề có giá trị null: {0}.</value></data>
+  <data name="Error.MissingMedia" xml:space="preserve"><value>Gói đề thiếu ảnh: {0}.</value></data>
+  <data name="Error.InvalidMediaPath" xml:space="preserve"><value>Đường dẫn ảnh không hợp lệ: {0}.</value></data>
+  <data name="Error.ValidationFailed" xml:space="preserve"><value>Đề có {0} lỗi; lỗi đầu tiên ở {1}.</value></data>
+  <data name="Error.DuplicateEntry" xml:space="preserve"><value>Gói đề có hai mục cùng tên {0}.</value></data>
+  <data name="Error.TooLarge" xml:space="preserve"><value>Đề vượt giới hạn kích thước.</value></data>
+  <data name="Error.TooDeep" xml:space="preserve"><value>Nội dung đề lồng quá sâu.</value></data>
+  <data name="Error.MigrationFailed" xml:space="preserve"><value>Không chuyển được đề từ phiên bản cũ.</value></data>
+  <data name="Error.OefLegacy" xml:space="preserve"><value>File .oef bản cũ (trước Open Exam Suite 4). Mở file bằng Open Exam Suite rồi lưu lại để có bản mới.</value></data>
+  <data name="Error.OefMalformed" xml:space="preserve"><value>File .oef bị hỏng, hoặc không phải đề của Open Exam Suite.</value></data>
+  <data name="Error.OefNoQuestions" xml:space="preserve"><value>File .oef không có câu hỏi nào.</value></data>
+  <data name="Error.OefProblem" xml:space="preserve"><value>File .oef không đọc được ({0}).</value></data>
+  <data name="Error.Generic" xml:space="preserve"><value>Không đọc được đề.</value></data>
+  <data name="Error.SaveFailed" xml:space="preserve"><value>Không lưu được lần thi vào Lịch sử thi. Kết quả vẫn xem được tới khi đóng cửa sổ.</value></data>
+  <data name="Error.SampleUnavailable" xml:space="preserve"><value>Không tạo được đề mẫu {0}.</value></data>
+  <data name="Location.Exam" xml:space="preserve"><value>đề</value></data>
+  <data name="Location.Section" xml:space="preserve"><value>phần {0}</value></data>
+  <data name="Location.Question" xml:space="preserve"><value>phần {0}, câu {1}</value></data>
+  <data name="Location.Option" xml:space="preserve"><value>phần {0}, câu {1}, lựa chọn {2}</value></data>
+  <data name="PreExam.Title" xml:space="preserve"><value>Trước khi thi</value></data>
+  <data name="PreExam.Mode" xml:space="preserve"><value>Chế độ</value></data>
+  <data name="PreExam.PracticeLocked" xml:space="preserve"><value>Đề này ẩn đáp án nên không luyện tập được.</value></data>
+  <data name="PreExam.Candidate" xml:space="preserve"><value>Tên thí sinh</value></data>
+  <data name="PreExam.Questions" xml:space="preserve"><value>Câu hỏi</value></data>
+  <data name="PreExam.AllQuestions" xml:space="preserve"><value>Tất cả câu</value></data>
+  <data name="PreExam.BySection" xml:space="preserve"><value>Theo phần</value></data>
+  <data name="PreExam.Random" xml:space="preserve"><value>Câu ngẫu nhiên</value></data>
+  <data name="PreExam.RandomCount" xml:space="preserve"><value>Số câu ngẫu nhiên</value></data>
+  <data name="PreExam.SelectAll" xml:space="preserve"><value>Chọn hết</value></data>
+  <data name="PreExam.SelectNone" xml:space="preserve"><value>Bỏ chọn</value></data>
+  <data name="PreExam.SectionRow" xml:space="preserve"><value>{0} ({1} câu)</value></data>
+  <data name="PreExam.ShuffleQuestions" xml:space="preserve"><value>Xáo thứ tự câu</value></data>
+  <data name="PreExam.ShuffleOptions" xml:space="preserve"><value>Xáo thứ tự đáp án</value></data>
+  <data name="PreExam.TimeLimit" xml:space="preserve"><value>Thời gian (phút)</value></data>
+  <data name="PreExam.SummaryExam" xml:space="preserve"><value>{0} câu · {1} phút · đậu {2}</value></data>
+  <data name="PreExam.SummaryPractice" xml:space="preserve"><value>{0} câu · không giới hạn giờ · đậu {1}</value></data>
+  <data name="PreExam.FixedSelection" xml:space="preserve"><value>Luyện lại câu sai: {0} câu</value></data>
+  <data name="PreExam.Start" xml:space="preserve"><value>Bắt đầu</value></data>
+  <data name="PreExam.Blocker.NameEmpty" xml:space="preserve"><value>Nhập tên thí sinh.</value></data>
+  <data name="PreExam.Blocker.NoSections" xml:space="preserve"><value>Chọn ít nhất một phần có câu.</value></data>
+  <data name="PreExam.Blocker.RandomCount" xml:space="preserve"><value>Số câu phải từ 1 tới {0}.</value></data>
+  <data name="PreExam.Blocker.TimeLimit" xml:space="preserve"><value>Thời gian phải từ 1 tới 600 phút.</value></data>
+  <data name="PreExam.Blocker.PracticeLocked" xml:space="preserve"><value>Đề này ẩn đáp án nên không luyện tập được.</value></data>
+  <data name="PreExam.Blocker.NoQuestionsToPractice" xml:space="preserve"><value>Không còn câu nào trong đề để luyện lại.</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Đóng</value></data>
+  <data name="Common.OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Attempt.WindowTitle" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Attempt.QuestionOf" xml:space="preserve"><value>Câu {0}/{1}</value></data>
+  <data name="Attempt.ChooseN" xml:space="preserve"><value>Chọn {0} đáp án</value></data>
+  <data name="Attempt.Previous" xml:space="preserve"><value>Câu trước</value></data>
+  <data name="Attempt.Next" xml:space="preserve"><value>Câu sau</value></data>
+  <data name="Attempt.Flag" xml:space="preserve"><value>Đánh dấu</value></data>
+  <data name="Attempt.Unflag" xml:space="preserve"><value>Bỏ đánh dấu</value></data>
+  <data name="Attempt.Flagged" xml:space="preserve"><value>Đã đánh dấu</value></data>
+  <data name="Attempt.Check" xml:space="preserve"><value>Kiểm tra đáp án</value></data>
+  <data name="Attempt.Review" xml:space="preserve"><value>Rà soát &amp; nộp</value></data>
+  <data name="Attempt.Pause" xml:space="preserve"><value>Tạm dừng</value></data>
+  <data name="Attempt.Resume" xml:space="preserve"><value>Tiếp tục</value></data>
+  <data name="Attempt.Paused" xml:space="preserve"><value>Đã tạm dừng</value></data>
+  <data name="Attempt.PausedSleep" xml:space="preserve"><value>Đã tạm dừng vì máy ngủ</value></data>
+  <data name="Attempt.Answered" xml:space="preserve"><value>Đã làm {0}/{1}</value></data>
+  <data name="Attempt.Correct" xml:space="preserve"><value>Đúng</value></data>
+  <data name="Attempt.Incorrect" xml:space="preserve"><value>Sai</value></data>
+  <data name="Attempt.ResultCorrect" xml:space="preserve"><value>Đúng</value></data>
+  <data name="Attempt.ResultIncorrect" xml:space="preserve"><value>Chưa đúng</value></data>
+  <data name="Attempt.Explanation" xml:space="preserve"><value>Giải thích</value></data>
+  <data name="Attempt.MinutesLeft" xml:space="preserve"><value>Còn {0} phút</value></data>
+  <data name="Attempt.TimeUp" xml:space="preserve"><value>Đã hết giờ. Xem lại rồi bấm Nộp bài.</value></data>
+  <data name="Attempt.Elapsed" xml:space="preserve"><value>Thời gian đã làm</value></data>
+  <data name="Attempt.Remaining" xml:space="preserve"><value>Thời gian còn lại</value></data>
+  <data name="Attempt.AbandonTitle" xml:space="preserve"><value>Bài chưa nộp sẽ mất. Bỏ bài?</value></data>
+  <data name="Attempt.AbandonBody" xml:space="preserve"><value>Bỏ bài thì không lưu gì và lần này không có trong Lịch sử thi.</value></data>
+  <data name="Attempt.KeepWorking" xml:space="preserve"><value>Tiếp tục làm</value></data>
+  <data name="Attempt.Abandon" xml:space="preserve"><value>Bỏ bài</value></data>
+  <data name="Attempt.ZoomImage" xml:space="preserve"><value>Phóng to ảnh</value></data>
+  <data name="Attempt.Image" xml:space="preserve"><value>Ảnh của câu hỏi</value></data>
+  <data name="Attempt.CellAnswered" xml:space="preserve"><value>Câu {0}, đã làm</value></data>
+  <data name="Attempt.CellUnanswered" xml:space="preserve"><value>Câu {0}, chưa làm</value></data>
+  <data name="Attempt.CellFlagged" xml:space="preserve"><value>Câu {0}, đã đánh dấu</value></data>
+  <data name="Attempt.Current" xml:space="preserve"><value>đang xem</value></data>
+  <data name="Review.Title" xml:space="preserve"><value>Rà soát &amp; nộp</value></data>
+  <data name="Review.Answered" xml:space="preserve"><value>Đã làm</value></data>
+  <data name="Review.Unanswered" xml:space="preserve"><value>Chưa làm</value></data>
+  <data name="Review.Flagged" xml:space="preserve"><value>Đánh dấu</value></data>
+  <data name="Review.UnansweredList" xml:space="preserve"><value>Câu chưa làm</value></data>
+  <data name="Review.FlaggedList" xml:space="preserve"><value>Câu đã đánh dấu</value></data>
+  <data name="Review.Back" xml:space="preserve"><value>Quay lại làm bài</value></data>
+  <data name="Review.Submit" xml:space="preserve"><value>Nộp bài</value></data>
+  <data name="Review.ConfirmTitle" xml:space="preserve"><value>Còn {0} câu chưa làm. Vẫn nộp?</value></data>
+  <data name="Review.ConfirmBack" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="Review.None" xml:space="preserve"><value>Không có</value></data>
+  <data name="Results.Title" xml:space="preserve"><value>Kết quả</value></data>
+  <data name="Results.Passed" xml:space="preserve"><value>Đậu</value></data>
+  <data name="Results.Failed" xml:space="preserve"><value>Trượt</value></data>
+  <data name="Results.Score" xml:space="preserve"><value>{0} · {1}/1000</value></data>
+  <data name="Results.PassLine" xml:space="preserve"><value>Ngưỡng đậu {0}</value></data>
+  <data name="Results.Candidate" xml:space="preserve"><value>Thí sinh</value></data>
+  <data name="Results.Code" xml:space="preserve"><value>Mã đề</value></data>
+  <data name="Results.Mode" xml:space="preserve"><value>Chế độ</value></data>
+  <data name="Results.SubmittedAt" xml:space="preserve"><value>Nộp lúc</value></data>
+  <data name="Results.Time" xml:space="preserve"><value>Thời gian làm</value></data>
+  <data name="Results.TimeOf" xml:space="preserve"><value>{0} / {1} phút</value></data>
+  <data name="Results.CorrectOf" xml:space="preserve"><value>Số câu đúng</value></data>
+  <data name="Results.CorrectValue" xml:space="preserve"><value>{0}/{1}</value></data>
+  <data name="Results.Compare" xml:space="preserve"><value>So với lần trước</value></data>
+  <data name="Results.CompareUp" xml:space="preserve"><value>+{0}</value></data>
+  <data name="Results.CompareDown" xml:space="preserve"><value>−{0}</value></data>
+  <data name="Results.CompareSame" xml:space="preserve"><value>bằng</value></data>
+  <data name="Results.BySection" xml:space="preserve"><value>Theo phần</value></data>
+  <data name="Results.SectionValue" xml:space="preserve"><value>{0}/{1} · {2}</value></data>
+  <data name="Results.NoQuestions" xml:space="preserve"><value>Không có câu</value></data>
+  <data name="Results.Weakest" xml:space="preserve"><value>Phần yếu nhất</value></data>
+  <data name="Results.ReviewAnswers" xml:space="preserve"><value>Xem lại bài</value></data>
+  <data name="Results.ReviewIncorrect" xml:space="preserve"><value>Xem câu sai</value></data>
+  <data name="Results.Retake" xml:space="preserve"><value>Làm lại</value></data>
+  <data name="Results.BackToLibrary" xml:space="preserve"><value>Về thư viện</value></data>
+  <data name="Results.PracticeIncorrect" xml:space="preserve"><value>Luyện lại câu sai</value></data>
+  <data name="Results.DetailUnavailable" xml:space="preserve"><value>Không đọc được chi tiết lần thi này.</value></data>
+  <data name="Results.ReviewUnavailable" xml:space="preserve"><value>Không xem lại được: đề không còn trong thư viện hoặc không đọc được file đề.</value></data>
+  <data name="AnswerReview.Title" xml:space="preserve"><value>Xem lại bài</value></data>
+  <data name="AnswerReview.All" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="AnswerReview.Incorrect" xml:space="preserve"><value>Sai</value></data>
+  <data name="AnswerReview.Unanswered" xml:space="preserve"><value>Chưa làm</value></data>
+  <data name="AnswerReview.Flagged" xml:space="preserve"><value>Đã đánh dấu</value></data>
+  <data name="AnswerReview.Correct" xml:space="preserve"><value>Đúng</value></data>
+  <data name="AnswerReview.FilterCount" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="AnswerReview.YourAnswer" xml:space="preserve"><value>Bạn chọn</value></data>
+  <data name="AnswerReview.CorrectAnswer" xml:space="preserve"><value>Đáp án đúng</value></data>
+  <data name="AnswerReview.Deleted" xml:space="preserve"><value>Câu này đã bị xoá khỏi đề.</value></data>
+  <data name="AnswerReview.Edited" xml:space="preserve"><value>Câu này đã được sửa sau lần thi.</value></data>
+  <data name="AnswerReview.EditedNote" xml:space="preserve"><value>Không hiện lựa chọn của bạn vì câu đã sửa sau lần thi.</value></data>
+  <data name="AnswerReview.Empty" xml:space="preserve"><value>Không có câu nào trong bộ lọc này.</value></data>
+  <data name="AnswerReview.Row" xml:space="preserve"><value>Câu {0} · {1}</value></data>
+  <data name="AnswerReview.BackToResults" xml:space="preserve"><value>Về kết quả</value></data>
+  <data name="Outcome.Correct" xml:space="preserve"><value>Đúng</value></data>
+  <data name="Outcome.Incorrect" xml:space="preserve"><value>Sai</value></data>
+  <data name="Outcome.Unanswered" xml:space="preserve"><value>Chưa làm</value></data>
+  <data name="Mode.Practice" xml:space="preserve"><value>Luyện tập</value></data>
+  <data name="Mode.Exam" xml:space="preserve"><value>Thi</value></data>
+  <data name="About.Body" xml:space="preserve"><value>Exam Suite {0}
+Ứng dụng luyện thi trắc nghiệm.
+© 2026 Nt0. Giấy phép Apache-2.0.
+Dùng Microsoft.Data.Sqlite, SQLitePCLRaw, SQLite, Windows App SDK.</value></data>
+</root>

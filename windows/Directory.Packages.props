@@ -5,6 +5,9 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Nền tảng giao diện (ExamSuite.UI, ExamSuite.Student, ExamSuite.Admin) -->
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <!-- Dữ liệu (ExamSuite.Data) -->
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <!-- Test-only -->

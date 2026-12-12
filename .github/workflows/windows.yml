@@ -24,7 +24,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -39,9 +39,18 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('windows/Directory.Packages.props', 'windows/**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
-      - name: Luật repo, build, test
+      - name: Luật repo, test, build app, đóng .zip x64
         shell: pwsh
-        run: windows/scripts/check_windows.ps1
+        run: windows/scripts/check_windows.ps1 -Rid win-x64 -Package
+      - name: Đóng .zip arm64
+        shell: pwsh
+        run: windows/scripts/check_windows.ps1 -Rid win-arm64 -Package
+      - name: Tải .zip bản Học viên
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExamSuite-windows-zip
+          path: windows/artifacts/*.zip
+          retention-days: 14
       - name: Báo cáo khi thất bại
         if: failure()
         uses: actions/upload-artifact@v4

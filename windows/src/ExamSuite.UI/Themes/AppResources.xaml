@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Màu nhấn teal của Thư viện, Luyện tập, Thi (library.md); giá trị số ở AppPalette (ExamSuite.ViewModels). -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="SystemAccentColor">#FF017777</Color>
+            <SolidColorBrush x:Key="AppAccentForegroundBrush" Color="#FF006666" />
+            <SolidColorBrush x:Key="AppPositiveBrush" Color="#FF196B2D" />
+            <SolidColorBrush x:Key="AppWarningBrush" Color="#FF934A00" />
+            <SolidColorBrush x:Key="AppCriticalBrush" Color="#FFB22719" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="SystemAccentColor">#FF017777</Color>
+            <SolidColorBrush x:Key="AppAccentForegroundBrush" Color="#FF4FC9C9" />
+            <SolidColorBrush x:Key="AppPositiveBrush" Color="#FF30D158" />
+            <SolidColorBrush x:Key="AppWarningBrush" Color="#FFFF9F0A" />
+            <SolidColorBrush x:Key="AppCriticalBrush" Color="#FFFF918A" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="AppAccentForegroundBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="AppPositiveBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="AppWarningBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="AppCriticalBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

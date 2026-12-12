@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Nguồn chữ giao diện của ExamSuite.UI: sinh Strings/vi-VN/Resources.resw và Strings/en-US/Resources.resw.
+
+Sửa chữ ở đây rồi chạy `python3 windows/scripts/strings.py` (không sửa tay file .resw). Tiếng Việt là nguồn; tiếng Anh theo
+bảng thuật ngữ của docs/product/accessibility-localization.md (Title Case cho menu, nút, tiêu đề; sentence case cho câu).
+Tham số {0}, {1}… định dạng theo ngôn ngữ giao diện (Loc.F).
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+S: dict[str, tuple[str, str]] = {
+    "App.Language": ("vi", "en"),
+    "App.Name": ("Exam Suite", "Exam Suite"),
+    "App.AdminName": ("Exam Suite Admin", "Exam Suite Admin"),
+    # Menu
+    "Menu.File": ("Tệp", "File"),
+    "Menu.View": ("Xem", "View"),
+    "Menu.Attempt": ("Bài làm", "Attempt"),
+    "Menu.Help": ("Trợ giúp", "Help"),
+    "Menu.AddExam": ("Thêm đề…", "Add Exam…"),
+    "Menu.Exit": ("Thoát", "Exit"),
+    "Menu.About": ("Giới thiệu Exam Suite", "About Exam Suite"),
+    "Menu.Refresh": ("Làm mới trạng thái", "Refresh Status"),
+    "Menu.ZoomIn": ("Phóng to", "Zoom In"),
+    "Menu.ZoomOut": ("Thu nhỏ", "Zoom Out"),
+    "Menu.ActualSize": ("Cỡ thật", "Actual Size"),
+    "Menu.ReadingBackground": ("Nền đọc", "Reading Background"),
+    "Menu.QuestionPanel": ("Bảng câu hỏi", "Question Panel"),
+    "Reading.System": ("Theo hệ thống", "System"),
+    "Reading.White": ("Trắng", "White"),
+    "Reading.Sepia": ("Giấy ngà", "Sepia"),
+    "Reading.SoftGray": ("Xám dịu", "Soft Gray"),
+    "Reading.Dark": ("Tối", "Dark"),
+    # Thư viện
+    "Library.Title": ("Thư viện", "Library"),
+    "Library.AllExams": ("Tất cả đề", "All Exams"),
+    "Library.History": ("Lịch sử thi", "Attempt History"),
+    "Library.Search": ("Tìm theo tên hoặc mã đề", "Search by title or code"),
+    "Library.Sort": ("Sắp xếp", "Sort"),
+    "Library.SortRecent": ("Gần đây", "Recent"),
+    "Library.SortName": ("Tên", "Name"),
+    "Library.SortLastScore": ("Điểm lần trước", "Last Score"),
+    "Library.Empty": ("Thư viện chưa có đề. Bấm Thêm đề… (Ctrl+O) để chọn file .exam hoặc .oef.", "The library has no exams yet. Choose Add Exam… (Ctrl+O) to pick an .exam or .oef file."),
+    "Library.NoMatches": ("Không có đề nào khớp với từ tìm.", "No exams match your search."),
+    "Library.Welcome": ("Chào mừng tới Exam Suite. Hai đề mẫu đã có sẵn để bạn làm quen: chọn một đề rồi bấm Luyện tập.", "Welcome to Exam Suite. Two sample exams are ready to get you started: pick one and choose Practice."),
+    "Library.Practice": ("Luyện tập", "Practice"),
+    "Library.Exam": ("Thi", "Exam"),
+    "Library.ViewHistory": ("Xem lịch sử thi", "View Attempt History"),
+    "Library.Locate": ("Tìm file…", "Locate File…"),
+    "Library.Remove": ("Xoá khỏi thư viện", "Remove from Library"),
+    "Library.Removed": ("Đã xoá khỏi thư viện.", "Removed from the library."),
+    "Library.Undo": ("Hoàn tác", "Undo"),
+    "Library.Sample": ("Đề mẫu", "Sample"),
+    "Library.Questions": ("{0} câu", "{0} questions"),
+    "Library.Sections": ("{0} phần", "{0} sections"),
+    "Library.Minutes": ("{0} phút", "{0} min"),
+    "Library.PassMark": ("đậu {0}", "pass {0}"),
+    "Library.LastAttempt": ("Lần gần nhất: {0} · {1}", "Last attempt: {0} · {1}"),
+    "Library.Format.Oef": ("Open Exam Suite (.oef)", "Open Exam Suite (.oef)"),
+    "Library.AddedReport": ("Đã thêm {0} đề.", "Added {0} exam(s)."),
+    "Library.AlreadyInLibrary": ("Đề đã có trong thư viện: {0}", "Already in the library: {0}"),
+    "Library.NotAdded": ("Không thêm được:", "Couldn't add:"),
+    "Library.ConflictTitle": ("Đề này đã có trong thư viện từ file khác", "This exam is already in the library from another file"),
+    "Library.ConflictBody": ("Đề \u201c{0}\u201d đang dùng file:\n{1}\n\nFile mới:\n{2}", "The exam \u201c{0}\u201d currently uses:\n{1}\n\nNew file:\n{2}"),
+    "Library.UseNewFile": ("Dùng file mới", "Use New File"),
+    "Library.LocateWrongExam": ("File đã chọn là đề khác, không thay được.", "The selected file is a different exam, so it can't replace this one."),
+    "Library.SessionOpen": ("Đang có bài chưa nộp.", "An attempt hasn't been submitted yet."),
+    "Library.StoreRecovered": ("Kho thư viện cũ không mở được nên đã được đổi tên thành {0} và tạo kho mới.", "The old library store couldn't be opened, so it was renamed to {0} and a new one was created."),
+    "History.Empty": ("Chưa có lần thi nào.", "No attempts yet."),
+    "History.Row": ("{0} · {1} · {2}", "{0} · {1} · {2}"),
+    # Trạng thái
+    "Status.Ready": ("Sẵn sàng", "Ready"),
+    "Status.Checking": ("Đang kiểm tra", "Checking"),
+    "Status.Missing": ("Không tìm thấy file", "File Not Found"),
+    "Status.Corrupt": ("File hỏng", "Damaged File"),
+    "Status.NeedsNewerApp": ("Cần app mới hơn", "Needs a Newer App"),
+    "Status.Invalid": ("Đề có lỗi", "Exam Has Errors"),
+    "Status.ReadableWithIssues": ("Có lỗi", "Has Errors"),
+    # Lỗi (dựng từ mã)
+    "Error.NotExamFile": ("{0}: không phải file đề (.exam hoặc .oef).", "{0}: not an exam file (.exam or .oef)."),
+    "Error.FileNotFound": ("Không tìm thấy file {0}.", "Can't find the file {0}."),
+    "Error.Unreadable": ("Không đọc được file (không có quyền, file đang bị khoá hoặc ổ đã rút ra).", "The file can't be read (no permission, the file is locked, or the drive was removed)."),
+    "Error.NotAZipArchive": ("File không phải gói đề hợp lệ.", "The file isn't a valid exam package."),
+    "Error.MissingManifest": ("Gói đề thiếu exam.json.", "The exam package is missing exam.json."),
+    "Error.CorruptedEntry": ("Gói đề bị hỏng ({0}).", "The exam package is damaged ({0})."),
+    "Error.InvalidJson": ("Nội dung đề (exam.json) không hợp lệ.", "The exam content (exam.json) is invalid."),
+    "Error.UnsupportedVersion": ("Đề cần Exam Suite mới hơn (định dạng phiên bản {0}). Hãy cập nhật Exam Suite.", "This exam needs a newer Exam Suite (format version {0}). Update Exam Suite."),
+    "Error.InvalidVersion": ("Phiên bản định dạng của đề không hợp lệ.", "The exam's format version is invalid."),
+    "Error.UnknownFields": ("Đề có trường không được hỗ trợ: {0}.", "The exam has unsupported fields: {0}."),
+    "Error.DuplicateJsonKeys": ("Đề có khoá bị lặp: {0}.", "The exam has duplicate keys: {0}."),
+    "Error.NullValues": ("Đề có giá trị null: {0}.", "The exam has null values: {0}."),
+    "Error.MissingMedia": ("Gói đề thiếu ảnh: {0}.", "The exam package is missing images: {0}."),
+    "Error.InvalidMediaPath": ("Đường dẫn ảnh không hợp lệ: {0}.", "Invalid image paths: {0}."),
+    "Error.ValidationFailed": ("Đề có {0} lỗi; lỗi đầu tiên ở {1}.", "The exam has {0} error(s); the first is at {1}."),
+    "Error.DuplicateEntry": ("Gói đề có hai mục cùng tên {0}.", "The exam package has two entries named {0}."),
+    "Error.TooLarge": ("Đề vượt giới hạn kích thước.", "The exam exceeds the size limit."),
+    "Error.TooDeep": ("Nội dung đề lồng quá sâu.", "The exam content is nested too deeply."),
+    "Error.MigrationFailed": ("Không chuyển được đề từ phiên bản cũ.", "The exam couldn't be converted from an older version."),
+    "Error.OefLegacy": ("File .oef bản cũ (trước Open Exam Suite 4). Mở file bằng Open Exam Suite rồi lưu lại để có bản mới.", "This is an old .oef file (before Open Exam Suite 4). Open it in Open Exam Suite and save it again to get the new format."),
+    "Error.OefMalformed": ("File .oef bị hỏng, hoặc không phải đề của Open Exam Suite.", "The .oef file is damaged, or isn't an Open Exam Suite exam."),
+    "Error.OefNoQuestions": ("File .oef không có câu hỏi nào.", "The .oef file has no questions."),
+    "Error.OefProblem": ("File .oef không đọc được ({0}).", "The .oef file can't be read ({0})."),
+    "Error.Generic": ("Không đọc được đề.", "The exam can't be read."),
+    "Error.SaveFailed": ("Không lưu được lần thi vào Lịch sử thi. Kết quả vẫn xem được tới khi đóng cửa sổ.", "The attempt couldn't be saved to Attempt History. You can still view the results until you close the window."),
+    "Error.SampleUnavailable": ("Không tạo được đề mẫu {0}.", "Couldn't create the sample exam {0}."),
+    "Location.Exam": ("đề", "exam"),
+    "Location.Section": ("phần {0}", "section {0}"),
+    "Location.Question": ("phần {0}, câu {1}", "section {0}, question {1}"),
+    "Location.Option": ("phần {0}, câu {1}, lựa chọn {2}", "section {0}, question {1}, option {2}"),
+    # Trước khi thi
+    "PreExam.Title": ("Trước khi thi", "Before You Start"),
+    "PreExam.Mode": ("Chế độ", "Mode"),
+    "PreExam.PracticeLocked": ("Đề này ẩn đáp án nên không luyện tập được.", "This exam hides answers, so practice isn't available."),
+    "PreExam.Candidate": ("Tên thí sinh", "Candidate name"),
+    "PreExam.Questions": ("Câu hỏi", "Questions"),
+    "PreExam.AllQuestions": ("Tất cả câu", "All questions"),
+    "PreExam.BySection": ("Theo phần", "By section"),
+    "PreExam.Random": ("Câu ngẫu nhiên", "Random questions"),
+    "PreExam.RandomCount": ("Số câu ngẫu nhiên", "Number of random questions"),
+    "PreExam.SelectAll": ("Chọn hết", "Select All"),
+    "PreExam.SelectNone": ("Bỏ chọn", "Deselect All"),
+    "PreExam.SectionRow": ("{0} ({1} câu)", "{0} ({1} questions)"),
+    "PreExam.ShuffleQuestions": ("Xáo thứ tự câu", "Shuffle questions"),
+    "PreExam.ShuffleOptions": ("Xáo thứ tự đáp án", "Shuffle answer options"),
+    "PreExam.TimeLimit": ("Thời gian (phút)", "Time limit (minutes)"),
+    "PreExam.SummaryExam": ("{0} câu · {1} phút · đậu {2}", "{0} questions · {1} min · pass {2}"),
+    "PreExam.SummaryPractice": ("{0} câu · không giới hạn giờ · đậu {1}", "{0} questions · no time limit · pass {1}"),
+    "PreExam.FixedSelection": ("Luyện lại câu sai: {0} câu", "Practice incorrect questions: {0} questions"),
+    "PreExam.Start": ("Bắt đầu", "Start"),
+    "PreExam.Blocker.NameEmpty": ("Nhập tên thí sinh.", "Enter the candidate name."),
+    "PreExam.Blocker.NoSections": ("Chọn ít nhất một phần có câu.", "Select at least one section with questions."),
+    "PreExam.Blocker.RandomCount": ("Số câu phải từ 1 tới {0}.", "The number of questions must be from 1 to {0}."),
+    "PreExam.Blocker.TimeLimit": ("Thời gian phải từ 1 tới 600 phút.", "The time limit must be from 1 to 600 minutes."),
+    "PreExam.Blocker.PracticeLocked": ("Đề này ẩn đáp án nên không luyện tập được.", "This exam hides answers, so practice isn't available."),
+    "PreExam.Blocker.NoQuestionsToPractice": ("Không còn câu nào trong đề để luyện lại.", "No questions from that set remain in the exam."),
+    "Common.Cancel": ("Huỷ", "Cancel"),
+    "Common.Close": ("Đóng", "Close"),
+    "Common.OK": ("OK", "OK"),
+    # Làm bài
+    "Attempt.WindowTitle": ("{0} · {1}", "{0} · {1}"),
+    "Attempt.QuestionOf": ("Câu {0}/{1}", "Question {0}/{1}"),
+    "Attempt.ChooseN": ("Chọn {0} đáp án", "Choose {0} answers"),
+    "Attempt.Previous": ("Câu trước", "Previous"),
+    "Attempt.Next": ("Câu sau", "Next"),
+    "Attempt.Flag": ("Đánh dấu", "Flag"),
+    "Attempt.Unflag": ("Bỏ đánh dấu", "Unflag"),
+    "Attempt.Flagged": ("Đã đánh dấu", "Flagged"),
+    "Attempt.Check": ("Kiểm tra đáp án", "Check Answer"),
+    "Attempt.Review": ("Rà soát & nộp", "Review & Submit"),
+    "Attempt.Pause": ("Tạm dừng", "Pause"),
+    "Attempt.Resume": ("Tiếp tục", "Resume"),
+    "Attempt.Paused": ("Đã tạm dừng", "Paused"),
+    "Attempt.PausedSleep": ("Đã tạm dừng vì máy ngủ", "Paused because the computer went to sleep"),
+    "Attempt.Answered": ("Đã làm {0}/{1}", "Answered {0}/{1}"),
+    "Attempt.Correct": ("Đúng", "Correct"),
+    "Attempt.Incorrect": ("Sai", "Incorrect"),
+    "Attempt.ResultCorrect": ("Đúng", "Correct"),
+    "Attempt.ResultIncorrect": ("Chưa đúng", "Not quite"),
+    "Attempt.Explanation": ("Giải thích", "Explanation"),
+    "Attempt.MinutesLeft": ("Còn {0} phút", "{0} min left"),
+    "Attempt.TimeUp": ("Đã hết giờ. Xem lại rồi bấm Nộp bài.", "Time's up. Review, then choose Submit."),
+    "Attempt.Elapsed": ("Thời gian đã làm", "Elapsed time"),
+    "Attempt.Remaining": ("Thời gian còn lại", "Time remaining"),
+    "Attempt.AbandonTitle": ("Bài chưa nộp sẽ mất. Bỏ bài?", "Your unsubmitted attempt will be lost. Abandon it?"),
+    "Attempt.AbandonBody": ("Bỏ bài thì không lưu gì và lần này không có trong Lịch sử thi.", "If you abandon it, nothing is saved and this attempt won't appear in Attempt History."),
+    "Attempt.KeepWorking": ("Tiếp tục làm", "Keep Working"),
+    "Attempt.Abandon": ("Bỏ bài", "Abandon"),
+    "Attempt.ZoomImage": ("Phóng to ảnh", "Enlarge Image"),
+    "Attempt.Image": ("Ảnh của câu hỏi", "Question image"),
+    "Attempt.CellAnswered": ("Câu {0}, đã làm", "Question {0}, answered"),
+    "Attempt.CellUnanswered": ("Câu {0}, chưa làm", "Question {0}, unanswered"),
+    "Attempt.CellFlagged": ("Câu {0}, đã đánh dấu", "Question {0}, flagged"),
+    "Attempt.Current": ("đang xem", "current"),
+    # Rà soát
+    "Review.Title": ("Rà soát & nộp", "Review & Submit"),
+    "Review.Answered": ("Đã làm", "Answered"),
+    "Review.Unanswered": ("Chưa làm", "Unanswered"),
+    "Review.Flagged": ("Đánh dấu", "Flagged"),
+    "Review.UnansweredList": ("Câu chưa làm", "Unanswered questions"),
+    "Review.FlaggedList": ("Câu đã đánh dấu", "Flagged questions"),
+    "Review.Back": ("Quay lại làm bài", "Back to Attempt"),
+    "Review.Submit": ("Nộp bài", "Submit"),
+    "Review.ConfirmTitle": ("Còn {0} câu chưa làm. Vẫn nộp?", "{0} questions are unanswered. Submit anyway?"),
+    "Review.ConfirmBack": ("Quay lại", "Go Back"),
+    "Review.None": ("Không có", "None"),
+    # Kết quả
+    "Results.Title": ("Kết quả", "Results"),
+    "Results.Passed": ("Đậu", "Passed"),
+    "Results.Failed": ("Trượt", "Failed"),
+    "Results.Score": ("{0} · {1}/1000", "{0} · {1}/1000"),
+    "Results.PassLine": ("Ngưỡng đậu {0}", "Pass mark {0}"),
+    "Results.Candidate": ("Thí sinh", "Candidate"),
+    "Results.Code": ("Mã đề", "Exam code"),
+    "Results.Mode": ("Chế độ", "Mode"),
+    "Results.SubmittedAt": ("Nộp lúc", "Submitted"),
+    "Results.Time": ("Thời gian làm", "Time taken"),
+    "Results.TimeOf": ("{0} / {1} phút", "{0} / {1} min"),
+    "Results.CorrectOf": ("Số câu đúng", "Correct answers"),
+    "Results.CorrectValue": ("{0}/{1}", "{0}/{1}"),
+    "Results.Compare": ("So với lần trước", "Compared with last time"),
+    "Results.CompareUp": ("+{0}", "+{0}"),
+    "Results.CompareDown": ("−{0}", "−{0}"),
+    "Results.CompareSame": ("bằng", "same"),
+    "Results.BySection": ("Theo phần", "By section"),
+    "Results.SectionValue": ("{0}/{1} · {2}", "{0}/{1} · {2}"),
+    "Results.NoQuestions": ("Không có câu", "No questions"),
+    "Results.Weakest": ("Phần yếu nhất", "Weakest section"),
+    "Results.ReviewAnswers": ("Xem lại bài", "Review Answers"),
+    "Results.ReviewIncorrect": ("Xem câu sai", "Review Incorrect"),
+    "Results.Retake": ("Làm lại", "Retake"),
+    "Results.BackToLibrary": ("Về thư viện", "Back to Library"),
+    "Results.PracticeIncorrect": ("Luyện lại câu sai", "Practice Incorrect"),
+    "Results.DetailUnavailable": ("Không đọc được chi tiết lần thi này.", "The details of this attempt can't be read."),
+    "Results.ReviewUnavailable": ("Không xem lại được: đề không còn trong thư viện hoặc không đọc được file đề.", "Review isn't available: the exam is no longer in the library or its file can't be read."),
+    # Xem lại
+    "AnswerReview.Title": ("Xem lại bài", "Answer Review"),
+    "AnswerReview.All": ("Tất cả", "All"),
+    "AnswerReview.Incorrect": ("Sai", "Incorrect"),
+    "AnswerReview.Unanswered": ("Chưa làm", "Unanswered"),
+    "AnswerReview.Flagged": ("Đã đánh dấu", "Flagged"),
+    "AnswerReview.Correct": ("Đúng", "Correct"),
+    "AnswerReview.FilterCount": ("{0} ({1})", "{0} ({1})"),
+    "AnswerReview.YourAnswer": ("Bạn chọn", "Your answer"),
+    "AnswerReview.CorrectAnswer": ("Đáp án đúng", "Correct answer"),
+    "AnswerReview.Deleted": ("Câu này đã bị xoá khỏi đề.", "This question has been removed from the exam."),
+    "AnswerReview.Edited": ("Câu này đã được sửa sau lần thi.", "This question was edited after the attempt."),
+    "AnswerReview.EditedNote": ("Không hiện lựa chọn của bạn vì câu đã sửa sau lần thi.", "Your answer isn't shown because the question was edited after the attempt."),
+    "AnswerReview.Empty": ("Không có câu nào trong bộ lọc này.", "No questions in this filter."),
+    "AnswerReview.Row": ("Câu {0} · {1}", "Question {0} · {1}"),
+    "AnswerReview.BackToResults": ("Về kết quả", "Back to Results"),
+    "Outcome.Correct": ("Đúng", "Correct"),
+    "Outcome.Incorrect": ("Sai", "Incorrect"),
+    "Outcome.Unanswered": ("Chưa làm", "Unanswered"),
+    "Mode.Practice": ("Luyện tập", "Practice"),
+    "Mode.Exam": ("Thi", "Exam"),
+    # Giới thiệu
+    "About.Body": ("Exam Suite {0}\nỨng dụng luyện thi trắc nghiệm.\n© 2026 Nt0. Giấy phép Apache-2.0.\nDùng Microsoft.Data.Sqlite, SQLitePCLRaw, SQLite, Windows App SDK.", "Exam Suite {0}\nA multiple-choice exam practice app.\n© 2026 Nt0. Licensed under Apache-2.0.\nUses Microsoft.Data.Sqlite, SQLitePCLRaw, SQLite, Windows App SDK."),
+}
+
+
+def resw(lang: int) -> str:
+    rows = "".join(
+        f'  <data name="{escape(k)}" xml:space="preserve"><value>{escape(v[lang])}</value></data>\n' for k, v in S.items()
+    )
+    return f'<?xml version="1.0" encoding="utf-8"?>\n<root>\n{rows}</root>\n'
+
+
+def main() -> int:
+    base = Path(__file__).resolve().parent.parent / "src" / "ExamSuite.UI" / "Strings"
+    for lang, folder in ((0, "vi-VN"), (1, "en-US")):
+        target = base / folder / "Resources.resw"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        content = resw(lang)
+        if "--check" in sys.argv:
+            if target.read_text(encoding="utf-8") != content:
+                print(f"strings: {target} khác nguồn; chạy python3 windows/scripts/strings.py")
+                return 1
+        else:
+            target.write_text(content, encoding="utf-8")
+    print(f"strings: {len(S)} khoá, vi-VN và en-US")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

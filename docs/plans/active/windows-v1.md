@@ -4,7 +4,7 @@ Date: 2026-12-12
 
 ## Status
 
-Active. Đang làm W2 (nhánh `feature/windows-w2`, PR #18 trên nền `feature/windows-w1` PR #17). Lộ trình ở [plan-windows-v1.md](../../product/plan-windows-v1.md)
+Active. W1 (PR #17) và W2 (PR #18) đã xong và đạt re-review độc lập; W3 đã dựng xong trên nhánh `feature/windows-w3` (đã gộp bản sửa W2, chờ PR #17 merge để mở PR theo luật xếp chồng tối đa một tầng). Lộ trình ở [plan-windows-v1.md](../../product/plan-windows-v1.md)
 Phần 3 (Cách A).
 
 ## Outcome
@@ -65,8 +65,48 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
         Trước khi thi, làm bài, Kết quả, Xem lại (29 test)
   - [x] Review độc lập phần Data và ViewModels (AGY, 11 phát hiện): đã sửa toàn bộ và bổ sung unit test trên PR #18; re-review độc lập đạt (APPROVE), chờ merge PR #17 → #18
 - [ ] W3 · `ExamSuite.UI`, `ExamSuite.Student`, chạy thử trên VM, `.zip` → cổng GW1
+  - [x] Khung WinUI 3 (Windows App SDK 2.7.2, không đóng gói, tự chứa) build bằng `dotnet` CLI trên VM arm64
+  - [x] Thư viện, Trước khi thi, cửa sổ làm bài (lựa chọn A–Z, bảng câu hỏi, đồng hồ, Tạm dừng, Kiểm tra đáp án, Nền đọc,
+        cỡ chữ, MenuBar), Rà soát & nộp, Kết quả, Xem lại, Làm lại, Luyện lại câu sai, Lịch sử thi; chữ vi/en (`strings.py`)
+  - [x] Chạy thử trên VM qua UI Automation: thêm đề mẫu, Luyện tập → Kiểm tra đáp án → Rà soát → xác nhận nộp → Kết quả →
+        Xem lại; bản Release tự chứa chạy được từ thư mục publish
+  - [x] `.zip` tự chứa x64 và arm64 (~94 MB); `check_windows.ps1 -Package`, workflow tải `.zip` làm artifact
+  - [ ] PR (sau khi #17 merge: xếp chồng tối đa một tầng)
 - [ ] W4a · Soạn đề → W4b · Import → cổng GW2
 - [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3
+
+## Bàn giao (2026-12-12, Claude → Gehihi)
+
+Trạng thái nhánh và PR:
+- PR #17 `feature/windows-w1` (W1): AGY duyệt (9/9 mục review đạt), check `windows` của CI xanh. Còn thiếu
+  `scripts/verify_local.sh` mức full (PR chạm `scripts/verify_scope.py`, `.gitattributes`): cần OrbStack đang chạy và
+  jsonschema hoặc `uv` (hỏi Nt0). Merge do Nt0.
+- PR #18 `feature/windows-w2` (W2, base `feature/windows-w1`): review AGY phần Data đang chờ kết quả (file
+  `review-w2-agy.md` trong thư mục nháp của phiên Claude, có thể đã mất: chạy lại review nếu cần). Sửa theo review rồi
+  gộp W1 vào bằng `git merge`, không force-push.
+- `feature/windows-w3` (W3, rẽ từ W2, đã đẩy, chưa PR): mở PR sau khi #17 merge. Đã chạy trọn luồng Luyện tập trên VM qua
+  UI Automation; bản Release tự chứa chạy được; `.zip` x64/arm64 ở VM `C:\src\artifacts\`.
+
+W3 còn lại trước cổng GW1:
+- Kiểm chế độ Thi (đếm giờ, cảnh báo 5/1 phút, hết giờ sang Rà soát khoá), hỏi "Bỏ bài?" khi đóng cửa sổ làm bài và khi
+  đóng Thư viện, phím A–Z/←/→/Ctrl+D/Ctrl+./Ctrl+Enter gõ thật (`input_actions`), giao diện tiếng Việt, Tìm file…,
+  Xoá + Hoàn tác, mở Kết quả từ Lịch sử thi.
+- Khởi động bản Release mất ~7 giây ở bước mở kho lần đầu trên VM: đo lại, xem có cần ReadyToRun.
+- Nhật ký khởi động `StartupLog` (`%LocalAppData%\ExamSuite-Log\startup.log`) chỉ để gỡ lỗi; cân nhắc chỉ bật ở Debug.
+
+Vòng làm việc trên VM `meetnote-win` (OSMates):
+- Gom `windows/` thành zip trong thư mục nháp của phiên (quyền chép của OSMates cấp theo thư mục trên Mac), chép sang
+  `C:\src\win.zip`, chạy `powershell -ExecutionPolicy Bypass -File C:\src\test.ps1 [-Project …]` (test, log ở
+  `C:\src\test.log`, UTF-8) hoặc `C:\src\build.ps1` (build app arm64 Debug, log `C:\src\build.log`).
+  `C:\src\sync.ps1` giải nén và robocopy vào `C:\src\exam-suite\windows` (giữ bin/obj).
+- Chạy app: `vm_exec` với `desktop: true`, `user: tuann2`, `background: true`. Ảnh chụp màn hình bị kẹt khung cũ: kiểm
+  bằng `screen_elements` / `element_action`.
+- VM không có Python; luật repo chạy trên Mac: `python3 windows/scripts/check_windows_rules.py`,
+  `python3 windows/scripts/strings.py --check` (sửa chữ giao diện ở `strings.py` rồi chạy không `--check`).
+
+Bẫy đã gặp: ký tự Unicode vô hình (U+2028, U+FEFF…) trong chuỗi C# phải viết dạng escape `\uXXXX`; khoá `.resw` có dấu
+chấm tra bằng `/` (`App/Name`); `AppWindow.Resize` tính pixel vật lý (dùng `WindowSizing.Apply`); `dotnet publish`
+không chép `ExamSuite.pri` (đã có target chép).
 
 ## Decisions
 
@@ -84,6 +124,13 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
   thẻ lưu để hiện ngay). Lý do có mã (`FileProblem` giữ `ExamFileError`), giao diện dựng câu từ `.resw`.
 - 2026-12-12: Bảng màu tương phản đo trên nền cửa sổ/thẻ của Windows 11 (sáng `#FFFFFF`–`#EBEBEB`, tối `#202020`–`#323232`);
   "Theo hệ thống" của Nền đọc dùng nền thẻ của Windows 11.
+- 2026-12-12: Giao diện WinUI dựng bằng C# (XAML chỉ cho `App` và theme): build qua `dotnet` CLI trên VM ổn định hơn,
+  luật "không chuỗi tiếng Việt viết cứng trong code giao diện" của `check_windows_rules.py` thay cho kiểm `x:Uid`.
+  Chữ giao diện sinh từ một nguồn `windows/scripts/strings.py` (vi-VN nguồn, en-US), `--check` trong `check_windows.ps1`.
+- 2026-12-12: `dotnet publish` của app không đóng gói không chép `ExamSuite.pri`: target `CopyAppPriToPublish` chép từ
+  thư mục build; `Loc` có đường lùi đọc thẳng `ExamSuite.UI.pri`.
+- 2026-12-12: Ảnh chụp màn hình của OSMates trên `meetnote-win` bị kẹt khung hình cũ; kiểm giao diện qua UI Automation
+  (`screen_elements`, `element_action`). Kiểm bằng mắt (bố cục, màu) là việc của cổng GW1.
 - 2026-12-12: Solution dùng định dạng `.slnx` (mặc định của .NET 10): `ExamSuite.slnx` và `ExamSuite.Portable.slnx` thay
   cho `.sln` + `.slnf` của bản nháp plan.
 - 2026-12-12: Thứ tự chạy test: lõi chạy được trên Mac nếu cài .NET 10 SDK, nhưng Mac chưa cài (plan); W1 chạy trên VM.
