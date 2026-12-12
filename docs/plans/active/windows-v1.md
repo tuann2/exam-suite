@@ -75,6 +75,39 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
 - [ ] W4a · Soạn đề → W4b · Import → cổng GW2
 - [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3
 
+## Bàn giao (2026-12-12, Claude → Gehihi)
+
+Trạng thái nhánh và PR:
+- PR #17 `feature/windows-w1` (W1): AGY duyệt (9/9 mục review đạt), check `windows` của CI xanh. Còn thiếu
+  `scripts/verify_local.sh` mức full (PR chạm `scripts/verify_scope.py`, `.gitattributes`): cần OrbStack đang chạy và
+  jsonschema hoặc `uv` (hỏi Nt0). Merge do Nt0.
+- PR #18 `feature/windows-w2` (W2, base `feature/windows-w1`): review AGY phần Data đang chờ kết quả (file
+  `review-w2-agy.md` trong thư mục nháp của phiên Claude, có thể đã mất: chạy lại review nếu cần). Sửa theo review rồi
+  gộp W1 vào bằng `git merge`, không force-push.
+- `feature/windows-w3` (W3, rẽ từ W2, đã đẩy, chưa PR): mở PR sau khi #17 merge. Đã chạy trọn luồng Luyện tập trên VM qua
+  UI Automation; bản Release tự chứa chạy được; `.zip` x64/arm64 ở VM `C:\src\artifacts\`.
+
+W3 còn lại trước cổng GW1:
+- Kiểm chế độ Thi (đếm giờ, cảnh báo 5/1 phút, hết giờ sang Rà soát khoá), hỏi "Bỏ bài?" khi đóng cửa sổ làm bài và khi
+  đóng Thư viện, phím A–Z/←/→/Ctrl+D/Ctrl+./Ctrl+Enter gõ thật (`input_actions`), giao diện tiếng Việt, Tìm file…,
+  Xoá + Hoàn tác, mở Kết quả từ Lịch sử thi.
+- Khởi động bản Release mất ~7 giây ở bước mở kho lần đầu trên VM: đo lại, xem có cần ReadyToRun.
+- Nhật ký khởi động `StartupLog` (`%LocalAppData%\ExamSuite-Log\startup.log`) chỉ để gỡ lỗi; cân nhắc chỉ bật ở Debug.
+
+Vòng làm việc trên VM `meetnote-win` (OSMates):
+- Gom `windows/` thành zip trong thư mục nháp của phiên (quyền chép của OSMates cấp theo thư mục trên Mac), chép sang
+  `C:\src\win.zip`, chạy `powershell -ExecutionPolicy Bypass -File C:\src\test.ps1 [-Project …]` (test, log ở
+  `C:\src\test.log`, UTF-8) hoặc `C:\src\build.ps1` (build app arm64 Debug, log `C:\src\build.log`).
+  `C:\src\sync.ps1` giải nén và robocopy vào `C:\src\exam-suite\windows` (giữ bin/obj).
+- Chạy app: `vm_exec` với `desktop: true`, `user: tuann2`, `background: true`. Ảnh chụp màn hình bị kẹt khung cũ: kiểm
+  bằng `screen_elements` / `element_action`.
+- VM không có Python; luật repo chạy trên Mac: `python3 windows/scripts/check_windows_rules.py`,
+  `python3 windows/scripts/strings.py --check` (sửa chữ giao diện ở `strings.py` rồi chạy không `--check`).
+
+Bẫy đã gặp: ký tự Unicode vô hình (U+2028, U+FEFF…) trong chuỗi C# phải viết dạng escape `\uXXXX`; khoá `.resw` có dấu
+chấm tra bằng `/` (`App/Name`); `AppWindow.Resize` tính pixel vật lý (dùng `WindowSizing.Apply`); `dotnet publish`
+không chép `ExamSuite.pri` (đã có target chép).
+
 ## Decisions
 
 - 2026-12-12: VM của plan là `meetnote-win` (máy Windows duy nhất trên OSMates, Windows 11 Pro 24H2 arm64). Mạng ra
