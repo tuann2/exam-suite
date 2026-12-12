@@ -89,7 +89,8 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
         khôi phục; `ReadWithMedia` một lượt giải nén; `info.json` ghi có thử lại, thiếu thì vẫn cứu nháp; kéo phần xuống cuối;
         kéo thả ảnh lỗi không làm sập app; báo ảnh thiếu/sai tên trong khung ảnh; tên file gợi ý tránh tên thiết bị; không mở
         hai cửa sổ cùng file khi khôi phục hay Lưu thành. Test 31 (`ExamSuite.Authoring.Tests`)
-  - [ ] Re-review; kéo thả trên cây đề và ảnh chưa thử bằng chuột thật
+  - [x] Re-review độc lập (AGY): APPROVE, 11/11 đạt, không lỗi mới (commit `841ca49`)
+  - [ ] Kéo thả trên cây đề và ảnh chưa thử bằng chuột thật (cổng GW2)
   - [ ] PR (sau khi #19 merge)
 - [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3
 
