@@ -72,7 +72,19 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
         Xem lại; bản Release tự chứa chạy được từ thư mục publish
   - [x] `.zip` tự chứa x64 và arm64 (~94 MB); `check_windows.ps1 -Package`, workflow tải `.zip` làm artifact
   - [ ] PR (sau khi #17 merge: xếp chồng tối đa một tầng)
-- [ ] W4a · Soạn đề → W4b · Import → cổng GW2
+- [ ] W4a · Soạn đề (nhánh `feature/windows-w4a`, xếp chồng trên W3) → W4b · Import → cổng GW2
+  - [x] `ExamSuite.Authoring.Core`: đề đang soạn (thay đổi nguyên thuỷ có thay đổi ngược), Hoàn tác/Làm lại gộp đoạn gõ,
+        vị trí lỗi, mở đọc dễ kèm ảnh, lưu nguyên tử, nháp khôi phục (`RecoveryStore`); 28 test `ExamSuite.Authoring.Tests`
+  - [x] `ExamSuite.Admin`: Thư viện đọc dễ + Đề mới, Mở để sửa…, Sửa (tắt với `.oef`); cửa sổ soạn đề 3 cột (cây đề có dấu
+        lỗi, kéo thả, menu chuột phải; trình soạn đề/phần/câu, ảnh chọn file hoặc kéo thả; xem trước Luyện tập/Thi với Nền
+        đọc và cỡ chữ; thanh lỗi bấm nhảy tới trường), Lưu/Lưu thành, hỏi lưu khi đóng, Thử đề này, hỏi khôi phục nháp
+  - [x] Chạy thử trên VM qua UI Automation: Đề mới → sửa tên, Thêm câu, nội dung, lựa chọn, đáp án đúng, xoá lựa chọn, xoá
+        câu, Hoàn tác, Làm lại → Thử đề này (hỏi chỗ lưu, đề vào Thư viện, mở Trước khi thi); app bị tắt ngang → mở lại hỏi
+        khôi phục, khôi phục đúng nội dung và file gốc; Ctrl+W khi có thay đổi → Lưu ghi đúng file, nháp được dọn; Sửa từ
+        Thư viện mở đúng file
+  - [x] `check_windows.ps1` build và đóng `.zip` cả bản Admin
+  - [ ] Review độc lập (rủi ro cao: lưu file soạn đề, khôi phục sau crash); kéo thả trên cây đề và ảnh chưa thử bằng chuột thật
+  - [ ] PR (sau khi #19 merge)
 - [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3
 
 ## Bàn giao (2026-12-12, Claude → Gehihi)
@@ -124,6 +136,17 @@ không chép `ExamSuite.pri` (đã có target chép).
   thẻ lưu để hiện ngay). Lý do có mã (`FileProblem` giữ `ExamFileError`), giao diện dựng câu từ `.resw`.
 - 2026-12-12: Bảng màu tương phản đo trên nền cửa sổ/thẻ của Windows 11 (sáng `#FFFFFF`–`#EBEBEB`, tối `#202020`–`#323232`);
   "Theo hệ thống" của Nền đọc dùng nền thẻ của Windows 11.
+- 2026-12-12 (W4a): Đóng cửa sổ soạn đề hỏi Lưu / Không lưu / Huỷ với mọi đề có thay đổi chưa lưu, kể cả đề đã có file:
+  Windows không có Versions/Hoàn lại như macOS nên tự lưu tại chỗ (authoring.md phương án 15) sẽ mất bản trước không đường
+  lui; windows.md "đóng khi chưa lưu thì hỏi". Ghi ở windows.md (Khác biệt).
+- 2026-12-12 (W4a): Phím Soạn đề theo quy ước ⌘ → Ctrl, ⌥ → Alt (Ctrl+Alt+N, Ctrl+Alt+Enter, Ctrl+Alt+I), Làm lại Ctrl+Y như
+  plan; thêm Alt+↑/↓ thay kéo thả bằng bàn phím. Ghi ở windows.md.
+- 2026-12-12 (W4a): `Window.Close()` gọi từ code không phát `AppWindow.Closing`: menu Đóng (Ctrl+W) của cửa sổ soạn đề và menu
+  Thoát của Thư viện tự hỏi trước khi đóng (`RequestCloseAsync`, `AppShell.RequestExitAsync`). Menu Thoát của W3 trước đó
+  thoát luôn khi còn bài chưa nộp: đã sửa trong W4a.
+- 2026-12-12 (W4a): Lưu đề chạy trên luồng giao diện (ghi file tạm rồi thay); đề 2.000 câu 60 MB ảnh có thể khựng lúc lưu: đo ở W5.
+- 2026-12-12 (W4a): Bản Admin không cho `ExamSuite.UI` tham chiếu phần Soạn đề: UI khai báo `IAppExtensions` (menu, nút, phím,
+  hỏi lưu khi thoát), `ExamSuite.Admin` cài đặt; chữ riêng của Admin ở `ExamSuite.Admin/Strings` (bảng `A` của `strings.py`).
 - 2026-12-12: Giao diện WinUI dựng bằng C# (XAML chỉ cho `App` và theme): build qua `dotnet` CLI trên VM ổn định hơn,
   luật "không chuỗi tiếng Việt viết cứng trong code giao diện" của `check_windows_rules.py` thay cho kiểm `x:Uid`.
   Chữ giao diện sinh từ một nguồn `windows/scripts/strings.py` (vi-VN nguồn, en-US), `--check` trong `check_windows.ps1`.

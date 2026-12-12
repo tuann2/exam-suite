@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Admin.Language" xml:space="preserve"><value>en</value></data>
+  <data name="Admin.NewExam" xml:space="preserve"><value>New Exam</value></data>
+  <data name="Admin.OpenForEditing" xml:space="preserve"><value>Open for Editing…</value></data>
+  <data name="Admin.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.EditOefHint" xml:space="preserve"><value>An .oef file can't be edited directly. Use Import Exam… to convert it to .exam, then edit.</value></data>
+  <data name="Admin.DefaultExamTitle" xml:space="preserve"><value>New Exam</value></data>
+  <data name="Admin.DefaultSectionTitle" xml:space="preserve"><value>Section {0}</value></data>
+  <data name="Admin.ExamFileType" xml:space="preserve"><value>Exam Suite Exam</value></data>
+  <data name="Admin.ImageFileType" xml:space="preserve"><value>Images</value></data>
+  <data name="Menu.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Menu.Exam" xml:space="preserve"><value>Exam</value></data>
+  <data name="Cmd.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cmd.SaveAs" xml:space="preserve"><value>Save As…</value></data>
+  <data name="Cmd.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Cmd.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Cmd.Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Cmd.TryExam" xml:space="preserve"><value>Try This Exam</value></data>
+  <data name="Cmd.AddSection" xml:space="preserve"><value>Add Section</value></data>
+  <data name="Cmd.AddQuestion" xml:space="preserve"><value>Add Question</value></data>
+  <data name="Cmd.AddOption" xml:space="preserve"><value>Add Option</value></data>
+  <data name="Cmd.TogglePreview" xml:space="preserve"><value>Show/Hide Preview</value></data>
+  <data name="Cmd.Find" xml:space="preserve"><value>Find in Outline</value></data>
+  <data name="Cmd.Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Cmd.MoveTo" xml:space="preserve"><value>Move to Section</value></data>
+  <data name="Cmd.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Cmd.DeleteSection" xml:space="preserve"><value>Delete Section</value></data>
+  <data name="Cmd.MoveUp" xml:space="preserve"><value>Move Up</value></data>
+  <data name="Cmd.MoveDown" xml:space="preserve"><value>Move Down</value></data>
+  <data name="Cmd.IssueList" xml:space="preserve"><value>Issue List</value></data>
+  <data name="Tree.Exam" xml:space="preserve"><value>Exam</value></data>
+  <data name="Tree.Search" xml:space="preserve"><value>Search questions</value></data>
+  <data name="Tree.Question" xml:space="preserve"><value>Question {0}</value></data>
+  <data name="Tree.NoText" xml:space="preserve"><value>(no text yet)</value></data>
+  <data name="Tree.HasImage" xml:space="preserve"><value>has image</value></data>
+  <data name="Tree.Multiple" xml:space="preserve"><value>multiple answers</value></data>
+  <data name="Tree.Error" xml:space="preserve"><value>has errors</value></data>
+  <data name="Tree.Warning" xml:space="preserve"><value>has warnings</value></data>
+  <data name="Tree.NoMatches" xml:space="preserve"><value>No questions match.</value></data>
+  <data name="Props.Heading" xml:space="preserve"><value>Exam Properties</value></data>
+  <data name="Props.Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Props.Code" xml:space="preserve"><value>Exam code</value></data>
+  <data name="Props.PassPercent" xml:space="preserve"><value>Pass mark (%)</value></data>
+  <data name="Props.Scale" xml:space="preserve"><value>On the 1000 scale: {0}</value></data>
+  <data name="Props.TimeLimit" xml:space="preserve"><value>Default exam time (minutes)</value></data>
+  <data name="Props.HideAnswers" xml:space="preserve"><value>Hide answers</value></data>
+  <data name="Props.HideAnswersHint" xml:space="preserve"><value>Locks Practice and hides answers in review.</value></data>
+  <data name="Props.Instructions" xml:space="preserve"><value>Instructions</value></data>
+  <data name="Props.Markdown" xml:space="preserve"><value>Basic Markdown: **bold**, *italic*, `code`.</value></data>
+  <data name="Section.Heading" xml:space="preserve"><value>Section</value></data>
+  <data name="Section.Title" xml:space="preserve"><value>Section title</value></data>
+  <data name="Section.Questions" xml:space="preserve"><value>{0} questions</value></data>
+  <data name="Section.DeleteTitle" xml:space="preserve"><value>Delete Section?</value></data>
+  <data name="Section.DeleteBody" xml:space="preserve"><value>The section “{0}” still has {1} questions. Deleting it also deletes them (you can undo this).</value></data>
+  <data name="Question.Heading" xml:space="preserve"><value>Question {0}</value></data>
+  <data name="Question.Text" xml:space="preserve"><value>Question text</value></data>
+  <data name="Question.Type" xml:space="preserve"><value>Question type</value></data>
+  <data name="Question.Single" xml:space="preserve"><value>Single answer</value></data>
+  <data name="Question.Multiple" xml:space="preserve"><value>Multiple answers</value></data>
+  <data name="Question.Options" xml:space="preserve"><value>Options</value></data>
+  <data name="Question.Option" xml:space="preserve"><value>Option {0}</value></data>
+  <data name="Question.Correct" xml:space="preserve"><value>Correct</value></data>
+  <data name="Question.CorrectOption" xml:space="preserve"><value>Option {0} is correct</value></data>
+  <data name="Question.RemoveOption" xml:space="preserve"><value>Remove Option {0}</value></data>
+  <data name="Question.MoveOptionUp" xml:space="preserve"><value>Move Option {0} Up</value></data>
+  <data name="Question.MoveOptionDown" xml:space="preserve"><value>Move Option {0} Down</value></data>
+  <data name="Question.Explanation" xml:space="preserve"><value>Explanation (optional)</value></data>
+  <data name="Question.Image" xml:space="preserve"><value>Image</value></data>
+  <data name="Question.SetImage" xml:space="preserve"><value>Add/Replace Image…</value></data>
+  <data name="Question.RemoveImage" xml:space="preserve"><value>Remove Image</value></data>
+  <data name="Question.NoImage" xml:space="preserve"><value>No image.</value></data>
+  <data name="Question.ImageMissing" xml:space="preserve"><value>Image {0} isn't in the exam package. Choose the image again or remove it from the question.</value></data>
+  <data name="Question.ImageBadName" xml:space="preserve"><value>Image {0} is misnamed (it must follow SHA-256), can't be used, and will be dropped on save; use Add/Replace Image… to add it again.</value></data>
+  <data name="Question.ImageFromWeb" xml:space="preserve"><value>Only image files on this PC can be added. Save the image to your PC first.</value></data>
+  <data name="Question.NewId" xml:space="preserve"><value>Assign New ID</value></data>
+  <data name="Question.NewIdHint" xml:space="preserve"><value>This ID duplicates another row. A question given a new ID is no longer linked to past attempts.</value></data>
+  <data name="Section.NewIdHint" xml:space="preserve"><value>This section's ID duplicates another row. Assign a new ID to fix it.</value></data>
+  <data name="Preview.Heading" xml:space="preserve"><value>Preview</value></data>
+  <data name="Preview.Empty" xml:space="preserve"><value>Select a question to preview.</value></data>
+  <data name="Preview.Explanation" xml:space="preserve"><value>Explanation</value></data>
+  <data name="Preview.Correct" xml:space="preserve"><value>Correct answer</value></data>
+  <data name="Issues.Summary" xml:space="preserve"><value>{0} errors, {1} warnings</value></data>
+  <data name="Issues.None" xml:space="preserve"><value>No issues.</value></data>
+  <data name="Issues.StudentRejects" xml:space="preserve"><value>The Student app will reject this exam.</value></data>
+  <data name="Issues.Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Issues.Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Issue.TitleEmpty" xml:space="preserve"><value>The title is empty. Enter 1–{0} characters.</value></data>
+  <data name="Issue.TitleTooLong" xml:space="preserve"><value>The title is {0} characters long. Shorten it to at most {1}.</value></data>
+  <data name="Issue.CodeInvalid" xml:space="preserve"><value>The exam code “{0}” isn't valid. Use 1–32 characters: unaccented letters, digits, periods, hyphens, or underscores.</value></data>
+  <data name="Issue.PassPercentOutOfRange" xml:space="preserve"><value>The pass mark {0} is out of range. Enter a whole number from 0 to 100.</value></data>
+  <data name="Issue.TimeLimitOutOfRange" xml:space="preserve"><value>The time limit of {0} minutes is out of range. Enter 1 to 600 minutes.</value></data>
+  <data name="Issue.InstructionsTooLong" xml:space="preserve"><value>The instructions are {0} characters long. Shorten them to at most {1}.</value></data>
+  <data name="Issue.NoSections" xml:space="preserve"><value>The exam has no sections. Add at least one section with questions.</value></data>
+  <data name="Issue.DuplicateID" xml:space="preserve"><value>ID {0} duplicates another row. The exam, each section, and each question need their own ID.</value></data>
+  <data name="Issue.DuplicateSectionTitle" xml:space="preserve"><value>The section title “{0}” is used by another section. Rename it so students can tell them apart in results.</value></data>
+  <data name="Issue.SectionHasNoQuestions" xml:space="preserve"><value>The section has no questions. Add at least one question or delete the section.</value></data>
+  <data name="Issue.QuestionTextEmpty" xml:space="preserve"><value>The question has no text. Enter the question text.</value></data>
+  <data name="Issue.QuestionTextTooLong" xml:space="preserve"><value>The question text is {0} characters long. Shorten it to at most {1}.</value></data>
+  <data name="Issue.ExplanationTooLong" xml:space="preserve"><value>The explanation is {0} characters long. Shorten it to at most {1}.</value></data>
+  <data name="Issue.ImagePathInvalid" xml:space="preserve"><value>The image path “{0}” isn't valid (it must follow SHA-256): the image can't be used and will be dropped on save. Choose the image again so the app names it correctly.</value></data>
+  <data name="Issue.ImageNotFound" xml:space="preserve"><value>Image “{0}” isn't in the exam package. Choose the image again or remove it from the question.</value></data>
+  <data name="Issue.TooFewOptions" xml:space="preserve"><value>The question has {0} options. It needs at least {1}.</value></data>
+  <data name="Issue.TooManyOptions" xml:space="preserve"><value>The question has {0} options. The maximum is {1} (A–Z).</value></data>
+  <data name="Issue.NoCorrectAnswer" xml:space="preserve"><value>The question has no correct answer. Mark at least one option as correct.</value></data>
+  <data name="Issue.DuplicateCorrectAnswer" xml:space="preserve"><value>A correct answer is listed twice ({0}). List each option only once.</value></data>
+  <data name="Issue.CorrectAnswerNotInOptions" xml:space="preserve"><value>Correct answer {0} isn't one of the options. Choose the correct answer again.</value></data>
+  <data name="Issue.SingleHasMultipleCorrect" xml:space="preserve"><value>This single-answer question has {0} correct answers ({1}). Keep one, or change it to multiple answers.</value></data>
+  <data name="Issue.MultipleHasSingleCorrect" xml:space="preserve"><value>This multiple-answer question has only one correct answer. Check it, or change it to single answer.</value></data>
+  <data name="Issue.OptionIdOutOfOrder" xml:space="preserve"><value>Option {0} is in the position of {1}. Reorder or add/remove options so the letters follow their positions.</value></data>
+  <data name="Issue.OptionTextEmpty" xml:space="preserve"><value>Option {0} has no text.</value></data>
+  <data name="Issue.OptionTextTooLong" xml:space="preserve"><value>Option {0} is {1} characters long. Shorten it to at most {2}.</value></data>
+  <data name="Window.Untitled" xml:space="preserve"><value>Unsaved Exam</value></data>
+  <data name="Close.Title" xml:space="preserve"><value>Save changes to “{0}”?</value></data>
+  <data name="Close.Body" xml:space="preserve"><value>If you don't save, your changes will be lost.</value></data>
+  <data name="Close.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Close.DontSave" xml:space="preserve"><value>Don't Save</value></data>
+  <data name="Save.Failed" xml:space="preserve"><value>Couldn't save the exam: {0}</value></data>
+  <data name="Save.Done" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Open.Failed" xml:space="preserve"><value>Couldn't open “{0}”: {1}</value></data>
+  <data name="Try.HasErrors" xml:space="preserve"><value>The exam still has {0} errors. Fix them before trying it.</value></data>
+  <data name="EditError.TooManyOptions" xml:space="preserve"><value>The question already has 26 options (A–Z).</value></data>
+  <data name="EditError.UnsupportedImageType" xml:space="preserve"><value>Image type “{0}” isn't supported (only png, jpg, jpeg, gif, webp, heic).</value></data>
+  <data name="EditError.ImageTooLarge" xml:space="preserve"><value>The image is {0} MiB, over the {1} MiB limit per image.</value></data>
+  <data name="EditError.PackageTooLarge" xml:space="preserve"><value>Adding this image would make the exam larger than {0} MiB.</value></data>
+  <data name="EditError.TooManyImages" xml:space="preserve"><value>The exam has too many images (at most {0} entries).</value></data>
+  <data name="EditError.MediaNameCollision" xml:space="preserve"><value>The exam already has a different image named {0}; existing images aren't replaced.</value></data>
+  <data name="EditError.Generic" xml:space="preserve"><value>This action couldn't be completed.</value></data>
+  <data name="EditError.ImageUnreadable" xml:space="preserve"><value>Couldn't read the image file: {0}</value></data>
+  <data name="Recovery.Title" xml:space="preserve"><value>Recover Unsaved Exam?</value></data>
+  <data name="Recovery.Body" xml:space="preserve"><value>Exam Suite Admin closed unexpectedly while “{0}” was being edited (draft saved {1}). Recover the draft?</value></data>
+  <data name="Recovery.Restore" xml:space="preserve"><value>Recover</value></data>
+  <data name="Recovery.Discard" xml:space="preserve"><value>Discard Draft</value></data>
+  <data name="Recovery.Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Recovery.Failed" xml:space="preserve"><value>Couldn't open the draft: {0}</value></data>
+</root>

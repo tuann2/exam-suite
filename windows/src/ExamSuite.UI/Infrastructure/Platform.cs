@@ -35,7 +35,17 @@ public static partial class WindowSizing
     public static void Apply(Window window, int width, int height, int minWidth, int minHeight)
     {
         var scale = Scale(window);
-        window.AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(width * scale), (int)(height * scale)));
+        var w = (int)(width * scale);
+        var h = (int)(height * scale);
+        // Không lớn hơn vùng làm việc của màn hình (trừ thanh tác vụ), rồi đặt giữa vùng đó.
+        var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(window.AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary)?.WorkArea;
+        if (area is { } work)
+        {
+            w = Math.Min(w, work.Width);
+            h = Math.Min(h, work.Height);
+            window.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(work.X + (work.Width - w) / 2, work.Y + (work.Height - h) / 2, w, h));
+        }
+        else window.AppWindow.Resize(new Windows.Graphics.SizeInt32(w, h));
         if (window.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter p)
         {
             p.PreferredMinimumWidth = (int)(minWidth * scale);

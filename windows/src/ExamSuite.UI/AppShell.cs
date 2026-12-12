@@ -16,7 +16,7 @@ namespace ExamSuite.UI;
 /// Trước khi thi, mỗi lúc một phiên làm bài, mở Kết quả của lần thi cũ, Làm lại. Đóng cửa sổ Thư viện thì app thoát; còn
 /// bài chưa nộp thì hỏi "Bỏ bài?" trước.
 /// </summary>
-public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnlyList<string> files)
+public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnlyList<string> files, IAppExtensions? extensions = null)
 {
     private LibraryViewModel? _vm;
     private LibraryWindow? _library;
@@ -28,13 +28,27 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
 
     public LibraryStore Store { get; private set; } = null!;
 
+    /// <summary>Phần bản Admin gắn thêm (null ở bản Học viên).</summary>
+    public IAppExtensions? Extensions { get; } = extensions;
+
+    /// <summary>Thư mục dữ liệu của bản app (kho, đề mẫu, nháp khôi phục của bản Admin).</summary>
+    public string DataDirectory { get; } = dataDirectory;
+
+    /// <summary>Gốc giao diện của cửa sổ Thư viện, cho hộp thoại của bản Admin.</summary>
+    public XamlRoot? LibraryRoot => _library?.Content.XamlRoot;
+
+    /// <summary>Cửa sổ Thư viện (cửa sổ chủ của hộp chọn file).</summary>
+    public Window? MainWindow => _library;
+
+    public void ShowNotice(string message, InfoBarSeverity severity) => _library?.ShowNotice(message, severity);
+
     public void Launch()
     {
-        Store = LibraryStore.Open(dataDirectory, Variant);
-        StartupLog.Write("Kho: " + dataDirectory); // l10n-ignore
+        Store = LibraryStore.Open(DataDirectory, Variant);
+        StartupLog.Write("Kho: " + DataDirectory); // l10n-ignore
         try
         {
-            SampleExams.InstallIfNeeded(Store, Path.Combine(AppContext.BaseDirectory, "Samples"), dataDirectory);
+            SampleExams.InstallIfNeeded(Store, Path.Combine(AppContext.BaseDirectory, "Samples"), DataDirectory);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -48,29 +62,85 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
         _library.Activate();
         if (Store.RecoveredFrom is { } broken) _library.ShowNotice(Loc.F("Library.StoreRecovered", Path.GetFileName(broken)), InfoBarSeverity.Warning);
         if (files.Count > 0) _ = AddFilesAsync(files);
+        if (Extensions is not null && _library.Content is FrameworkElement root)
+        {
+            // Hộp thoại cần XamlRoot của cửa sổ đã dựng xong.
+            void OnLoaded(object sender, RoutedEventArgs e)
+            {
+                root.Loaded -= OnLoaded;
+                _ = Extensions.AttachAsync(this);
+            }
+            root.Loaded += OnLoaded;
+        }
     }
 
     private async void OnLibraryClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
-        if (_exiting || _attempt is not { HasUnsubmittedWork: true } attempt) return;
+        if (_exiting || !NeedsExitConfirmation) return;
         args.Cancel = true;
-        if (await attempt.ConfirmAbandonAsync())
-        {
-            _exiting = true;
-            _library?.Close();
-        }
+        await RequestExitAsync();
     }
 
-    public void RequestExit() => _library?.Close();
+    private bool NeedsExitConfirmation => _attempt is { HasUnsubmittedWork: true } || Extensions?.HasUnsavedWork == true;
+
+    /// <summary>
+    /// Thoát app sau khi hỏi: bài chưa nộp ("Bỏ bài?"), đề soạn chưa lưu (bản Admin). Dùng cho menu Thoát và nút đóng
+    /// Thư viện: <c>Window.Close()</c> gọi từ code không phát <c>AppWindow.Closing</c>, nên menu phải tự hỏi.
+    /// </summary>
+    public async Task RequestExitAsync()
+    {
+        if (_attempt is { HasUnsubmittedWork: true } attempt && !await attempt.ConfirmAbandonAsync()) return;
+        if (Extensions is { HasUnsavedWork: true } ext && !await ext.ConfirmExitAsync()) return;
+        _exiting = true;
+        _library?.Close();
+    }
+
+    public void RequestExit() => _ = RequestExitAsync();
 
     private void ExitApp()
     {
         _exiting = true;
         _attempt?.Close();
+        Extensions?.CloseAll();
         Application.Current.Exit();
     }
 
     public void ShowLibrary() => _library?.Activate();
+
+    /// <summary>File đề vừa được lưu (bản Admin): làm mới trạng thái các thẻ để Thư viện theo kịp.</summary>
+    public async Task FileSavedAsync()
+    {
+        if (_library is not null) await _library.RefreshAsync();
+    }
+
+    /// <summary>
+    /// Thử đề này (authoring.md, Nt0 chốt 2026-10-16): file chưa có trong Thư viện thì thêm; cùng id mà khác file thì hỏi
+    /// Dùng file mới / Huỷ (Dùng file mới mở Trước khi thi luôn); rồi mở Trước khi thi với chế độ dùng lần trước.
+    /// </summary>
+    public async Task TryExamAsync(string path)
+    {
+        if (_vm is null || _library is null) return;
+        if (BlockedBySession()) return;
+        _library.Activate();
+        var report = await _vm.AddFilesAsync([path]);
+        LibraryItem? item = report.Selection;
+        foreach (var conflict in report.Conflicts)
+        {
+            var answer = await Ui.ShowAsync(_library.Content.XamlRoot, Loc.S("Library.ConflictTitle"),
+                Loc.F("Library.ConflictBody", conflict.Existing.Summary.Title, conflict.Existing.Path, conflict.NewPath),
+                Loc.S("Library.UseNewFile"), close: Loc.S("Common.Cancel"));
+            if (answer != ContentDialogResult.Primary) return;
+            item = _vm.UseNewFile(conflict);
+        }
+        if (report.Rejected.FirstOrDefault() is { } rejected)
+        {
+            _library.ShowNotice(Path.GetFileName(rejected.Path) + ": " + Messages.Problem(rejected.Problem), InfoBarSeverity.Error);
+            return;
+        }
+        if (item is null) return;
+        _library.Select(item);
+        StartPreExam(item, null);
+    }
 
     /// <summary>Thêm file (Thêm đề…, mở từ File Explorer): báo gọn file thêm được và không thêm được; trùng id khác file thì hỏi.</summary>
     public async Task AddFilesAsync(IReadOnlyList<string> paths)

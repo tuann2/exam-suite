@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- App Exam Suite Admin trên Windows: bản Học viên cộng Soạn đề (ADR 0003; authoring.md). Không đóng gói MSIX, tự chứa
+       .NET và Windows App Runtime (QW8). Tham chiếu UI + Authoring.Core (W4b thêm Import). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
+    <RootNamespace>ExamSuite.Admin</RootNamespace>
+    <AssemblyName>ExamSuiteAdmin</AssemblyName>
+    <UseWinUI>true</UseWinUI>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <DefaultLanguage>vi-VN</DefaultLanguage>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+    <Product>Exam Suite Admin</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ExamSuite.UI\ExamSuite.UI.csproj" />
+    <ProjectReference Include="..\ExamSuite.Authoring.Core\ExamSuite.Authoring.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="$(ExamSuiteRepoRoot)\Packages\SharedFeatures\Sources\LibraryData\Resources\Samples\**\*" Exclude="**\.*">
+      <Link>Samples\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+  <Target Name="CopyAppPriToPublish" AfterTargets="Publish">
+    <Copy SourceFiles="$(OutDir)$(AssemblyName).pri" DestinationFolder="$(PublishDir)" Condition="Exists('$(OutDir)$(AssemblyName).pri')" />
+  </Target>
+</Project>

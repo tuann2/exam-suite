@@ -157,6 +157,24 @@ public sealed class RecoverySlot : IDisposable
         }
     }
 
+    /// <summary>Đề vừa lưu: xoá nháp nhưng giữ khoá (cửa sổ còn mở, sửa tiếp thì ghi nháp mới).</summary>
+    public void Clear()
+    {
+        lock (_gate)
+        {
+            foreach (var name in new[] { RecoveryStore.DraftFile, RecoveryStore.InfoFile })
+            {
+                try
+                {
+                    File.Delete(Path.Combine(Directory, name));
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                }
+            }
+        }
+    }
+
     /// <summary>Bỏ nháp: nhả khoá và xoá thư mục. Lỗi xoá (trình diệt virus giữ file) bỏ qua; lần mở sau dọn tiếp.</summary>
     public void Discard()
     {

@@ -8,6 +8,7 @@
     <Project Path="src/ExamSuite.Authoring.Core/ExamSuite.Authoring.Core.csproj" />
     <Project Path="src/ExamSuite.UI/ExamSuite.UI.csproj" />
     <Project Path="src/ExamSuite.Student/ExamSuite.Student.csproj" />
+    <Project Path="src/ExamSuite.Admin/ExamSuite.Admin.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ExamSuite.Core.Tests/ExamSuite.Core.Tests.csproj" />

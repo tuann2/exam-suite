@@ -163,7 +163,10 @@ public sealed class DocumentTests : IDisposable
         Assert.Equal(doc.DocumentId, restored.DocumentId);
         Assert.Empty(store.FindOrphans());
 
-        restoredSlot.Discard(); // lưu hoặc đóng sạch
+        restoredSlot.Clear(); // lưu xong, cửa sổ còn mở
+        Assert.False(File.Exists(Path.Combine(orphan.Directory, RecoveryStore.DraftFile)));
+        Assert.True(Directory.Exists(orphan.Directory));
+        restoredSlot.Discard(); // đóng sạch
         Assert.Empty(store.FindOrphans());
         Assert.False(Directory.Exists(orphan.Directory));
     }

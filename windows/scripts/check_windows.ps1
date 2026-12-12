@@ -9,7 +9,7 @@
 .PARAMETER Rid
   Runtime của app WinUI khi build (win-x64 mặc định, hoặc win-arm64).
 .PARAMETER Package
-  Đóng thêm .zip tự chứa (Release) của bản Học viên vào windows/artifacts/.
+  Đóng thêm .zip tự chứa (Release) của bản Học viên và bản Admin vào windows/artifacts/.
 #>
 param([switch]$Portable, [string]$Rid = 'win-x64', [switch]$Package)
 
@@ -45,17 +45,25 @@ $output = Join-Path $windows "src/ExamSuite.Student/bin/$platform/Debug/net10.0-
 & $python.Source (Join-Path $PSScriptRoot 'check_windows_rules.py') --publish-dir $output
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+dotnet build src/ExamSuite.Admin/ExamSuite.Admin.csproj --nologo -c Debug -r $Rid -p:Platform=$platform
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 if ($Package) {
-    $version = ([xml](Get-Content src/ExamSuite.Student/ExamSuite.Student.csproj)).Project.PropertyGroup.Version | Select-Object -First 1
-    $publish = Join-Path $windows "artifacts/publish/ExamSuite-$version-$Rid"
-    if (Test-Path $publish) { Remove-Item -Recurse -Force $publish }
-    dotnet publish src/ExamSuite.Student/ExamSuite.Student.csproj --nologo -c Release -r $Rid -p:Platform=$platform -o $publish
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    & $python.Source (Join-Path $PSScriptRoot 'check_windows_rules.py') --publish-dir $publish --release-dir $publish
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    $zip = Join-Path $windows "artifacts/ExamSuite-$version-$Rid.zip"
-    if (Test-Path $zip) { Remove-Item -Force $zip }
-    Compress-Archive -Path (Join-Path $publish '*') -DestinationPath $zip
-    Write-Host "check_windows: đã đóng $zip"
+    # Bản Học viên (kiểm thêm ranh giới ADR 0003 trên thư mục publish) và bản Admin, mỗi bản một .zip tự chứa.
+    foreach ($app in @(@{ Project = 'ExamSuite.Student'; Name = 'ExamSuite'; Student = $true }, @{ Project = 'ExamSuite.Admin'; Name = 'ExamSuiteAdmin'; Student = $false })) {
+        $csproj = "src/$($app.Project)/$($app.Project).csproj"
+        $version = ([xml](Get-Content $csproj)).Project.PropertyGroup.Version | Select-Object -First 1
+        $publish = Join-Path $windows "artifacts/publish/$($app.Name)-$version-$Rid"
+        if (Test-Path $publish) { Remove-Item -Recurse -Force $publish }
+        dotnet publish $csproj --nologo -c Release -r $Rid -p:Platform=$platform -o $publish
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        if ($app.Student) {
+            & $python.Source (Join-Path $PSScriptRoot 'check_windows_rules.py') --publish-dir $publish --release-dir $publish
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+        $zip = Join-Path $windows "artifacts/$($app.Name)-$version-$Rid.zip"
+        if (Test-Path $zip) { Remove-Item -Force $zip }
+        Compress-Archive -Path (Join-Path $publish '*') -DestinationPath $zip
+        Write-Host "check_windows: đã đóng $zip"
+    }
 }
-Write-Host "check_windows: đạt ($Rid)"

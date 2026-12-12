@@ -65,7 +65,14 @@ public sealed class LibraryWindow : Window
         toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var add = Ui.Button(Loc.S("Menu.AddExam"), () => _ = AddExamsAsync(), accent: true, glyph: "");
-        toolbar.Children.Add(add);
+        if (_shell.Extensions is { } ext)
+        {
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            buttons.Children.Add(add);
+            foreach (var b in ext.ToolbarButtons()) buttons.Children.Add(b);
+            toolbar.Children.Add(buttons);
+        }
+        else toolbar.Children.Add(add);
         _search.PlaceholderText = Loc.S("Library.Search");
         _search.QueryIcon = new SymbolIcon(Symbol.Find);
         _search.MaxWidth = 420;
@@ -143,6 +150,7 @@ public sealed class LibraryWindow : Window
         Ui.Accelerator(root, VirtualKey.O, VirtualKeyModifiers.Control, () => _ = AddExamsAsync());
         Ui.Accelerator(root, VirtualKey.F, VirtualKeyModifiers.Control, () => _search.Focus(FocusState.Keyboard));
         Ui.Accelerator(root, VirtualKey.Z, VirtualKeyModifiers.Control, Undo);
+        _shell.Extensions?.AddAccelerators(root, () => (_exams.SelectedItem as FrameworkElement)?.Tag as LibraryItem);
         return root;
     }
 
@@ -151,6 +159,8 @@ public sealed class LibraryWindow : Window
         var menu = new MenuBar();
         var file = new MenuBarItem { Title = Loc.S("Menu.File") };
         file.Items.Add(Ui.MenuItem(Loc.S("Menu.AddExam"), () => _ = AddExamsAsync(), VirtualKey.O, VirtualKeyModifiers.Control));
+        if (_shell.Extensions is { } ext)
+            foreach (var extra in ext.FileMenuItems()) file.Items.Add(extra);
         file.Items.Add(new MenuFlyoutSeparator());
         file.Items.Add(Ui.MenuItem(Loc.S("Menu.Exit"), () => _shell.RequestExit()));
         var view = new MenuBarItem { Title = Loc.S("Menu.View") };
@@ -244,6 +254,7 @@ public sealed class LibraryWindow : Window
         grid.ContextFlyout = flyout;
         actions.Children.Add(practice);
         actions.Children.Add(exam);
+        _shell.Extensions?.AddRowActions(item, actions, flyout);
         actions.Children.Add(more);
         Grid.SetColumn(actions, 1);
         grid.Children.Add(actions);

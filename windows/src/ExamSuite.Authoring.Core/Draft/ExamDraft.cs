@@ -260,7 +260,7 @@ public sealed class ExamDraft
     }
 
     private static ExamEditException PathError(QuestionPath path) =>
-        new(ExamEditErrorCode.InvalidQuestionPath, $"{path.Section}/{path.Question}");
+        new(ExamEditErrorCode.InvalidQuestionPath, path.Section.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/" + path.Question.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
     /// <summary>Hoán vị ngược của <paramref name="order"/>; lỗi nếu không phải hoán vị của 0..count-1.</summary>
     internal static int[] InversePermutation(IReadOnlyList<int> order, int count)
