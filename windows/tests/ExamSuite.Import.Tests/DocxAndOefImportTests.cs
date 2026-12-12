@@ -101,7 +101,7 @@ public class DocxAndOefImportTests
     }
 
     [Fact]
-    public async Task Docx_có_DTD_hoặc_zip_hỏng_bị_từ_chối_an_toàn()
+    public async Task Docx_chống_DoS_độ_sâu_giới_hạn_CRC_path_traversal_và_huỷ()
     {
         const string dtd = """
             <?xml version="1.0" encoding="utf-8"?>
@@ -111,6 +111,69 @@ public class DocxAndOefImportTests
         var err = await Assert.ThrowsAsync<ImportException.InvalidXml>(() => ExamImporter.ImportDataAsync(MakeDocx(dtd), "dtd.docx"));
         Assert.IsType<XmlProblem.DeclaresDtd>(err.Detail);
         await Assert.ThrowsAsync<ImportException.NotADocx>(() => ExamImporter.ImportDataAsync("không phải zip"u8.ToArray(), "bad.docx"));
+
+        // XML lồng sâu vượt MaxXmlDepth
+        var deep = "<?xml version=\"1.0\" encoding=\"utf-8\"?><w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">"
+            + string.Concat(Enumerable.Repeat("<a/>", 0))
+            + string.Concat(Enumerable.Repeat("<x>", 20)) + string.Concat(Enumerable.Repeat("</x>", 20))
+            + "</w:document>";
+        await Assert.ThrowsAsync<ImportException.TooDeep>(() =>
+            ExamImporter.ImportDataAsync(MakeDocx(deep), "deep.docx", limits: ImportLimits.Default with { MaxXmlDepth = 10 }));
+
+        // Vượt giới hạn XmlPartBytes và TotalUncompressedBytes
+        const string smallDoc = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+              <w:p><w:r><w:t>QUESTION 1</w:t></w:r></w:p>
+              <w:p><w:r><w:t>Body?</w:t></w:r></w:p>
+              <w:p><w:r><w:t>A. Mot</w:t></w:r></w:p>
+              <w:p><w:r><w:t>B. Hai</w:t></w:r></w:p>
+              <w:p><w:r><w:t>Answer: A</w:t></w:r></w:p>
+            </w:body></w:document>
+            """;
+        var smallZip = MakeDocx(smallDoc);
+        var tooBigPart = await Assert.ThrowsAsync<ImportException.TooLarge>(() =>
+            ExamImporter.ImportDataAsync(smallZip, "part.docx", limits: ImportLimits.Default with { XmlPartBytes = 64 }));
+        Assert.IsType<ImportSizeLimit.DocxPart>(tooBigPart.What);
+
+        var tooBigTotal = await Assert.ThrowsAsync<ImportException.TooLarge>(() =>
+            ExamImporter.ImportDataAsync(smallZip, "total.docx", limits: ImportLimits.Default with { TotalUncompressedBytes = 64 }));
+        Assert.IsType<ImportSizeLimit.DocxTotalSize>(tooBigTotal.What);
+
+        var tooMany = await Assert.ThrowsAsync<ImportException.TooLarge>(() =>
+            ExamImporter.ImportDataAsync(smallZip, "entries.docx", limits: ImportLimits.Default with { EntryCount = 0 }));
+        Assert.IsType<ImportSizeLimit.DocxEntryCount>(tooMany.What);
+
+        // Lựa chọn dạng văn bản A./B. + path traversal trong .rels (bị bỏ an toàn)
+        const string traversalRels = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+              <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../../etc/passwd"/>
+            </Relationships>
+            """;
+        const string docWithVml = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+                        xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+                        xmlns:v="urn:schemas-microsoft-com:vml">
+              <w:body>
+                <w:p><w:r><w:t>QUESTION 1</w:t></w:r></w:p>
+                <w:p><w:r><w:t>Cau co anh ngoai</w:t></w:r><w:r><v:imagedata id="Picture 1" r:id="rId1"/></w:r></w:p>
+                <w:p><w:r><w:t>A. Mot</w:t></w:r></w:p>
+                <w:p><w:r><w:t>B. Hai</w:t></w:r></w:p>
+                <w:p><w:r><w:t>Answer: B</w:t></w:r></w:p>
+              </w:body>
+            </w:document>
+            """;
+        var travResult = await ExamImporter.ImportDataAsync(MakeDocx(docWithVml, relsXml: traversalRels), "trav.docx");
+        Assert.Equal(1, travResult.QuestionCount);
+        Assert.Empty(travResult.Media);
+        Assert.Contains(travResult.Report.Entries, e => e.Code == ImportIssueCode.ImageNotFound);
+
+        // Huỷ bằng CancellationToken
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ExamImporter.ImportDataAsync(smallZip, "cancel.docx", ct: cts.Token));
     }
 
     [Fact]

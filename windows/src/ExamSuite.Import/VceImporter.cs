@@ -291,7 +291,7 @@ internal static class VceImporter
                 var optIdx = i - 1;
                 var text = TextNormalizer.MarkdownFromPlain(string.Join("\n", ReadField(blocks[i], new VceField.Option(optIdx))));
                 if (optIdx < 26) options.Add(text);
-                else if (text.Length > 0) options[25] += "\n" + text;
+                else if (text.Length > 0) options[25] = options[25].Length == 0 ? text : options[25] + "\n" + text;
             }
             if (options.Count == 26 && blocks.Count - 2 > 26)
                 Report.Add(ImportIssueCode.TooManyOptions, location, new ImportIssueDetail.TooManyOptions(blocks.Count - 2), question.Id);
@@ -314,7 +314,7 @@ internal static class VceImporter
                     Report.Add(ImportIssueCode.UnknownSection, location, new ImportIssueDetail.UnknownSectionId(sectionId, _fallbackSection), question.Id);
             }
 
-            ReadAnswer(answerBytes, multiFlag, question);
+            var answerEmpty = ReadAnswer(answerBytes, multiFlag, question);
 
             foreach (var (field, skipped) in notes)
                 Report.Add(ImportIssueCode.UnsupportedContent, location, new ImportIssueDetail.UnsupportedContent(field, skipped), question.Id);
@@ -324,32 +324,33 @@ internal static class VceImporter
                 Report.Add(ImportIssueCode.AssumedEncoding, location, new ImportIssueDetail.AssumedEncoding(VceField.QuestionAnsiText, controlCharacters), question.Id);
             AddMojibake(findings, location, question.Id);
 
-            if (question.Options.Count > 0 && question.Answer is null && !answerBytes.Any(b => b > 0x20))
+            if (question.Options.Count > 0 && question.Answer is null && answerEmpty)
                 Report.Add(ImportIssueCode.MissingAnswer, location, new ImportIssueDetail.MissingAnswerInFile(), question.Id);
             if (question.Options.Count == 0) _droppedByCode[ImportIssueCode.NoOptions] = _droppedByCode.GetValueOrDefault(ImportIssueCode.NoOptions) + 1;
             Assembler.Add(question, Report);
         }
 
-        private void ReadAnswer(byte[] bytes, byte multiFlag, ParsedQuestion question)
+        private bool ReadAnswer(byte[] bytes, byte multiFlag, ParsedQuestion question)
         {
             var loc = question.Location;
             if (!bytes.All(b => b is >= 0x20 and <= 0x7E))
             {
                 Report.Add(ImportIssueCode.AnswerUnreadable, loc, new ImportIssueDetail.AnswerHasStrangeCharacters(), question.Id);
-                return;
+                return false;
             }
             var raw = Encoding.ASCII.GetString(bytes);
-            if (TextNormalizer.IsBlank(raw)) return;
+            if (TextNormalizer.IsBlank(raw)) return true;
             if (AnswerParser.Parse(raw) is not { } letters)
             {
                 Report.Add(ImportIssueCode.AnswerUnreadable, loc, new ImportIssueDetail.UnreadableVceAnswer(raw), question.Id);
-                return;
+                return false;
             }
             question.Answer = letters;
             if (raw.Any(c => c == ',' || char.IsWhiteSpace(c)))
                 Report.Add(ImportIssueCode.UnexpectedAnswerFormat, loc, new ImportIssueDetail.AnswerWithSeparators(raw, letters), question.Id);
             if (multiFlag > 1 || (multiFlag == 1) != (letters.Count >= 2))
                 Report.Add(ImportIssueCode.UnexpectedAnswerFormat, loc, new ImportIssueDetail.MultipleFlagMismatch(multiFlag, letters.Count), question.Id);
+            return false;
         }
 
         private void AddMojibake(MojibakeRepair.Findings findings, ImportLocation loc, Guid? questionId)

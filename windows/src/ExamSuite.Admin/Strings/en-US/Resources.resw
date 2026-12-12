@@ -163,36 +163,47 @@
   <data name="Import.ErrNotDocx" xml:space="preserve"><value>The file isn't a valid Word (.docx) document.</value></data>
   <data name="Import.ErrNoQuestions" xml:space="preserve"><value>No questions could be read from this file.</value></data>
   <data name="Import.ErrAllDropped" xml:space="preserve"><value>All {0} questions in the file were dropped because they lacked options or had an unrecognized layout.</value></data>
-  <data name="Import.ErrFileTooLarge" xml:space="preserve"><value>The file is {0} MiB, over the {1} MiB limit.</value></data>
+  <data name="Import.ErrFileTooLarge" xml:space="preserve"><value>The file exceeds the {0} MiB limit.</value></data>
   <data name="Import.ErrUncompressedTooLarge" xml:space="preserve"><value>The uncompressed content exceeds the {0} MiB limit.</value></data>
   <data name="Import.ErrTooManyEntries" xml:space="preserve"><value>The package has more than {0} entries, over the allowed limit.</value></data>
   <data name="Import.ErrEntryTooLarge" xml:space="preserve"><value>An entry in the package exceeds the {0} MiB limit.</value></data>
   <data name="Import.ErrXmlTooDeep" xml:space="preserve"><value>The XML structure is nested deeper than {0} levels.</value></data>
   <data name="Import.ErrReadFailed" xml:space="preserve"><value>Couldn't read the file: {0}</value></data>
+  <data name="Import.ErrCannotOpen" xml:space="preserve"><value>Couldn't open “{0}”.</value></data>
   <data name="Import.ErrXmlFailed" xml:space="preserve"><value>The XML content in the .docx file is damaged.</value></data>
-  <data name="Import.ErrVceInvalid" xml:space="preserve"><value>The .vce file is damaged or not a supported version.</value></data>
+  <data name="Import.ErrVceInvalid" xml:space="preserve"><value>Couldn't read the .vce file (damaged or unsupported version). If possible, export the exam to .docx and import it instead.</value></data>
   <data name="Import.ErrCancelled" xml:space="preserve"><value>Import was cancelled.</value></data>
   <data name="Import.Detail.NoOptions" xml:space="preserve"><value>Dropped because the question has no options.</value></data>
   <data name="Import.Detail.MissingAnswer" xml:space="preserve"><value>Missing correct answer; choose one in the editor.</value></data>
   <data name="Import.Detail.UnreadableAnswer" xml:space="preserve"><value>Couldn't read answer “{0}”.</value></data>
+  <data name="Import.Detail.ConflictingAnswer" xml:space="preserve"><value>Answer “{0}” conflicts with the first answer and was ignored.</value></data>
   <data name="Import.Detail.AnswerNotInOptions" xml:space="preserve"><value>Answer {0} didn't match any option and was dropped.</value></data>
-  <data name="Import.Detail.DuplicateOption" xml:space="preserve"><value>Duplicate option letter {0}; kept the later one.</value></data>
+  <data name="Import.Detail.DuplicateOption" xml:space="preserve"><value>Duplicate option letter {0}; kept the first one.</value></data>
+  <data name="Import.Detail.OptionOutOfOrder" xml:space="preserve"><value>Option label {0} is out of order; appended to option {1}.</value></data>
   <data name="Import.Detail.ReletteredOptions" xml:space="preserve"><value>Re-lettered options from {0} to A… by position.</value></data>
-  <data name="Import.Detail.TooManyOptions" xml:space="preserve"><value>More than 26 options; content from option {0} onward was appended to Z.</value></data>
+  <data name="Import.Detail.TooManyOptions" xml:space="preserve"><value>Has {0} options (maximum 26); content from option 27 onward was appended to Z.</value></data>
+  <data name="Import.Detail.TooManyListOptions" xml:space="preserve"><value>More than 26 options; content from option 27 onward was appended to Z.</value></data>
   <data name="Import.Detail.OptionTextMissing" xml:space="preserve"><value>Option {0} has no text.</value></data>
   <data name="Import.Detail.NonUtf8Bytes" xml:space="preserve"><value>Contains non-ASCII Windows-1252 bytes; check accented characters.</value></data>
   <data name="Import.Detail.MojibakeRepaired" xml:space="preserve"><value>Automatically repaired {0} character-encoding glitches.</value></data>
   <data name="Import.Detail.MojibakeSuspected" xml:space="preserve"><value>Suspected {0} character-encoding glitches; please review.</value></data>
   <data name="Import.Detail.StrayText" xml:space="preserve"><value>Dropped stray text: “{0}”.</value></data>
   <data name="Import.Detail.ExtraImages" xml:space="preserve"><value>Kept only the first question image; dropped {0} other images.</value></data>
+  <data name="Import.Detail.ImageOutsideQuestion" xml:space="preserve"><value>Dropped an image outside the question text.</value></data>
+  <data name="Import.Detail.ExternalImage" xml:space="preserve"><value>Dropped an externally linked image (not embedded in the .docx file).</value></data>
+  <data name="Import.Detail.ImageOutsideMedia" xml:space="preserve"><value>Dropped an image with an invalid path in the .docx file.</value></data>
+  <data name="Import.Detail.MissingImage" xml:space="preserve"><value>Image “{0}” wasn't found in the .docx file.</value></data>
   <data name="Import.Detail.UnsupportedImage" xml:space="preserve"><value>Dropped image with unsupported format (“{0}”).</value></data>
   <data name="Import.Detail.ImageTooLarge" xml:space="preserve"><value>Dropped image over size limit ({0} MiB &gt; {1} MiB).</value></data>
   <data name="Import.Detail.PackageTooLarge" xml:space="preserve"><value>Dropped image because total package size exceeds {0} MiB.</value></data>
+  <data name="Import.Detail.TableConverted" xml:space="preserve"><value>A table in this question was converted to text.</value></data>
+  <data name="Import.Detail.InvalidNumbering" xml:space="preserve"><value>Skipped {0} invalid numbering definitions in the .docx file.</value></data>
   <data name="Import.Detail.InvalidPassingScore" xml:space="preserve"><value>Pass mark “{0}” in the file isn't valid; please enter it.</value></data>
   <data name="Import.Detail.InvalidTimeLimit" xml:space="preserve"><value>Time limit “{0}” in the file isn't valid; please enter it.</value></data>
   <data name="Import.Detail.InvalidCode" xml:space="preserve"><value>Exam code “{0}” isn't valid and was dropped.</value></data>
   <data name="Import.Detail.UnsupportedQuestionType" xml:space="preserve"><value>Dropped because question type ({0}) isn't supported.</value></data>
   <data name="Import.Detail.UnexpectedQuestionLayout" xml:space="preserve"><value>Dropped because layout didn't match ({0} options, {1} content blocks).</value></data>
+  <data name="Import.Detail.UnreadableQuestion" xml:space="preserve"><value>Dropped because the question data in the .vce file couldn't be read.</value></data>
   <data name="Import.Detail.UnsupportedRvf" xml:space="preserve"><value>Dropped unsupported content in question (image, table, divider…).</value></data>
   <data name="Import.Detail.FormattingDropped" xml:space="preserve"><value>Dropped text formatting (bold, italic…) while keeping text.</value></data>
   <data name="Import.Detail.AnswerFormatWarning" xml:space="preserve"><value>Answer “{0}” used an unusual format but was still parsed.</value></data>

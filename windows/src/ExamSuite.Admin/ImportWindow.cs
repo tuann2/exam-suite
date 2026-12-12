@@ -59,9 +59,9 @@ public sealed class ImportWindow : Window
 
         Closed += (_, _) =>
         {
+            if (_closed) return;
             _closed = true;
-            _cts.Cancel();
-            _cts.Dispose();
+            try { _cts.Cancel(); } catch (ObjectDisposedException) { }
         };
 
         ShowProgress();
@@ -122,6 +122,10 @@ public sealed class ImportWindow : Window
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             if (!_closed) ShowError(AdminLoc.F("Import.Failed", Path.GetFileName(_path), e.Message));
+        }
+        finally
+        {
+            _cts.Dispose();
         }
     }
 

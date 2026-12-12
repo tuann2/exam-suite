@@ -74,7 +74,12 @@ internal static class LimitedXmlParser
                         {
                             do
                             {
-                                attrs.TryAdd(reader.LocalName, reader.Value);
+                                if (reader.NamespaceURI == "http://www.w3.org/2000/xmlns/" || reader.Name == "xmlns")
+                                    continue;
+                                if (reader.NamespaceURI == "http://schemas.openxmlformats.org/officeDocument/2006/relationships")
+                                    attrs[reader.LocalName] = reader.Value;
+                                else
+                                    attrs.TryAdd(reader.LocalName, reader.Value);
                             }
                             while (reader.MoveToNextAttribute());
                             reader.MoveToElement();

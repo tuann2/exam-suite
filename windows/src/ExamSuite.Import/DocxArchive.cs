@@ -74,8 +74,9 @@ internal sealed class DocxArchive : IDisposable
         return unixType is 0xA000u or 0x4000u;
     }
 
-    public byte[]? ReadPart(string path, long limit)
+    public byte[]? ReadPart(string path, long limit, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (!_entries.TryGetValue(path, out var entry)) return null;
         if (_duplicates.Contains(path)) throw new ImportException.CorruptedPart(path);
         long declared;
@@ -103,6 +104,7 @@ internal sealed class DocxArchive : IDisposable
             var buffer = new byte[64 * 1024];
             while (true)
             {
+                ct.ThrowIfCancellationRequested();
                 var n = input.Read(buffer, 0, buffer.Length);
                 if (n <= 0) break;
                 total += n;

@@ -31,12 +31,12 @@ internal static class DocxImporter
             var main = rootRels.Values.FirstOrDefault(r => r.Type.EndsWith(MainDocumentType, StringComparison.Ordinal) && !r.IsExternal);
             if (main is not null && PackagePath.Resolve(main.Target, "") is { } resolved) mainPart = resolved;
         }
-        var documentData = archive.ReadPart(mainPart, limits.XmlPartBytes) ?? throw new ImportException.NotADocx();
+        var documentData = archive.ReadPart(mainPart, limits.XmlPartBytes, ct) ?? throw new ImportException.NotADocx();
         var documentRels = ReadRelationships(PackagePath.RelationshipsOf(mainPart), archive, limits, ct) ?? new Dictionary<string, Relationship>(StringComparer.Ordinal);
 
         var numbering = NumberingDefinitions.Empty;
         var numRel = documentRels.Values.FirstOrDefault(r => r.Type.EndsWith(NumberingType, StringComparison.Ordinal) && !r.IsExternal);
-        if (numRel is not null && PackagePath.Resolve(numRel.Target, mainPart) is { } numPath && archive.ReadPart(numPath, limits.XmlPartBytes) is { } numData)
+        if (numRel is not null && PackagePath.Resolve(numRel.Target, mainPart) is { } numPath && archive.ReadPart(numPath, limits.XmlPartBytes, ct) is { } numData)
         {
             var numHandler = new NumberingHandler();
             LimitedXmlParser.Parse(numData, numPath, limits.MaxXmlDepth, numHandler, ct);
@@ -49,7 +49,7 @@ internal static class DocxImporter
         ct.ThrowIfCancellationRequested();
         progress.Report(ImportPhase.Converting, 0.5);
 
-        var images = new ImageResolver(archive, documentRels, mainPart, limits);
+        var images = new ImageResolver(archive, documentRels, mainPart, limits, ct);
         var parser = new DocxParser(fileStem, numbering, images, sharedSectionTitle, ct);
         parser.NoteInvalidNumbering();
         var blocks = docHandler.Blocks;
@@ -77,14 +77,14 @@ internal static class DocxImporter
 
     private static Dictionary<string, Relationship>? ReadRelationships(string path, DocxArchive archive, ImportLimits limits, CancellationToken ct)
     {
-        if (archive.ReadPart(path, limits.XmlPartBytes) is not { } data) return null;
+        if (archive.ReadPart(path, limits.XmlPartBytes, ct) is not { } data) return null;
         var handler = new RelationshipsHandler();
         LimitedXmlParser.Parse(data, path, limits.MaxXmlDepth, handler, ct);
         return handler.Relationships;
     }
 }
 
-internal sealed class ImageResolver(DocxArchive archive, Dictionary<string, Relationship> relationships, string mainPart, ImportLimits limits)
+internal sealed class ImageResolver(DocxArchive archive, Dictionary<string, Relationship> relationships, string mainPart, ImportLimits limits, CancellationToken ct)
 {
     public abstract record Outcome
     {
@@ -117,9 +117,9 @@ internal sealed class ImageResolver(DocxArchive archive, Dictionary<string, Rela
         byte[]? data;
         try
         {
-            data = archive.ReadPart(path, limits.MediaEntryBytes);
+            data = archive.ReadPart(path, limits.MediaEntryBytes, ct);
         }
-        catch (ImportException.TooLarge)
+        catch (ImportException.TooLarge e) when (e.What is ImportSizeLimit.DocxPart)
         {
             return new Outcome.Dropped(ImportIssueCode.ImageTooLarge, new ImportIssueDetail.ImageTooLarge(Path.GetFileName(path)));
         }

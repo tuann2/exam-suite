@@ -41,7 +41,7 @@ internal static class OefImporter
             Media: media,
             Report: report.MakeReport(),
             Suggestions: new ImportSuggestions(
-                Title: exam.Title.Length == 0 ? fileStem : exam.Title,
+                Title: exam.Title.Length == 0 ? TextNormalizer.Clean(fileStem) : exam.Title,
                 Code: exam.Code,
                 PassPercent: conversion.PassPercent,
                 TimeLimitMinutes: conversion.TimeLimitMinutes),

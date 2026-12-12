@@ -205,12 +205,21 @@ public class VceImportTests
             await Assert.ThrowsAsync<ImportException.UnreadableVce>(() => ExamImporter.ImportDataAsync(cut, "cut.vce"));
         }
 
-        // Đột biến ngẫu nhiên 50 mẫu: không được ném ngoại lệ ngoài ImportException
+        // Đột biến ngẫu nhiên 50 mẫu, tính lại kích thước + CRC-32 để xuyên qua kiểm CRC vào VceFile.Parse / RvfReader
         var rng = new Random(42);
         for (var seed = 0; seed < 50; seed++)
         {
             var mutated = (byte[])valid.Clone();
-            for (var k = 0; k < 4; k++) mutated[rng.Next(mutated.Length)] = (byte)rng.Next(256);
+            var bodyEnd = mutated.Length - 4;
+            for (var k = 0; k < 4; k++)
+            {
+                var pos = rng.Next(8, bodyEnd);
+                mutated[pos] = (byte)rng.Next(256);
+            }
+            // Giữ đúng declaredSize + CRC-32 cuối file để bộ đọc phải đi sâu vào payload
+            BinaryPrimitives.WriteUInt32LittleEndian(mutated.AsSpan(4, 4), (uint)bodyEnd);
+            var crc = ImportCrc32.Compute(mutated.AsSpan(0, bodyEnd));
+            BinaryPrimitives.WriteUInt32LittleEndian(mutated.AsSpan(bodyEnd, 4), crc);
             try
             {
                 await ExamImporter.ImportDataAsync(mutated, "fuzz.vce");
@@ -219,5 +228,31 @@ public class VceImportTests
             {
             }
         }
+    }
+
+    [Fact]
+    public async Task File_vce_nhiều_nhóm_và_quá_26_lựa_chọn_và_đáp_án_ký_tự_điều_khiển()
+    {
+        var opts = Enumerable.Range(1, 28).Select(i => i == 26 ? "" : $"Opt {i}").ToArray();
+        var data = VceTestWriter.Build(
+            sections: [(1, "S1")],
+            groups: ["G1", "G2"],
+            questions:
+            [
+                new("Q28?", opts, "A", SectionId: -1),
+                new("Q ctrl?", ["One", "Two"], "\u0001", SectionId: 1),
+            ]);
+        var result = await ExamImporter.ImportDataAsync(data, "edge.vce", sharedSectionTitle: "Chung");
+        Assert.Contains(result.Report.Entries, e => e.Code == ImportIssueCode.MultipleGroups);
+        Assert.Contains(result.Report.Entries, e => e.Code == ImportIssueCode.TooManyOptions);
+        var q28 = result.Sections.SelectMany(s => s.Questions).First(q => q.Text == "Q28?");
+        Assert.Equal(26, q28.Options.Count);
+        Assert.False(q28.Options[25].Text.StartsWith('\n'));
+
+        // Đáp án toàn ký tự điều khiển chỉ báo AnswerUnreadable, không báo trùng MissingAnswer
+        var qCtrl = result.Sections.SelectMany(s => s.Questions).First(q => q.Text == "Q ctrl?");
+        var ctrlEntries = result.Report.Entries.Where(e => e.QuestionId == qCtrl.Id).Select(e => e.Code).ToList();
+        Assert.Contains(ImportIssueCode.AnswerUnreadable, ctrlEntries);
+        Assert.DoesNotContain(ImportIssueCode.MissingAnswer, ctrlEntries);
     }
 }
