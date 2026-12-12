@@ -60,19 +60,54 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
         _library.AppWindow.Closing += OnLibraryClosing;
         _library.Closed += (_, _) => ExitApp();
         _library.Activate();
+        _hook = new WindowMessageHook(_library, OnSystemSuspend, OnQueryEndSession);
         if (Store.RecoveredFrom is { } broken) _library.ShowNotice(Loc.F("Library.StoreRecovered", Path.GetFileName(broken)), InfoBarSeverity.Warning);
-        if (Extensions is not null && _library.Content is FrameworkElement root)
+        if (_library.Content is FrameworkElement root)
         {
-            // Hộp thoại cần XamlRoot của cửa sổ đã dựng xong; thêm file mở kèm rồi mới hỏi khôi phục nháp (lần lượt).
+            // Hộp thoại cần XamlRoot của cửa sổ đã dựng xong: thêm file mở kèm, hỏi khôi phục nháp (bản Admin), rồi mới nhận
+            // file của các lần mở sau (một tiến trình), lần lượt.
             async void OnLoaded(object sender, RoutedEventArgs e)
             {
                 root.Loaded -= OnLoaded;
+                Timing.RecordSinceProcessStart("app.ready");
                 if (files.Count > 0) await AddFilesAsync(files);
-                await Extensions.AttachAsync(this);
+                if (Extensions is not null) await Extensions.AttachAsync(this);
+                var library = _library;
+                SingleInstance.SetHandler(received => library.DispatcherQueue.TryEnqueue(() => _ = ReceiveFilesAsync(received)));
             }
             root.Loaded += OnLoaded;
         }
-        else if (files.Count > 0) _ = AddFilesAsync(files);
+    }
+
+    private WindowMessageHook? _hook;
+
+    /// <summary>Lần mở sau (mở file từ File Explorer, chạy lại .exe): đưa Thư viện lên trước rồi thêm file.</summary>
+    private async Task ReceiveFilesAsync(IReadOnlyList<string> received)
+    {
+        if (_library is null || _exiting) return;
+        if (_library.AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter) presenter.Restore();
+        _library.Activate();
+        if (_hook is not null) Foreground.Bring(_hook.WindowHandle);
+        if (received.Count > 0) await AddFilesAsync(received);
+    }
+
+    /// <summary>Máy sắp ngủ: phiên đang làm tự tạm dừng (exam-taking.md, <c>systemSleep</c>).</summary>
+    private void OnSystemSuspend() => _attempt?.PauseForSleep();
+
+    /// <summary>
+    /// Đăng xuất, khởi động lại, tắt máy (windows.md, QW13): còn bài chưa nộp hay đề chưa lưu thì chặn kèm lý do và hỏi như
+    /// khi thoát; người dùng chọn thoát thì app đóng và Windows tắt tiếp, huỷ thì gỡ lý do chặn.
+    /// </summary>
+    private bool OnQueryEndSession()
+    {
+        if (_exiting || !NeedsExitConfirmation || _hook is not { } hook || _library is not { } library) return true;
+        ShutdownBlock.Create(hook.WindowHandle, Loc.S("App.ShutdownReason"));
+        library.DispatcherQueue.TryEnqueue(async () =>
+        {
+            await RequestExitAsync();
+            if (!_exiting) ShutdownBlock.Destroy(hook.WindowHandle);
+        });
+        return false;
     }
 
     private async void OnLibraryClosing(AppWindow sender, AppWindowClosingEventArgs args)
@@ -112,6 +147,7 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
     private void ExitApp()
     {
         _exiting = true;
+        _hook?.Dispose();
         _attempt?.Close();
         Extensions?.CloseAll();
         Application.Current.Exit();
@@ -163,7 +199,8 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
     public async Task AddFilesAsync(IReadOnlyList<string> paths)
     {
         if (_vm is null || _library is null) return;
-        var report = await _vm.AddFilesAsync(paths);
+        AddReport report;
+        using (Timing.Measure("library.add")) report = await _vm.AddFilesAsync(paths);
         foreach (var conflict in report.Conflicts)
         {
             var answer = await Ui.ShowAsync(_library.Content.XamlRoot, Loc.S("Library.ConflictTitle"),
@@ -210,7 +247,9 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
     public async void StartPreExam(LibraryItem item, SessionMode? mode)
     {
         if (_library is null || !item.CanStart || BlockedBySession()) return;
-        if (await ReadExamAsync(item) is not { } exam) return;
+        Exam? exam;
+        using (Timing.Measure("preExam.read")) exam = await ReadExamAsync(item);
+        if (exam is null) return;
         var preferred = mode ?? SessionModes.FromRaw(Store.Setting(SettingKeys.LastMode) ?? "") ?? SessionMode.Practice;
         var vm = new PreExamViewModel(exam, preferred, Store.Setting(SettingKeys.CandidateName) ?? "");
         await RunPreExamAsync(item, exam, vm);
@@ -231,6 +270,7 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
     {
         var request = await PreExamDialog.ShowAsync(_library!.Content.XamlRoot, vm);
         if (request is null) return false;
+        using var timing = Timing.Measure("attempt.start");
         Store.SetSetting(SettingKeys.CandidateName, request.CandidateName);
         Store.SetSetting(SettingKeys.LastMode, request.Mode.Raw());
         AttemptViewModel attempt;
@@ -253,6 +293,7 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
     public void OpenAttempt(AttemptRecord record)
     {
         if (BlockedBySession()) return;
+        using var timing = Timing.Measure("history.open");
         var payload = ResultsViewModel.TryDecode(record);
         var previous = ResultsViewModel.PreviousSameMode(Store.Attempts(record.ExamId), record);
         var results = new ResultsViewModel(record, payload, previous);

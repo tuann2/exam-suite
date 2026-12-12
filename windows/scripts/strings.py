@@ -68,6 +68,7 @@ S: dict[str, tuple[str, str]] = {
     "Library.UseNewFile": ("Dùng file mới", "Use New File"),
     "Library.LocateWrongExam": ("File đã chọn là đề khác, không thay được.", "The selected file is a different exam, so it can't replace this one."),
     "Library.SessionOpen": ("Đang có bài chưa nộp.", "An attempt hasn't been submitted yet."),
+    "App.ShutdownReason": ("Exam Suite còn bài chưa nộp hoặc đề chưa lưu.", "Exam Suite has an unsubmitted attempt or an unsaved exam."),
     "Library.StoreRecovered": ("Kho thư viện cũ không mở được nên đã được đổi tên thành {0} và tạo kho mới.", "The old library store couldn't be opened, so it was renamed to {0} and a new one was created."),
     "History.Empty": ("Chưa có lần thi nào.", "No attempts yet."),
     "History.Row": ("{0} · {1} · {2}", "{0} · {1} · {2}"),

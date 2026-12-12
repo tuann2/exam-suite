@@ -131,8 +131,9 @@ public sealed class AdminFeatures(string dataDirectory) : IAppExtensions
         }
         try
         {
-            var doc = await Task.Run(() => AuthoringDocument.Open(path));
-            Show(doc);
+            AuthoringDocument doc;
+            using (Timing.Measure("authoring.read")) doc = await Task.Run(() => AuthoringDocument.Open(path));
+            using (Timing.Measure("authoring.open")) Show(doc);
         }
         catch (ExamFileError e)
         {

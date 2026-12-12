@@ -58,6 +58,7 @@ File mới:
   <data name="Library.UseNewFile" xml:space="preserve"><value>Dùng file mới</value></data>
   <data name="Library.LocateWrongExam" xml:space="preserve"><value>File đã chọn là đề khác, không thay được.</value></data>
   <data name="Library.SessionOpen" xml:space="preserve"><value>Đang có bài chưa nộp.</value></data>
+  <data name="App.ShutdownReason" xml:space="preserve"><value>Exam Suite còn bài chưa nộp hoặc đề chưa lưu.</value></data>
   <data name="Library.StoreRecovered" xml:space="preserve"><value>Kho thư viện cũ không mở được nên đã được đổi tên thành {0} và tạo kho mới.</value></data>
   <data name="History.Empty" xml:space="preserve"><value>Chưa có lần thi nào.</value></data>
   <data name="History.Row" xml:space="preserve"><value>{0} · {1} · {2}</value></data>

@@ -81,6 +81,7 @@ public sealed class AuthoringWindow : Window
         _reading = Enum.TryParse<ReadingBackground>(features.Shell.Store.Setting(SettingKeys.ReadingBackground), out var r) ? r : ReadingBackground.System;
         WindowSizing.Apply(this, 1360, 860, 960, 640);
         Content = Build();
+        ContrastTheme.Watch(this, RenderPreview);
         _validateTimer = DispatcherQueue.CreateTimer();
         _validateTimer.Interval = TimeSpan.FromMilliseconds(250);
         _validateTimer.IsRepeating = false;
@@ -358,7 +359,11 @@ public sealed class AuthoringWindow : Window
         var generation = ++_validationGeneration;
         var exam = Exam;
         var media = Draft.Media.Keys.ToHashSet(StringComparer.Ordinal);
-        var issues = await Task.Run(() => ExamValidator.Validate(exam, media));
+        var issues = await Task.Run(() =>
+        {
+            using var timing = Timing.Measure("authoring.validate");
+            return ExamValidator.Validate(exam, media);
+        });
         if (generation != _validationGeneration) return;
         _issues = new IssueIndex(issues);
         ApplyIssueBadges();
@@ -1223,7 +1228,7 @@ public sealed class AuthoringWindow : Window
         RenderPreview();
     }
 
-    private ReadingPalette Palette => ReadingPalette.For(_reading, (Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark);
+    private ReadingPalette Palette => ContrastTheme.Palette() ?? ReadingPalette.For(_reading, (Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark);
 
     /// <summary>
     /// Câu đang chọn như cửa sổ làm bài (Markdown, ảnh, lựa chọn theo thứ tự file), chỉ đọc. Luyện tập: như sau Kiểm tra
@@ -1342,7 +1347,7 @@ public sealed class AuthoringWindow : Window
         }
         try
         {
-            Document.Save(path);
+            using (Timing.Measure("authoring.save")) Document.Save(path);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ExamFileError)
         {

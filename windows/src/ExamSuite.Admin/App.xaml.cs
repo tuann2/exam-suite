@@ -19,16 +19,12 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-#if DEBUG
-        const bool debugBuild = true;
-#else
-        const bool debugBuild = false;
-#endif
         try
         {
-            var dataDirectory = AppDataPaths.Default(AppVariant.Admin, debugBuild);
+            var options = AppLaunch.Options;
+            var dataDirectory = options.DataDirectory;
             var features = new AdminFeatures(dataDirectory);
-            _shell = new AppShell(AppVariant.Admin, dataDirectory, Environment.GetCommandLineArgs().Skip(1).ToList(), features);
+            _shell = new AppShell(AppVariant.Admin, dataDirectory, options.Files, features);
             _shell.Launch();
             StartupLog.Write("Admin Launch xong");
         }
