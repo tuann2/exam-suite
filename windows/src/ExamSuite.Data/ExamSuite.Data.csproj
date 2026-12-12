@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Dữ liệu Thư viện của bản Windows: kho SQLite, file đề tham chiếu tại chỗ, lần thi, cài đặt (ADR 0015, 0016). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ExamSuite.Data</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ExamSuite.Core\ExamSuite.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Schema\*.sql" />
+    <InternalsVisibleTo Include="ExamSuite.Data.Tests" />
+  </ItemGroup>
+</Project>

@@ -3,8 +3,12 @@
        build và test được trên mọi hệ điều hành (plan-windows-v1.md Phần 2). -->
   <Folder Name="/src/">
     <Project Path="src/ExamSuite.Core/ExamSuite.Core.csproj" />
+    <Project Path="src/ExamSuite.Data/ExamSuite.Data.csproj" />
+    <Project Path="src/ExamSuite.ViewModels/ExamSuite.ViewModels.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ExamSuite.Core.Tests/ExamSuite.Core.Tests.csproj" />
+    <Project Path="tests/ExamSuite.Data.Tests/ExamSuite.Data.Tests.csproj" />
+    <Project Path="tests/ExamSuite.ViewModels.Tests/ExamSuite.ViewModels.Tests.csproj" />
   </Folder>
 </Solution>

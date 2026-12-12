@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ViewModel và trình bày dùng chung hai bản app, không phụ thuộc WinUI: test được trên mọi hệ điều hành
+       (plan-windows-v1.md Phần 2). Chữ giao diện nằm ở .resw của ExamSuite.UI; ViewModel chỉ trả giá trị và mã. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ExamSuite.ViewModels</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ExamSuite.Core\ExamSuite.Core.csproj" />
+    <ProjectReference Include="..\ExamSuite.Data\ExamSuite.Data.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ExamSuite.ViewModels.Tests" />
+  </ItemGroup>
+</Project>
