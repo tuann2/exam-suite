@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Soạn đề không giao diện của bản Admin (authoring.md; plan-windows-v1.md W4a): đề đang soạn, thay đổi có Hoàn tác,
+       vị trí lỗi, lưu nguyên tử, nháp khôi phục sau crash. net10.0 thuần, không Windows SDK. Chỉ bản Admin tham chiếu
+       (ADR 0003; check_windows_rules.py kiểm). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ExamSuite.Authoring</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ExamSuite.Core\ExamSuite.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ExamSuite.Authoring.Tests" />
+  </ItemGroup>
+</Project>

@@ -34,6 +34,20 @@ public static class ExamPackageReader
         return Read(zip, mode, limits ?? ExamPackageLimits.Default);
     }
 
+    /// <summary>
+    /// Đọc gói kèm byte mọi ảnh hợp lệ trong một lượt giải nén của một lần mở file (bản Admin mở đề để sửa: ảnh phải nằm
+    /// trong bộ nhớ để lưu lại): đề và ảnh cùng một phiên bản file, trần dung lượng tính chung với <c>exam.json</c>.
+    /// </summary>
+    public static (ExamPackage Package, IReadOnlyDictionary<string, byte[]> Media) ReadWithMedia(string path, ReadMode mode, ExamPackageLimits? limits = null)
+    {
+        var l = limits ?? ExamPackageLimits.Default;
+        using var stream = OpenShared(path);
+        using var zip = OpenZip(stream);
+        var media = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        var package = Read(zip, mode, l, media);
+        return (package, media);
+    }
+
     /// <summary>Ảnh của đề đã đọc từ chính file đó, kiểm lại trần và CRC.</summary>
     public static byte[] ReadMedia(string path, string mediaPath, ExamPackageLimits? limits = null)
     {
@@ -104,7 +118,8 @@ public static class ExamPackageReader
         return unixType is 0xA000u or 0x4000u;
     }
 
-    private static ExamPackage Read(ZipArchive zip, ReadMode mode, ExamPackageLimits limits)
+    /// <param name="keepMedia">Khác null thì giữ byte của mọi ảnh hợp lệ vào đây, trong cùng lượt giải nén và cùng ngân sách.</param>
+    private static ExamPackage Read(ZipArchive zip, ReadMode mode, ExamPackageLimits limits, Dictionary<string, byte[]>? keepMedia = null)
     {
         ZipArchiveEntry? manifest = null;
         var media = new List<ZipArchiveEntry>();
@@ -142,7 +157,11 @@ public static class ExamPackageReader
         }
 
         // Kiểm mọi ảnh có tên hợp lệ (trần, CRC) như bản macOS giải nén chúng; không giữ dữ liệu.
-        foreach (var entry in media) Extract(entry, limits.MediaEntryBytes, budget, keep: false);
+        foreach (var entry in media)
+        {
+            var data = Extract(entry, limits.MediaEntryBytes, budget, keep: keepMedia is not null);
+            if (keepMedia is not null) keepMedia[entry.FullName] = data!;
+        }
 
         var images = exam.AllQuestions.Select(q => q.Image).OfType<string>().ToList();
         var seen = new HashSet<string>(StringComparer.Ordinal);

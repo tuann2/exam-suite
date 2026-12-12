@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Admin.Language" xml:space="preserve"><value>vi</value></data>
+  <data name="Admin.NewExam" xml:space="preserve"><value>Đề mới</value></data>
+  <data name="Admin.OpenForEditing" xml:space="preserve"><value>Mở để sửa…</value></data>
+  <data name="Admin.Edit" xml:space="preserve"><value>Sửa</value></data>
+  <data name="Admin.EditOefHint" xml:space="preserve"><value>File .oef không sửa trực tiếp được. Dùng Import đề… để chuyển sang .exam rồi sửa.</value></data>
+  <data name="Admin.DefaultExamTitle" xml:space="preserve"><value>Đề mới</value></data>
+  <data name="Admin.DefaultSectionTitle" xml:space="preserve"><value>Phần {0}</value></data>
+  <data name="Admin.ExamFileType" xml:space="preserve"><value>Đề Exam Suite</value></data>
+  <data name="Admin.ImageFileType" xml:space="preserve"><value>Ảnh</value></data>
+  <data name="Menu.Edit" xml:space="preserve"><value>Sửa</value></data>
+  <data name="Menu.Exam" xml:space="preserve"><value>Đề</value></data>
+  <data name="Cmd.Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Cmd.SaveAs" xml:space="preserve"><value>Lưu thành…</value></data>
+  <data name="Cmd.Close" xml:space="preserve"><value>Đóng</value></data>
+  <data name="Cmd.Undo" xml:space="preserve"><value>Hoàn tác</value></data>
+  <data name="Cmd.Redo" xml:space="preserve"><value>Làm lại</value></data>
+  <data name="Cmd.TryExam" xml:space="preserve"><value>Thử đề này</value></data>
+  <data name="Cmd.AddSection" xml:space="preserve"><value>Thêm phần</value></data>
+  <data name="Cmd.AddQuestion" xml:space="preserve"><value>Thêm câu</value></data>
+  <data name="Cmd.AddOption" xml:space="preserve"><value>Thêm lựa chọn</value></data>
+  <data name="Cmd.TogglePreview" xml:space="preserve"><value>Ẩn/hiện xem trước</value></data>
+  <data name="Cmd.Find" xml:space="preserve"><value>Tìm trong cây đề</value></data>
+  <data name="Cmd.Duplicate" xml:space="preserve"><value>Nhân bản</value></data>
+  <data name="Cmd.MoveTo" xml:space="preserve"><value>Chuyển tới phần</value></data>
+  <data name="Cmd.Delete" xml:space="preserve"><value>Xoá</value></data>
+  <data name="Cmd.DeleteSection" xml:space="preserve"><value>Xoá phần</value></data>
+  <data name="Cmd.MoveUp" xml:space="preserve"><value>Đưa lên</value></data>
+  <data name="Cmd.MoveDown" xml:space="preserve"><value>Đưa xuống</value></data>
+  <data name="Cmd.IssueList" xml:space="preserve"><value>Danh sách lỗi</value></data>
+  <data name="Tree.Exam" xml:space="preserve"><value>Đề</value></data>
+  <data name="Tree.Search" xml:space="preserve"><value>Tìm câu</value></data>
+  <data name="Tree.Question" xml:space="preserve"><value>Câu {0}</value></data>
+  <data name="Tree.NoText" xml:space="preserve"><value>(chưa có nội dung)</value></data>
+  <data name="Tree.HasImage" xml:space="preserve"><value>có ảnh</value></data>
+  <data name="Tree.Multiple" xml:space="preserve"><value>nhiều đáp án</value></data>
+  <data name="Tree.Error" xml:space="preserve"><value>có lỗi</value></data>
+  <data name="Tree.Warning" xml:space="preserve"><value>có cảnh báo</value></data>
+  <data name="Tree.NoMatches" xml:space="preserve"><value>Không có câu nào khớp.</value></data>
+  <data name="Props.Heading" xml:space="preserve"><value>Thuộc tính đề</value></data>
+  <data name="Props.Title" xml:space="preserve"><value>Tiêu đề</value></data>
+  <data name="Props.Code" xml:space="preserve"><value>Mã đề</value></data>
+  <data name="Props.PassPercent" xml:space="preserve"><value>Ngưỡng đậu (%)</value></data>
+  <data name="Props.Scale" xml:space="preserve"><value>Thang 1000: {0}</value></data>
+  <data name="Props.TimeLimit" xml:space="preserve"><value>Thời gian Thi mặc định (phút)</value></data>
+  <data name="Props.HideAnswers" xml:space="preserve"><value>Ẩn đáp án</value></data>
+  <data name="Props.HideAnswersHint" xml:space="preserve"><value>Khoá Luyện tập và ẩn đáp án khi xem lại.</value></data>
+  <data name="Props.Instructions" xml:space="preserve"><value>Hướng dẫn</value></data>
+  <data name="Props.Markdown" xml:space="preserve"><value>Markdown cơ bản: **đậm**, *nghiêng*, `mã`.</value></data>
+  <data name="Section.Heading" xml:space="preserve"><value>Phần</value></data>
+  <data name="Section.Title" xml:space="preserve"><value>Tên phần</value></data>
+  <data name="Section.Questions" xml:space="preserve"><value>{0} câu</value></data>
+  <data name="Section.DeleteTitle" xml:space="preserve"><value>Xoá phần?</value></data>
+  <data name="Section.DeleteBody" xml:space="preserve"><value>Phần “{0}” còn {1} câu. Xoá phần sẽ xoá cả các câu này (có thể Hoàn tác).</value></data>
+  <data name="Question.Heading" xml:space="preserve"><value>Câu {0}</value></data>
+  <data name="Question.Text" xml:space="preserve"><value>Nội dung câu</value></data>
+  <data name="Question.Type" xml:space="preserve"><value>Loại câu</value></data>
+  <data name="Question.Single" xml:space="preserve"><value>Một đáp án</value></data>
+  <data name="Question.Multiple" xml:space="preserve"><value>Nhiều đáp án</value></data>
+  <data name="Question.Options" xml:space="preserve"><value>Lựa chọn</value></data>
+  <data name="Question.Option" xml:space="preserve"><value>Lựa chọn {0}</value></data>
+  <data name="Question.Correct" xml:space="preserve"><value>Đúng</value></data>
+  <data name="Question.CorrectOption" xml:space="preserve"><value>Lựa chọn {0} là đáp án đúng</value></data>
+  <data name="Question.RemoveOption" xml:space="preserve"><value>Xoá lựa chọn {0}</value></data>
+  <data name="Question.MoveOptionUp" xml:space="preserve"><value>Đưa lựa chọn {0} lên</value></data>
+  <data name="Question.MoveOptionDown" xml:space="preserve"><value>Đưa lựa chọn {0} xuống</value></data>
+  <data name="Question.Explanation" xml:space="preserve"><value>Giải thích (tuỳ chọn)</value></data>
+  <data name="Question.Image" xml:space="preserve"><value>Ảnh</value></data>
+  <data name="Question.SetImage" xml:space="preserve"><value>Thêm/Thay ảnh…</value></data>
+  <data name="Question.RemoveImage" xml:space="preserve"><value>Xoá ảnh</value></data>
+  <data name="Question.NoImage" xml:space="preserve"><value>Chưa có ảnh.</value></data>
+  <data name="Question.ImageMissing" xml:space="preserve"><value>Ảnh {0} không có trong gói đề. Chọn lại ảnh hoặc xoá ảnh khỏi câu.</value></data>
+  <data name="Question.ImageBadName" xml:space="preserve"><value>Ảnh {0} sai tên (phải theo SHA-256), không dùng được và sẽ bị bỏ khi lưu; dùng Thêm/Thay ảnh… để thêm lại.</value></data>
+  <data name="Question.ImageFromWeb" xml:space="preserve"><value>Chỉ nhận ảnh là file trên máy. Lưu ảnh về máy trước rồi thêm.</value></data>
+  <data name="Question.ImageQuestionDeleted" xml:space="preserve"><value>Câu đã bị xoá trong lúc đọc ảnh; ảnh không được thêm.</value></data>
+  <data name="Question.NewId" xml:space="preserve"><value>Cấp id mới</value></data>
+  <data name="Question.NewIdHint" xml:space="preserve"><value>Id này trùng với dòng khác. Câu được cấp id mới không còn nối với lịch sử thi cũ.</value></data>
+  <data name="Section.NewIdHint" xml:space="preserve"><value>Id của phần này trùng với dòng khác. Cấp id mới để sửa.</value></data>
+  <data name="Preview.Heading" xml:space="preserve"><value>Xem trước</value></data>
+  <data name="Preview.Empty" xml:space="preserve"><value>Chọn một câu để xem trước.</value></data>
+  <data name="Preview.Explanation" xml:space="preserve"><value>Giải thích</value></data>
+  <data name="Preview.Correct" xml:space="preserve"><value>Đáp án đúng</value></data>
+  <data name="Issues.Summary" xml:space="preserve"><value>{0} lỗi, {1} cảnh báo</value></data>
+  <data name="Issues.None" xml:space="preserve"><value>Không có lỗi.</value></data>
+  <data name="Issues.StudentRejects" xml:space="preserve"><value>Bản Học viên sẽ từ chối đề này.</value></data>
+  <data name="Issues.Error" xml:space="preserve"><value>Lỗi</value></data>
+  <data name="Issues.Warning" xml:space="preserve"><value>Cảnh báo</value></data>
+  <data name="Issue.TitleEmpty" xml:space="preserve"><value>Tiêu đề đang trống. Nhập 1–{0} ký tự.</value></data>
+  <data name="Issue.TitleTooLong" xml:space="preserve"><value>Tiêu đề dài {0} ký tự. Rút gọn còn tối đa {1} ký tự.</value></data>
+  <data name="Issue.CodeInvalid" xml:space="preserve"><value>Mã đề “{0}” không hợp lệ. Dùng 1–32 ký tự gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.</value></data>
+  <data name="Issue.PassPercentOutOfRange" xml:space="preserve"><value>Ngưỡng đậu {0} nằm ngoài khoảng cho phép. Nhập số nguyên từ 0 đến 100.</value></data>
+  <data name="Issue.TimeLimitOutOfRange" xml:space="preserve"><value>Thời gian {0} phút nằm ngoài khoảng cho phép. Nhập từ 1 đến 600 phút.</value></data>
+  <data name="Issue.InstructionsTooLong" xml:space="preserve"><value>Hướng dẫn dài {0} ký tự. Rút gọn còn tối đa {1} ký tự.</value></data>
+  <data name="Issue.NoSections" xml:space="preserve"><value>Đề chưa có phần nào. Thêm ít nhất một phần có câu hỏi.</value></data>
+  <data name="Issue.DuplicateID" xml:space="preserve"><value>Id {0} trùng với dòng khác. Mỗi đề, phần và câu phải có id riêng.</value></data>
+  <data name="Issue.DuplicateSectionTitle" xml:space="preserve"><value>Tên phần “{0}” trùng với phần khác. Đặt tên khác để học viên phân biệt khi xem kết quả.</value></data>
+  <data name="Issue.SectionHasNoQuestions" xml:space="preserve"><value>Phần chưa có câu hỏi nào. Thêm ít nhất một câu hoặc xoá phần này.</value></data>
+  <data name="Issue.QuestionTextEmpty" xml:space="preserve"><value>Câu chưa có nội dung. Nhập nội dung câu hỏi.</value></data>
+  <data name="Issue.QuestionTextTooLong" xml:space="preserve"><value>Nội dung câu dài {0} ký tự. Rút gọn còn tối đa {1} ký tự.</value></data>
+  <data name="Issue.ExplanationTooLong" xml:space="preserve"><value>Giải thích dài {0} ký tự. Rút gọn còn tối đa {1} ký tự.</value></data>
+  <data name="Issue.ImagePathInvalid" xml:space="preserve"><value>Đường dẫn ảnh “{0}” không hợp lệ (phải theo SHA-256): ảnh không dùng được và sẽ bị bỏ khi lưu. Chọn lại ảnh để app đặt tên đúng.</value></data>
+  <data name="Issue.ImageNotFound" xml:space="preserve"><value>Ảnh “{0}” không có trong gói đề. Chọn lại ảnh hoặc xoá ảnh khỏi câu.</value></data>
+  <data name="Issue.TooFewOptions" xml:space="preserve"><value>Câu có {0} lựa chọn. Cần ít nhất {1} lựa chọn.</value></data>
+  <data name="Issue.TooManyOptions" xml:space="preserve"><value>Câu có {0} lựa chọn. Tối đa {1} lựa chọn (A–Z).</value></data>
+  <data name="Issue.NoCorrectAnswer" xml:space="preserve"><value>Câu chưa có đáp án đúng. Đánh dấu ít nhất một lựa chọn là đúng.</value></data>
+  <data name="Issue.DuplicateCorrectAnswer" xml:space="preserve"><value>Đáp án đúng bị lặp ({0}). Mỗi lựa chọn chỉ ghi một lần.</value></data>
+  <data name="Issue.CorrectAnswerNotInOptions" xml:space="preserve"><value>Đáp án đúng {0} không có trong các lựa chọn. Chọn lại đáp án đúng.</value></data>
+  <data name="Issue.SingleHasMultipleCorrect" xml:space="preserve"><value>Câu một đáp án nhưng có {0} đáp án đúng ({1}). Giữ một đáp án hoặc đổi sang loại nhiều đáp án.</value></data>
+  <data name="Issue.MultipleHasSingleCorrect" xml:space="preserve"><value>Câu nhiều đáp án nhưng chỉ có một đáp án đúng. Kiểm tra lại, hoặc đổi sang loại một đáp án.</value></data>
+  <data name="Issue.OptionIdOutOfOrder" xml:space="preserve"><value>Lựa chọn {0} đứng ở vị trí của {1}. Sắp xếp lại hoặc thêm/xoá lựa chọn để chữ cái theo vị trí.</value></data>
+  <data name="Issue.OptionTextEmpty" xml:space="preserve"><value>Lựa chọn {0} chưa có nội dung.</value></data>
+  <data name="Issue.OptionTextTooLong" xml:space="preserve"><value>Lựa chọn {0} dài {1} ký tự. Rút gọn còn tối đa {2} ký tự.</value></data>
+  <data name="Window.Untitled" xml:space="preserve"><value>Đề chưa lưu</value></data>
+  <data name="Close.Title" xml:space="preserve"><value>Lưu thay đổi của “{0}”?</value></data>
+  <data name="Close.Body" xml:space="preserve"><value>Nếu không lưu, các thay đổi sẽ mất.</value></data>
+  <data name="Close.Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Close.DontSave" xml:space="preserve"><value>Không lưu</value></data>
+  <data name="Save.Failed" xml:space="preserve"><value>Không lưu được đề: {0}</value></data>
+  <data name="Save.Done" xml:space="preserve"><value>Đã lưu.</value></data>
+  <data name="Save.OpenElsewhere" xml:space="preserve"><value>File này đang mở ở một cửa sổ soạn đề khác. Đóng cửa sổ đó hoặc chọn tên khác.</value></data>
+  <data name="Open.Failed" xml:space="preserve"><value>Không mở được “{0}”: {1}</value></data>
+  <data name="Try.HasErrors" xml:space="preserve"><value>Đề còn {0} lỗi, sửa trước khi thử.</value></data>
+  <data name="EditError.TooManyOptions" xml:space="preserve"><value>Câu đã có đủ 26 lựa chọn (A–Z), không thêm được nữa.</value></data>
+  <data name="EditError.UnsupportedImageType" xml:space="preserve"><value>Loại ảnh “{0}” không được hỗ trợ (chỉ png, jpg, jpeg, gif, webp, heic).</value></data>
+  <data name="EditError.ImageTooLarge" xml:space="preserve"><value>Ảnh nặng {0} MiB, vượt giới hạn {1} MiB mỗi ảnh.</value></data>
+  <data name="EditError.PackageTooLarge" xml:space="preserve"><value>Thêm ảnh này làm dung lượng đề vượt {0} MiB.</value></data>
+  <data name="EditError.TooManyImages" xml:space="preserve"><value>Đề đã có quá nhiều ảnh (gói tối đa {0} mục).</value></data>
+  <data name="EditError.MediaNameCollision" xml:space="preserve"><value>Trong đề đã có ảnh khác cùng tên {0}; không thay ảnh đã có.</value></data>
+  <data name="EditError.Generic" xml:space="preserve"><value>Không thực hiện được thao tác này.</value></data>
+  <data name="EditError.ImageUnreadable" xml:space="preserve"><value>Không đọc được file ảnh: {0}</value></data>
+  <data name="Recovery.Title" xml:space="preserve"><value>Khôi phục đề chưa lưu?</value></data>
+  <data name="Recovery.Body" xml:space="preserve"><value>Exam Suite Admin đã đóng đột ngột khi đang sửa “{0}” (nháp lưu lúc {1}). Khôi phục bản nháp?</value></data>
+  <data name="Recovery.Restore" xml:space="preserve"><value>Khôi phục</value></data>
+  <data name="Recovery.Discard" xml:space="preserve"><value>Bỏ nháp</value></data>
+  <data name="Recovery.Later" xml:space="preserve"><value>Để sau</value></data>
+  <data name="Recovery.Failed" xml:space="preserve"><value>Không mở được bản nháp: {0}</value></data>
+</root>

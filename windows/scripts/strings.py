@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nguồn chữ giao diện của ExamSuite.UI: sinh Strings/vi-VN/Resources.resw và Strings/en-US/Resources.resw.
+"""Nguồn chữ giao diện của ExamSuite.UI (S) và ExamSuite.Admin (A): sinh Strings/<vi-VN|en-US>/Resources.resw của mỗi project.
 
 Sửa chữ ở đây rồi chạy `python3 windows/scripts/strings.py` (không sửa tay file .resw). Tiếng Việt là nguồn; tiếng Anh theo
 bảng thuật ngữ của docs/product/accessibility-localization.md (Title Case cho menu, nút, tiêu đề; sentence case cho câu).
@@ -241,26 +241,177 @@ S: dict[str, tuple[str, str]] = {
 }
 
 
-def resw(lang: int) -> str:
+# Chữ riêng của bản Admin (ExamSuite.Admin/Strings): Soạn đề, Thử đề này, khôi phục nháp. Bản Học viên không mang các chữ này.
+A: dict[str, tuple[str, str]] = {
+    "Admin.Language": ("vi", "en"),
+    "Admin.NewExam": ("Đề mới", "New Exam"),
+    "Admin.OpenForEditing": ("Mở để sửa…", "Open for Editing…"),
+    "Admin.Edit": ("Sửa", "Edit"),
+    "Admin.EditOefHint": ("File .oef không sửa trực tiếp được. Dùng Import đề… để chuyển sang .exam rồi sửa.", "An .oef file can't be edited directly. Use Import Exam… to convert it to .exam, then edit."),
+    "Admin.DefaultExamTitle": ("Đề mới", "New Exam"),
+    "Admin.DefaultSectionTitle": ("Phần {0}", "Section {0}"),
+    "Admin.ExamFileType": ("Đề Exam Suite", "Exam Suite Exam"),
+    "Admin.ImageFileType": ("Ảnh", "Images"),
+    # Menu của cửa sổ soạn đề
+    "Menu.Edit": ("Sửa", "Edit"),
+    "Menu.Exam": ("Đề", "Exam"),
+    "Cmd.Save": ("Lưu", "Save"),
+    "Cmd.SaveAs": ("Lưu thành…", "Save As…"),
+    "Cmd.Close": ("Đóng", "Close"),
+    "Cmd.Undo": ("Hoàn tác", "Undo"),
+    "Cmd.Redo": ("Làm lại", "Redo"),
+    "Cmd.TryExam": ("Thử đề này", "Try This Exam"),
+    "Cmd.AddSection": ("Thêm phần", "Add Section"),
+    "Cmd.AddQuestion": ("Thêm câu", "Add Question"),
+    "Cmd.AddOption": ("Thêm lựa chọn", "Add Option"),
+    "Cmd.TogglePreview": ("Ẩn/hiện xem trước", "Show/Hide Preview"),
+    "Cmd.Find": ("Tìm trong cây đề", "Find in Outline"),
+    "Cmd.Duplicate": ("Nhân bản", "Duplicate"),
+    "Cmd.MoveTo": ("Chuyển tới phần", "Move to Section"),
+    "Cmd.Delete": ("Xoá", "Delete"),
+    "Cmd.DeleteSection": ("Xoá phần", "Delete Section"),
+    "Cmd.MoveUp": ("Đưa lên", "Move Up"),
+    "Cmd.MoveDown": ("Đưa xuống", "Move Down"),
+    "Cmd.IssueList": ("Danh sách lỗi", "Issue List"),
+    # Cây đề
+    "Tree.Exam": ("Đề", "Exam"),
+    "Tree.Search": ("Tìm câu", "Search questions"),
+    "Tree.Question": ("Câu {0}", "Question {0}"),
+    "Tree.NoText": ("(chưa có nội dung)", "(no text yet)"),
+    "Tree.HasImage": ("có ảnh", "has image"),
+    "Tree.Multiple": ("nhiều đáp án", "multiple answers"),
+    "Tree.Error": ("có lỗi", "has errors"),
+    "Tree.Warning": ("có cảnh báo", "has warnings"),
+    "Tree.NoMatches": ("Không có câu nào khớp.", "No questions match."),
+    # Thuộc tính đề
+    "Props.Heading": ("Thuộc tính đề", "Exam Properties"),
+    "Props.Title": ("Tiêu đề", "Title"),
+    "Props.Code": ("Mã đề", "Exam code"),
+    "Props.PassPercent": ("Ngưỡng đậu (%)", "Pass mark (%)"),
+    "Props.Scale": ("Thang 1000: {0}", "On the 1000 scale: {0}"),
+    "Props.TimeLimit": ("Thời gian Thi mặc định (phút)", "Default exam time (minutes)"),
+    "Props.HideAnswers": ("Ẩn đáp án", "Hide answers"),
+    "Props.HideAnswersHint": ("Khoá Luyện tập và ẩn đáp án khi xem lại.", "Locks Practice and hides answers in review."),
+    "Props.Instructions": ("Hướng dẫn", "Instructions"),
+    "Props.Markdown": ("Markdown cơ bản: **đậm**, *nghiêng*, `mã`.", "Basic Markdown: **bold**, *italic*, `code`."),
+    # Phần
+    "Section.Heading": ("Phần", "Section"),
+    "Section.Title": ("Tên phần", "Section title"),
+    "Section.Questions": ("{0} câu", "{0} questions"),
+    "Section.DeleteTitle": ("Xoá phần?", "Delete Section?"),
+    "Section.DeleteBody": ("Phần “{0}” còn {1} câu. Xoá phần sẽ xoá cả các câu này (có thể Hoàn tác).", "The section “{0}” still has {1} questions. Deleting it also deletes them (you can undo this)."),
+    # Câu
+    "Question.Heading": ("Câu {0}", "Question {0}"),
+    "Question.Text": ("Nội dung câu", "Question text"),
+    "Question.Type": ("Loại câu", "Question type"),
+    "Question.Single": ("Một đáp án", "Single answer"),
+    "Question.Multiple": ("Nhiều đáp án", "Multiple answers"),
+    "Question.Options": ("Lựa chọn", "Options"),
+    "Question.Option": ("Lựa chọn {0}", "Option {0}"),
+    "Question.Correct": ("Đúng", "Correct"),
+    "Question.CorrectOption": ("Lựa chọn {0} là đáp án đúng", "Option {0} is correct"),
+    "Question.RemoveOption": ("Xoá lựa chọn {0}", "Remove Option {0}"),
+    "Question.MoveOptionUp": ("Đưa lựa chọn {0} lên", "Move Option {0} Up"),
+    "Question.MoveOptionDown": ("Đưa lựa chọn {0} xuống", "Move Option {0} Down"),
+    "Question.Explanation": ("Giải thích (tuỳ chọn)", "Explanation (optional)"),
+    "Question.Image": ("Ảnh", "Image"),
+    "Question.SetImage": ("Thêm/Thay ảnh…", "Add/Replace Image…"),
+    "Question.RemoveImage": ("Xoá ảnh", "Remove Image"),
+    "Question.NoImage": ("Chưa có ảnh.", "No image."),
+    "Question.ImageMissing": ("Ảnh {0} không có trong gói đề. Chọn lại ảnh hoặc xoá ảnh khỏi câu.", "Image {0} isn't in the exam package. Choose the image again or remove it from the question."),
+    "Question.ImageBadName": ("Ảnh {0} sai tên (phải theo SHA-256), không dùng được và sẽ bị bỏ khi lưu; dùng Thêm/Thay ảnh… để thêm lại.", "Image {0} is misnamed (it must follow SHA-256), can't be used, and will be dropped on save; use Add/Replace Image… to add it again."),
+    "Question.ImageFromWeb": ("Chỉ nhận ảnh là file trên máy. Lưu ảnh về máy trước rồi thêm.", "Only image files on this PC can be added. Save the image to your PC first."),
+    "Question.ImageQuestionDeleted": ("Câu đã bị xoá trong lúc đọc ảnh; ảnh không được thêm.", "The question was deleted while the image was being read; the image wasn't added."),
+    "Question.NewId": ("Cấp id mới", "Assign New ID"),
+    "Question.NewIdHint": ("Id này trùng với dòng khác. Câu được cấp id mới không còn nối với lịch sử thi cũ.", "This ID duplicates another row. A question given a new ID is no longer linked to past attempts."),
+    "Section.NewIdHint": ("Id của phần này trùng với dòng khác. Cấp id mới để sửa.", "This section's ID duplicates another row. Assign a new ID to fix it."),
+    # Xem trước
+    "Preview.Heading": ("Xem trước", "Preview"),
+    "Preview.Empty": ("Chọn một câu để xem trước.", "Select a question to preview."),
+    "Preview.Explanation": ("Giải thích", "Explanation"),
+    "Preview.Correct": ("Đáp án đúng", "Correct answer"),
+    # Thanh lỗi
+    "Issues.Summary": ("{0} lỗi, {1} cảnh báo", "{0} errors, {1} warnings"),
+    "Issues.None": ("Không có lỗi.", "No issues."),
+    "Issues.StudentRejects": ("Bản Học viên sẽ từ chối đề này.", "The Student app will reject this exam."),
+    "Issues.Error": ("Lỗi", "Error"),
+    "Issues.Warning": ("Cảnh báo", "Warning"),
+    "Issue.TitleEmpty": ("Tiêu đề đang trống. Nhập 1–{0} ký tự.", "The title is empty. Enter 1–{0} characters."),
+    "Issue.TitleTooLong": ("Tiêu đề dài {0} ký tự. Rút gọn còn tối đa {1} ký tự.", "The title is {0} characters long. Shorten it to at most {1}."),
+    "Issue.CodeInvalid": ("Mã đề “{0}” không hợp lệ. Dùng 1–32 ký tự gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.", "The exam code “{0}” isn't valid. Use 1–32 characters: unaccented letters, digits, periods, hyphens, or underscores."),
+    "Issue.PassPercentOutOfRange": ("Ngưỡng đậu {0} nằm ngoài khoảng cho phép. Nhập số nguyên từ 0 đến 100.", "The pass mark {0} is out of range. Enter a whole number from 0 to 100."),
+    "Issue.TimeLimitOutOfRange": ("Thời gian {0} phút nằm ngoài khoảng cho phép. Nhập từ 1 đến 600 phút.", "The time limit of {0} minutes is out of range. Enter 1 to 600 minutes."),
+    "Issue.InstructionsTooLong": ("Hướng dẫn dài {0} ký tự. Rút gọn còn tối đa {1} ký tự.", "The instructions are {0} characters long. Shorten them to at most {1}."),
+    "Issue.NoSections": ("Đề chưa có phần nào. Thêm ít nhất một phần có câu hỏi.", "The exam has no sections. Add at least one section with questions."),
+    "Issue.DuplicateID": ("Id {0} trùng với dòng khác. Mỗi đề, phần và câu phải có id riêng.", "ID {0} duplicates another row. The exam, each section, and each question need their own ID."),
+    "Issue.DuplicateSectionTitle": ("Tên phần “{0}” trùng với phần khác. Đặt tên khác để học viên phân biệt khi xem kết quả.", "The section title “{0}” is used by another section. Rename it so students can tell them apart in results."),
+    "Issue.SectionHasNoQuestions": ("Phần chưa có câu hỏi nào. Thêm ít nhất một câu hoặc xoá phần này.", "The section has no questions. Add at least one question or delete the section."),
+    "Issue.QuestionTextEmpty": ("Câu chưa có nội dung. Nhập nội dung câu hỏi.", "The question has no text. Enter the question text."),
+    "Issue.QuestionTextTooLong": ("Nội dung câu dài {0} ký tự. Rút gọn còn tối đa {1} ký tự.", "The question text is {0} characters long. Shorten it to at most {1}."),
+    "Issue.ExplanationTooLong": ("Giải thích dài {0} ký tự. Rút gọn còn tối đa {1} ký tự.", "The explanation is {0} characters long. Shorten it to at most {1}."),
+    "Issue.ImagePathInvalid": ("Đường dẫn ảnh “{0}” không hợp lệ (phải theo SHA-256): ảnh không dùng được và sẽ bị bỏ khi lưu. Chọn lại ảnh để app đặt tên đúng.", "The image path “{0}” isn't valid (it must follow SHA-256): the image can't be used and will be dropped on save. Choose the image again so the app names it correctly."),
+    "Issue.ImageNotFound": ("Ảnh “{0}” không có trong gói đề. Chọn lại ảnh hoặc xoá ảnh khỏi câu.", "Image “{0}” isn't in the exam package. Choose the image again or remove it from the question."),
+    "Issue.TooFewOptions": ("Câu có {0} lựa chọn. Cần ít nhất {1} lựa chọn.", "The question has {0} options. It needs at least {1}."),
+    "Issue.TooManyOptions": ("Câu có {0} lựa chọn. Tối đa {1} lựa chọn (A–Z).", "The question has {0} options. The maximum is {1} (A–Z)."),
+    "Issue.NoCorrectAnswer": ("Câu chưa có đáp án đúng. Đánh dấu ít nhất một lựa chọn là đúng.", "The question has no correct answer. Mark at least one option as correct."),
+    "Issue.DuplicateCorrectAnswer": ("Đáp án đúng bị lặp ({0}). Mỗi lựa chọn chỉ ghi một lần.", "A correct answer is listed twice ({0}). List each option only once."),
+    "Issue.CorrectAnswerNotInOptions": ("Đáp án đúng {0} không có trong các lựa chọn. Chọn lại đáp án đúng.", "Correct answer {0} isn't one of the options. Choose the correct answer again."),
+    "Issue.SingleHasMultipleCorrect": ("Câu một đáp án nhưng có {0} đáp án đúng ({1}). Giữ một đáp án hoặc đổi sang loại nhiều đáp án.", "This single-answer question has {0} correct answers ({1}). Keep one, or change it to multiple answers."),
+    "Issue.MultipleHasSingleCorrect": ("Câu nhiều đáp án nhưng chỉ có một đáp án đúng. Kiểm tra lại, hoặc đổi sang loại một đáp án.", "This multiple-answer question has only one correct answer. Check it, or change it to single answer."),
+    "Issue.OptionIdOutOfOrder": ("Lựa chọn {0} đứng ở vị trí của {1}. Sắp xếp lại hoặc thêm/xoá lựa chọn để chữ cái theo vị trí.", "Option {0} is in the position of {1}. Reorder or add/remove options so the letters follow their positions."),
+    "Issue.OptionTextEmpty": ("Lựa chọn {0} chưa có nội dung.", "Option {0} has no text."),
+    "Issue.OptionTextTooLong": ("Lựa chọn {0} dài {1} ký tự. Rút gọn còn tối đa {2} ký tự.", "Option {0} is {1} characters long. Shorten it to at most {2}."),
+    # Lưu, đóng, mở
+    "Window.Untitled": ("Đề chưa lưu", "Unsaved Exam"),
+    "Close.Title": ("Lưu thay đổi của “{0}”?", "Save changes to “{0}”?"),
+    "Close.Body": ("Nếu không lưu, các thay đổi sẽ mất.", "If you don't save, your changes will be lost."),
+    "Close.Save": ("Lưu", "Save"),
+    "Close.DontSave": ("Không lưu", "Don't Save"),
+    "Save.Failed": ("Không lưu được đề: {0}", "Couldn't save the exam: {0}"),
+    "Save.Done": ("Đã lưu.", "Saved."),
+    "Save.OpenElsewhere": ("File này đang mở ở một cửa sổ soạn đề khác. Đóng cửa sổ đó hoặc chọn tên khác.", "This file is open in another editing window. Close that window or choose a different name."),
+    "Open.Failed": ("Không mở được “{0}”: {1}", "Couldn't open “{0}”: {1}"),
+    "Try.HasErrors": ("Đề còn {0} lỗi, sửa trước khi thử.", "The exam still has {0} errors. Fix them before trying it."),
+    # Lỗi khi sửa
+    "EditError.TooManyOptions": ("Câu đã có đủ 26 lựa chọn (A–Z), không thêm được nữa.", "The question already has 26 options (A–Z)."),
+    "EditError.UnsupportedImageType": ("Loại ảnh “{0}” không được hỗ trợ (chỉ png, jpg, jpeg, gif, webp, heic).", "Image type “{0}” isn't supported (only png, jpg, jpeg, gif, webp, heic)."),
+    "EditError.ImageTooLarge": ("Ảnh nặng {0} MiB, vượt giới hạn {1} MiB mỗi ảnh.", "The image is {0} MiB, over the {1} MiB limit per image."),
+    "EditError.PackageTooLarge": ("Thêm ảnh này làm dung lượng đề vượt {0} MiB.", "Adding this image would make the exam larger than {0} MiB."),
+    "EditError.TooManyImages": ("Đề đã có quá nhiều ảnh (gói tối đa {0} mục).", "The exam has too many images (at most {0} entries)."),
+    "EditError.MediaNameCollision": ("Trong đề đã có ảnh khác cùng tên {0}; không thay ảnh đã có.", "The exam already has a different image named {0}; existing images aren't replaced."),
+    "EditError.Generic": ("Không thực hiện được thao tác này.", "This action couldn't be completed."),
+    "EditError.ImageUnreadable": ("Không đọc được file ảnh: {0}", "Couldn't read the image file: {0}"),
+    # Khôi phục nháp
+    "Recovery.Title": ("Khôi phục đề chưa lưu?", "Recover Unsaved Exam?"),
+    "Recovery.Body": ("Exam Suite Admin đã đóng đột ngột khi đang sửa “{0}” (nháp lưu lúc {1}). Khôi phục bản nháp?", "Exam Suite Admin closed unexpectedly while “{0}” was being edited (draft saved {1}). Recover the draft?"),
+    "Recovery.Restore": ("Khôi phục", "Recover"),
+    "Recovery.Discard": ("Bỏ nháp", "Discard Draft"),
+    "Recovery.Later": ("Để sau", "Later"),
+    "Recovery.Failed": ("Không mở được bản nháp: {0}", "Couldn't open the draft: {0}"),
+}
+
+
+def resw(table: dict[str, tuple[str, str]], lang: int) -> str:
     rows = "".join(
-        f'  <data name="{escape(k)}" xml:space="preserve"><value>{escape(v[lang])}</value></data>\n' for k, v in S.items()
+        f'  <data name="{escape(k)}" xml:space="preserve"><value>{escape(v[lang])}</value></data>\n' for k, v in table.items()
     )
     return f'<?xml version="1.0" encoding="utf-8"?>\n<root>\n{rows}</root>\n'
 
 
 def main() -> int:
-    base = Path(__file__).resolve().parent.parent / "src" / "ExamSuite.UI" / "Strings"
-    for lang, folder in ((0, "vi-VN"), (1, "en-US")):
-        target = base / folder / "Resources.resw"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        content = resw(lang)
-        if "--check" in sys.argv:
-            if target.read_text(encoding="utf-8") != content:
-                print(f"strings: {target} khác nguồn; chạy python3 windows/scripts/strings.py")
-                return 1
-        else:
-            target.write_text(content, encoding="utf-8")
-    print(f"strings: {len(S)} khoá, vi-VN và en-US")
+    src = Path(__file__).resolve().parent.parent / "src"
+    for table, project in ((S, "ExamSuite.UI"), (A, "ExamSuite.Admin")):
+        for lang, folder in ((0, "vi-VN"), (1, "en-US")):
+            target = src / project / "Strings" / folder / "Resources.resw"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            content = resw(table, lang)
+            if "--check" in sys.argv:
+                if not target.exists() or target.read_text(encoding="utf-8") != content:
+                    print(f"strings: {target} khác nguồn; chạy python3 windows/scripts/strings.py")
+                    return 1
+            else:
+                target.write_text(content, encoding="utf-8")
+    print(f"strings: {len(S)} khoá ExamSuite.UI, {len(A)} khoá ExamSuite.Admin, vi-VN và en-US")
     return 0
 
 
