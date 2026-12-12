@@ -4,6 +4,7 @@ using ExamSuite.Core.Model;
 using ExamSuite.Core.Packaging;
 using ExamSuite.Core.Validation;
 using ExamSuite.Data;
+using ExamSuite.Import;
 using ExamSuite.UI.Infrastructure;
 using ExamSuite.ViewModels;
 using Microsoft.UI;
@@ -35,6 +36,8 @@ public sealed class AuthoringWindow : Window
 
     private readonly AdminFeatures _features;
     private readonly RecoverySlot _slot;
+    private readonly ImportReport? _importReport;
+    private readonly ListView _importReportList = new() { SelectionMode = ListViewSelectionMode.None, IsItemClickEnabled = true, MaxHeight = 200 };
     private readonly ListView _tree = new() { SelectionMode = ListViewSelectionMode.Single, CanDragItems = true, AllowDrop = true };
     private readonly TextBox _search = new();
     private readonly ScrollViewer _editorScroll = new() { HorizontalScrollMode = ScrollMode.Disabled };
@@ -68,10 +71,11 @@ public sealed class AuthoringWindow : Window
     private int _zoom;
     private ReadingBackground _reading;
 
-    public AuthoringWindow(AdminFeatures features, AuthoringDocument document, RecoverySlot slot)
+    public AuthoringWindow(AdminFeatures features, AuthoringDocument document, RecoverySlot slot, ImportReport? importReport = null)
     {
         _features = features;
         _slot = slot;
+        _importReport = importReport;
         Document = document;
         _zoom = ContentZoom.Normalize(int.TryParse(features.Shell.Store.Setting(SettingKeys.ContentZoom), out var z) ? z : 100);
         _reading = Enum.TryParse<ReadingBackground>(features.Shell.Store.Setting(SettingKeys.ReadingBackground), out var r) ? r : ReadingBackground.System;
@@ -146,17 +150,26 @@ public sealed class AuthoringWindow : Window
         left.Children.Add(addButtons);
         columns.Children.Add(left);
 
-        // Giữa: thông báo, trình soạn, thanh lỗi.
+        // Giữa: thông báo, trình soạn, báo cáo import (nếu có), thanh lỗi.
         var middle = new Grid();
         Grid.SetColumn(middle, 1);
         middle.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         middle.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         middle.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        middle.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _notice.Margin = new Thickness(16, 8, 16, 0);
         middle.Children.Add(_notice);
         Grid.SetRow(_editorScroll, 1);
         middle.Children.Add(_editorScroll);
-        middle.Children.Add(BuildIssueBar());
+        if (_importReport is { Entries.Count: > 0 })
+        {
+            var importBar = BuildImportReportBar(_importReport);
+            Grid.SetRow(importBar, 2);
+            middle.Children.Add(importBar);
+        }
+        var issueBar = BuildIssueBar();
+        Grid.SetRow(issueBar, 3);
+        middle.Children.Add(issueBar);
         columns.Children.Add(middle);
 
         // Phải: xem trước.
@@ -190,6 +203,7 @@ public sealed class AuthoringWindow : Window
         var file = new MenuBarItem { Title = Loc.S("Menu.File") };
         file.Items.Add(Ui.MenuItem(AdminLoc.S("Admin.NewExam"), _features.NewExam, VirtualKey.N, VirtualKeyModifiers.Control));
         file.Items.Add(Ui.MenuItem(AdminLoc.S("Admin.OpenForEditing"), () => _ = PickAndOpenAsync(), VirtualKey.O, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift));
+        file.Items.Add(Ui.MenuItem(AdminLoc.S("Admin.ImportExam"), () => _ = _features.PickAndImportAsync(this)));
         file.Items.Add(new MenuFlyoutSeparator());
         file.Items.Add(Ui.MenuItem(AdminLoc.S("Cmd.Save"), () => _ = SaveAsync(), VirtualKey.S, VirtualKeyModifiers.Control));
         file.Items.Add(Ui.MenuItem(AdminLoc.S("Cmd.SaveAs"), () => _ = SaveAsync(saveAs: true), VirtualKey.S, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift));
@@ -215,6 +229,8 @@ public sealed class AuthoringWindow : Window
         var view = new MenuBarItem { Title = Loc.S("Menu.View") };
         view.Items.Add(Ui.MenuItem(AdminLoc.S("Cmd.TogglePreview"), TogglePreview, VirtualKey.I, VirtualKeyModifiers.Control | VirtualKeyModifiers.Menu));
         view.Items.Add(Ui.MenuItem(AdminLoc.S("Cmd.IssueList"), () => SetIssueListOpen(_issueList.Visibility != Visibility.Visible)));
+        if (_importReport is { Entries.Count: > 0 })
+            view.Items.Add(Ui.MenuItem(AdminLoc.S("Import.ReportToggle"), () => SetImportReportOpen(_importReportList.Visibility != Visibility.Visible)));
         view.Items.Add(new MenuFlyoutSeparator());
         view.Items.Add(Ui.MenuItem(Loc.S("Menu.ZoomIn"), () => Zoom(1), (VirtualKey)187, VirtualKeyModifiers.Control));
         view.Items.Add(Ui.MenuItem(Loc.S("Menu.ZoomOut"), () => Zoom(-1), (VirtualKey)189, VirtualKeyModifiers.Control));
@@ -247,6 +263,46 @@ public sealed class AuthoringWindow : Window
         Ui.Accelerator(root, VirtualKey.Subtract, VirtualKeyModifiers.Control, () => Zoom(-1));
         Ui.Accelerator(root, VirtualKey.Z, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift, Redo);
     }
+
+    private Grid BuildImportReportBar(ImportReport report)
+    {
+        var bar = new Grid { Padding = new Thickness(16, 6, 16, 8), RowSpacing = 4, BorderThickness = new Thickness(0, 1, 0, 0), BorderBrush = Ui.Resource("DividerStrokeColorDefaultBrush") };
+        bar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        bar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        var summaryText = AdminLoc.F("Import.ReportSummary", Loc.Culture.Number(report.DroppedCount), Loc.Culture.Number(report.WarningCount));
+        var toggle = new Button { Content = Ui.Text(summaryText, 13, wrap: false) };
+        AutomationProperties.SetName(toggle, AdminLoc.S("Import.ReportToggle"));
+        toggle.Click += (_, _) => SetImportReportOpen(_importReportList.Visibility != Visibility.Visible);
+        bar.Children.Add(toggle);
+
+        _importReportList.Items.Clear();
+        foreach (var entry in report.Entries)
+        {
+            var dropped = entry.Severity == ImportSeverity.Dropped;
+            var brush = Ui.Resource(dropped ? "AppCriticalBrush" : "AppWarningBrush");
+            var row = new Grid { ColumnSpacing = 8, Padding = new Thickness(0, 2, 0, 2), Tag = entry };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.Children.Add(Ui.Glyph(dropped ? "" : "", 12, brush));
+            var label = AdminMessages.ImportLocation(entry.Location) + ": " + AdminMessages.ImportEntry(entry);
+            var text = Ui.Text(label, 13);
+            Grid.SetColumn(text, 1);
+            row.Children.Add(text);
+            AutomationProperties.SetName(row, (dropped ? AdminLoc.S("Import.ReportDropped") : AdminLoc.S("Import.ReportWarning")) + ", " + label);
+            _importReportList.Items.Add(row);
+        }
+        _importReportList.Visibility = Visibility.Visible;
+        _importReportList.ItemClick += (_, e) =>
+        {
+            if ((e.ClickedItem as FrameworkElement)?.Tag is ImportReportEntry { QuestionId: { } qid }) GoToQuestion(qid);
+        };
+        Grid.SetRow(_importReportList, 1);
+        bar.Children.Add(_importReportList);
+        return bar;
+    }
+
+    private void SetImportReportOpen(bool open) => _importReportList.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
 
     private Grid BuildIssueBar()
     {
@@ -1234,6 +1290,26 @@ public sealed class AuthoringWindow : Window
         RebuildTree();
         RenderEditor();
         RenderPreview();
+    }
+
+    private void GoToQuestion(Guid questionId)
+    {
+        for (var si = 0; si < Exam.Sections.Count; si++)
+        {
+            var section = Exam.Sections[si];
+            for (var qi = 0; qi < section.Questions.Count; qi++)
+            {
+                if (section.Questions[qi].Id == questionId)
+                {
+                    if (Searching) _search.Text = "";
+                    _selected = new TreeRow.QuestionRow(new QuestionPath(si, qi));
+                    RebuildTree();
+                    RenderEditor();
+                    RenderPreview();
+                    return;
+                }
+            }
+        }
     }
 
     // ---- Lưu, đóng, thử ----

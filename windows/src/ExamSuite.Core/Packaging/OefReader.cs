@@ -19,11 +19,28 @@ namespace ExamSuite.Core.Packaging;
 /// </summary>
 public static class OefReader
 {
-    /// <summary>Đề đã chuyển. <c>Media</c>: đường dẫn ảnh → vùng byte của file nguồn (không chép).</summary>
-    public sealed record Conversion(Exam Exam, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> Media);
+    /// <summary>
+    /// Đề đã chuyển và ghi chú (chỉ có khi đọc chế độ dễ). <c>Media</c>: đường dẫn ảnh → vùng byte của file nguồn (không chép).
+    /// </summary>
+    public sealed record Conversion(
+        Exam Exam,
+        IReadOnlyDictionary<string, ReadOnlyMemory<byte>> Media,
+        IReadOnlyList<OefNote>? Notes = null,
+        int? PassPercent = null,
+        int? TimeLimitMinutes = null,
+        IReadOnlyList<int>? QuestionsBeforeSection = null)
+    {
+        public IReadOnlyList<OefNote> AllNotes => Notes ?? [];
 
-    /// <summary>Đọc file từ đĩa (mở chia sẻ ghi/xoá, đóng ngay).</summary>
-    public static Conversion Read(string path, OefLimits? limits = null)
+        /// <summary>Thứ tự (từ 1) của câu ở <paramref name="place"/> trong cả file (kể cả phần và câu bị bỏ).</summary>
+        public int QuestionNumber(OefPlace place) =>
+            (QuestionsBeforeSection is not null && place.Section < QuestionsBeforeSection.Count ? QuestionsBeforeSection[place.Section] : 0) + place.Question + 1;
+    }
+
+    /// <summary>Đọc file từ đĩa (mở chia sẻ ghi/xoá, đóng ngay), mặc định đọc nghiêm.</summary>
+    public static Conversion Read(string path, OefLimits? limits = null) => Read(path, ReadMode.Strict, limits);
+
+    public static Conversion Read(string path, ReadMode mode, OefLimits? limits = null)
     {
         var l = limits ?? OefLimits.Default;
         using var stream = ExamPackageReader.OpenShared(path);
@@ -46,18 +63,25 @@ public static class OefReader
         {
             throw new ExamFileError.Unreadable(e.Message);
         }
-        return Convert(bytes, l);
+        return Convert(bytes, mode, l);
     }
 
-    public static Conversion Convert(ReadOnlyMemory<byte> source, OefLimits? limits = null)
+    public static Conversion Convert(ReadOnlyMemory<byte> source, OefLimits? limits = null) => Convert(source, ReadMode.Strict, limits);
+
+    public static Conversion Convert(ReadOnlyMemory<byte> source, ReadMode mode, OefLimits? limits = null)
     {
         var l = limits ?? OefLimits.Default;
         if (source.Length > l.FileBytes) throw new ExamFileError.Oef(new OefProblem.TooLarge(OefLimit.File, l.FileBytes));
         if (IsLegacy(source.Span[..Math.Min(LegacyHeaderBytes, source.Length)])) throw new ExamFileError.Oef(new OefProblem.LegacyFormat());
         var decoder = new WireDecoder(source, l);
         var raw = decoder.DecodeExam();
-        if (decoder.UnknownFields.Count > 0) throw new ExamFileError.Oef(new OefProblem.UnknownFields(decoder.UnknownFields));
-        return new Converter(raw, l).Convert();
+        if (mode == ReadMode.Strict && decoder.UnknownFields.Count > 0) throw new ExamFileError.Oef(new OefProblem.UnknownFields(decoder.UnknownFields));
+        var converter = new Converter(raw, mode, l);
+        if (mode == ReadMode.Lenient)
+        {
+            foreach (var f in decoder.UnknownFields) converter.AddNote(new OefNote.UnknownField(f));
+        }
+        return converter.Convert();
     }
 
     /// <summary>Số byte đầu cần để nhận ra <c>.oef</c> bản cũ (<see cref="IsLegacy"/>).</summary>
@@ -91,10 +115,10 @@ public static class OefReader
     internal static Guid ExamId(string? code, string title) => DerivedId($"oef-exam\0{code ?? ""}\0{title}");
 
     /// <summary>Id phần thứ <paramref name="section"/> theo vị trí trong file (đếm từ 0, kể cả phần bị bỏ).</summary>
-    internal static Guid SectionId(Guid exam, int section) =>
+    public static Guid SectionId(Guid exam, int section) =>
         DerivedId($"{exam}/s{section.ToString(CultureInfo.InvariantCulture)}");
 
-    internal static Guid QuestionId(Guid exam, int section, int question) =>
+    public static Guid QuestionId(Guid exam, int section, int question) =>
         DerivedId($"{exam}/s{section.ToString(CultureInfo.InvariantCulture)}/q{question.ToString(CultureInfo.InvariantCulture)}");
 
     /// <summary>
@@ -363,33 +387,71 @@ public static class OefReader
 
     // ---------- Chuyển thành đề ----------
 
-    private sealed class Converter(RawExam raw, OefLimits limits)
+    private sealed class Converter(RawExam raw, ReadMode mode, OefLimits limits)
     {
         private const int MaxOptions = 26;
         private readonly Dictionary<string, ReadOnlyMemory<byte>> _media = new(StringComparer.Ordinal);
+        private readonly List<OefNote> _notes = [];
+
+        private bool Strict => mode == ReadMode.Strict;
+
+        public void AddNote(OefNote note)
+        {
+            if (!Strict) _notes.Add(note);
+        }
 
         public Conversion Convert()
         {
             var title = Clean(raw.Title);
             var cleanedCode = Clean(raw.Code);
-            var code = cleanedCode.Length > 0 && ExamValidator.IsValidCode(cleanedCode) ? cleanedCode : null;
-            var passPercent = PassPercent(raw.Passmark) ?? throw Oef(new OefProblem.PassmarkOutOfRange());
+            string? code;
+            if (cleanedCode.Length == 0)
+            {
+                code = null;
+            }
+            else if (ExamValidator.IsValidCode(cleanedCode))
+            {
+                code = cleanedCode;
+            }
+            else
+            {
+                code = null;
+                AddNote(new OefNote.InvalidCode(cleanedCode));
+            }
+
+            var passPercent = PassPercent(raw.Passmark);
+            if (passPercent is null)
+            {
+                if (Strict) throw Oef(new OefProblem.PassmarkOutOfRange());
+                AddNote(new OefNote.PassmarkOutOfRange());
+            }
+            int? timeLimit = raw.TimeLimit is >= 1 and <= 600 ? raw.TimeLimit : null;
+            if (timeLimit is null) AddNote(new OefNote.TimeLimitOutOfRange(raw.TimeLimit));
 
             var examId = ExamId(code, title);
             var sections = new List<ExamSection>();
             for (var sectionIndex = 0; sectionIndex < raw.Sections.Count; sectionIndex++)
             {
                 var rawSection = raw.Sections[sectionIndex];
-                if (rawSection.Questions.Count == 0) continue;
+                if (rawSection.Questions.Count == 0)
+                {
+                    AddNote(new OefNote.EmptySection(sectionIndex));
+                    continue;
+                }
+                var sectionTitle = Clean(rawSection.Title);
+                var firstQuestionNote = _notes.Count;
                 var questions = new List<Question>();
                 for (var questionIndex = 0; questionIndex < rawSection.Questions.Count; questionIndex++)
                 {
-                    questions.Add(ConvertQuestion(
+                    var converted = ConvertQuestion(
                         rawSection.Questions[questionIndex],
                         new OefPlace(sectionIndex, questionIndex),
-                        QuestionId(examId, sectionIndex, questionIndex)));
+                        QuestionId(examId, sectionIndex, questionIndex));
+                    if (converted is not null) questions.Add(converted);
                 }
-                sections.Add(new ExamSection(SectionId(examId, sectionIndex), Clean(rawSection.Title), questions));
+                if (questions.Count == 0) continue;
+                if (sectionTitle.Length == 0 && !Strict) _notes.Insert(firstQuestionNote, new OefNote.UntitledSection(sectionIndex));
+                sections.Add(new ExamSection(SectionId(examId, sectionIndex), sectionTitle, questions));
             }
             if (sections.Count == 0) throw Oef(new OefProblem.NoQuestions());
 
@@ -399,32 +461,71 @@ public static class OefReader
                 Id: examId,
                 Title: title,
                 Code: code,
-                PassPercent: passPercent,
+                PassPercent: passPercent ?? 0,
                 TimeLimitMinutes: raw.TimeLimit,
                 HideAnswers: raw.HideAnswers,
                 Instructions: instructions.Length == 0 ? null : instructions,
                 Sections: sections);
-            var errors = ExamValidator.Validate(exam, _media.Keys.ToHashSet(StringComparer.Ordinal))
-                .Where(i => i.Severity == IssueSeverity.Error).ToList();
-            if (errors.Count > 0) throw new ExamFileError.ValidationFailed(errors);
-            return new Conversion(exam, _media);
+            if (Strict)
+            {
+                var errors = ExamValidator.Validate(exam, _media.Keys.ToHashSet(StringComparer.Ordinal))
+                    .Where(i => i.Severity == IssueSeverity.Error).ToList();
+                if (errors.Count > 0) throw new ExamFileError.ValidationFailed(errors);
+            }
+            var before = new List<int>(raw.Sections.Count);
+            var total = 0;
+            foreach (var s in raw.Sections)
+            {
+                before.Add(total);
+                total += s.Questions.Count;
+            }
+            return new Conversion(exam, _media, _notes, passPercent, timeLimit, before);
         }
 
-        private Question ConvertQuestion(RawQuestion q, OefPlace place, Guid id)
+        private Question? ConvertQuestion(RawQuestion q, OefPlace place, Guid id)
         {
             var type = q.IsMultipleChoice ? QuestionType.Multiple : QuestionType.Single;
-            // Câu không có lựa chọn: giữ để ExamValidator báo; không xét đáp án và ảnh.
-            if (q.Options.Count == 0) return new Question(id, type, Markdown(q.Text), null, [], [], null);
-            if (q.Options.Count > MaxOptions) throw Oef(new OefProblem.TooManyOptions(place, q.Options.Count));
+            if (q.Options.Count == 0)
+            {
+                if (!Strict)
+                {
+                    AddNote(new OefNote.NoOptions(place));
+                    return null;
+                }
+                // Bản Học viên: giữ để ExamValidator báo; không xét đáp án và ảnh.
+                return new Question(id, type, Markdown(q.Text), null, [], [], null);
+            }
+            if (q.Options.Count > MaxOptions)
+            {
+                if (Strict) throw Oef(new OefProblem.TooManyOptions(place, q.Options.Count));
+                AddNote(new OefNote.TooManyOptions(place, q.Options.Count));
+            }
+            var texts = q.Options.Take(MaxOptions).Select(o => Markdown(o.Text)).ToList();
+            if (q.Options.Count > MaxOptions)
+            {
+                var parts = new List<string> { texts[MaxOptions - 1] };
+                parts.AddRange(q.Options.Skip(MaxOptions).Select(o => Markdown(o.Text)));
+                texts[MaxOptions - 1] = string.Join("\n", parts.Where(p => p.Length > 0));
+            }
 
-            // Chữ cái → vị trí lựa chọn đầu tiên mang chữ đó; chữ trùng đầu tiên theo thứ tự lựa chọn.
+            // Chữ cái → vị trí lựa chọn đầu tiên mang chữ đó; lựa chọn nối vào Z mang vị trí của Z.
             var position = new Dictionary<ulong, int>();
-            ulong? duplicate = null;
+            var duplicates = new List<ulong>();
+            var duplicated = new HashSet<ulong>();
             for (var index = 0; index < q.Options.Count; index++)
             {
-                if (!position.TryAdd(q.Options[index].Letter, index) && duplicate is null) duplicate = q.Options[index].Letter;
+                var letter = q.Options[index].Letter;
+                if (!position.TryAdd(letter, Math.Min(index, MaxOptions - 1)) && duplicated.Add(letter))
+                {
+                    duplicates.Add(letter);
+                }
             }
-            if (duplicate is { } d) throw Oef(new OefProblem.DuplicateOptionLetter(place, LetterName(d)));
+            foreach (var d in duplicates)
+            {
+                var name = LetterName(d);
+                if (Strict) throw Oef(new OefProblem.DuplicateOptionLetter(place, name));
+                AddNote(new OefNote.DuplicateOptionLetter(place, name));
+            }
 
             IReadOnlyList<ulong> letters = q.IsMultipleChoice ? q.Answers : q.Answer == 0 ? [] : [q.Answer];
             var correct = new SortedSet<int>();
@@ -435,17 +536,35 @@ public static class OefReader
                 if (position.TryGetValue(letter, out var index)) correct.Add(index);
                 else if (unmatched.Count < limits.ListedItems && unmatchedLetters.Add(letter)) unmatched.Add(LetterName(letter));
             }
-            if (unmatched.Count > 0) throw Oef(new OefProblem.AnswerNotInOptions(place, unmatched));
+            if (unmatched.Count > 0)
+            {
+                if (Strict) throw Oef(new OefProblem.AnswerNotInOptions(place, unmatched));
+                AddNote(new OefNote.AnswerNotInOptions(place, unmatched));
+            }
 
             string? imagePath = null;
             if (q.Image is { Size: > 0 } span)
             {
-                if (span.Size > limits.ImageBytes) throw Oef(new OefProblem.ImageTooLarge(place, limits.ImageBytes));
-                var data = raw.Source.Slice(span.Start, span.Size);
-                var ext = ImageExtension(data.Span) ?? throw Oef(new OefProblem.UnsupportedImage(place));
-                var path = MediaNaming.PathFor(data.Span, ext);
-                _media[path] = data;
-                imagePath = path;
+                if (span.Size > limits.ImageBytes)
+                {
+                    if (Strict) throw Oef(new OefProblem.ImageTooLarge(place, limits.ImageBytes));
+                    AddNote(new OefNote.ImageTooLarge(place, limits.ImageBytes));
+                }
+                else
+                {
+                    var data = raw.Source.Slice(span.Start, span.Size);
+                    if (ImageExtension(data.Span) is { } ext)
+                    {
+                        var path = MediaNaming.PathFor(data.Span, ext);
+                        _media[path] = data;
+                        imagePath = path;
+                    }
+                    else
+                    {
+                        if (Strict) throw Oef(new OefProblem.UnsupportedImage(place));
+                        AddNote(new OefNote.UnsupportedImage(place));
+                    }
+                }
             }
 
             var explanation = Markdown(q.Explanation);
@@ -454,7 +573,7 @@ public static class OefReader
                 Type: type,
                 Text: Markdown(q.Text),
                 Image: imagePath,
-                Options: q.Options.Select((o, i) => new ExamOption(OptionId.At(i)!.Value, Markdown(o.Text))).ToList(),
+                Options: texts.Select((t, i) => new ExamOption(OptionId.At(i)!.Value, t)).ToList(),
                 Correct: correct.Select(i => OptionId.At(i)!.Value).ToList(),
                 Explanation: explanation.Length == 0 ? null : explanation);
         }

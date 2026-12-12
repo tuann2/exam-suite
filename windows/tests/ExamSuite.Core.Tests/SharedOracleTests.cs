@@ -248,7 +248,7 @@ public class SharedOracleTests
         Assert.True(files.SetEquals(PackagesDoc.At("cases").Keys()));
     }
 
-    // ---------- fixtures/oef (W1: phần đọc nghiêm) ----------
+    // ---------- fixtures/oef (nghiêm + dễ) ----------
 
     [Theory]
     [MemberData(nameof(OefNames))]
@@ -270,6 +270,49 @@ public class SharedOracleTests
         {
             var hash = Convert.ToHexStringLower(SHA256.HashData(data.Span));
             Assert.StartsWith($"media/{hash[..16]}.", path, StringComparison.Ordinal);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(OefNames))]
+    public void File_oef_đọc_dễ_đúng_oracle_và_ghi_chú_như_lõi_Swift(string name)
+    {
+        var entry = OefDoc.At("files").At(name);
+        var strict = entry.At("strict");
+        var expected = entry.At("lenient");
+        var path = Path.Combine(Repo.Fixtures, "oef", name + ".oef");
+        OefReader.Conversion? conversion = null;
+        var error = Catch(() => conversion = OefReader.Read(path, ReadMode.Lenient));
+        if (expected.Opt("error") is { } code)
+        {
+            Assert.Equal(code.Str(), OefCode(error));
+            return;
+        }
+        Assert.Null(error);
+        Assert.Equal(expected.At("notes").Strings(), conversion!.AllNotes.Select(n => n.Oracle).ToList());
+        if (strict.Opt("error") is null)
+        {
+            var strictConversion = OefReader.Read(path, ReadMode.Strict);
+            Assert.Equal(ExamPackageWriter.Manifest(strictConversion.Exam), ExamPackageWriter.Manifest(conversion.Exam));
+            Assert.True(strictConversion.Media.Keys.ToHashSet().SetEquals(conversion.Media.Keys));
+            return;
+        }
+        if (expected.Opt("passPercent") is { } pp) Assert.Equal(pp is JsonNull ? (int?)null : pp.Int(), conversion.PassPercent);
+        if (expected.Opt("timeLimitMinutes") is { } tl) Assert.Equal(tl is JsonNull ? (int?)null : tl.Int(), conversion.TimeLimitMinutes);
+        var questions = conversion.Exam.AllQuestions.ToList();
+        var expectedQuestions = expected.At("questions").Items();
+        Assert.Equal(expectedQuestions.Count, questions.Count);
+        for (var i = 0; i < expectedQuestions.Count; i++)
+        {
+            var eq = expectedQuestions[i];
+            var aq = questions[i];
+            Assert.Equal(eq.At("correct").Str(), string.Join(",", aq.Correct.Select(c => c.Letter)));
+            Assert.Equal(eq.At("options").Int(), aq.Options.Count);
+            Assert.Equal(eq.At("image").Bool(), aq.Image is not null);
+        }
+        if (expected.Opt("zText") is { } zText)
+        {
+            Assert.Equal(zText.Str(), questions[0].Options[^1].Text);
         }
     }
 

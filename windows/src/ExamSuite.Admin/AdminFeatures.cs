@@ -2,6 +2,7 @@ using ExamSuite.Authoring.Draft;
 using ExamSuite.Authoring.Editing;
 using ExamSuite.Core.Packaging;
 using ExamSuite.Data;
+using ExamSuite.Import;
 using ExamSuite.UI;
 using ExamSuite.UI.Infrastructure;
 using ExamSuite.ViewModels;
@@ -20,6 +21,7 @@ namespace ExamSuite.Admin;
 public sealed class AdminFeatures(string dataDirectory) : IAppExtensions
 {
     private readonly List<AuthoringWindow> _windows = [];
+    private readonly List<ImportWindow> _importWindows = [];
 
     public AppShell Shell { get; private set; } = null!;
 
@@ -38,6 +40,7 @@ public sealed class AdminFeatures(string dataDirectory) : IAppExtensions
     [
         Ui.MenuItem(AdminLoc.S("Admin.NewExam"), NewExam, VirtualKey.N, VirtualKeyModifiers.Control),
         Ui.MenuItem(AdminLoc.S("Admin.OpenForEditing"), () => _ = PickAndOpenAsync(), VirtualKey.O, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift),
+        Ui.MenuItem(AdminLoc.S("Admin.ImportExam"), () => _ = PickAndImportAsync()),
     ];
 
     public IEnumerable<UIElement> ToolbarButtons() => [Ui.Button(AdminLoc.S("Admin.NewExam"), NewExam, glyph: "")];
@@ -98,6 +101,7 @@ public sealed class AdminFeatures(string dataDirectory) : IAppExtensions
 
     public void CloseAll()
     {
+        foreach (var importWindow in _importWindows.ToList()) importWindow.Close();
         foreach (var window in _windows.ToList()) window.CloseWithoutAsking();
     }
 
@@ -136,12 +140,28 @@ public sealed class AdminFeatures(string dataDirectory) : IAppExtensions
         }
     }
 
-    /// <summary>Đề chưa có file với nội dung có sẵn (W4b: kết quả Import đề…).</summary>
-    public void ShowUnsaved(AuthoringDocument doc) => Show(doc);
-
-    private void Show(AuthoringDocument doc, RecoverySlot? slot = null)
+    public async Task PickAndImportAsync(Window? owner = null)
     {
-        var window = new AuthoringWindow(this, doc, slot ?? Recovery.Claim(doc.DocumentId));
+        var host = owner ?? Shell.MainWindow;
+        if (host is null) return;
+        var path = await AdminPickers.PickImportFileAsync(host);
+        if (path is not null) ImportFile(path);
+    }
+
+    public void ImportFile(string path)
+    {
+        var window = new ImportWindow(this, path);
+        _importWindows.Add(window);
+        window.Closed += (_, _) => _importWindows.Remove(window);
+        window.Activate();
+    }
+
+    /// <summary>Đề chưa có file với nội dung có sẵn (W4b: kết quả Import đề…).</summary>
+    public void ShowUnsaved(AuthoringDocument doc, ImportReport? importReport = null) => Show(doc, importReport: importReport);
+
+    private void Show(AuthoringDocument doc, RecoverySlot? slot = null, ImportReport? importReport = null)
+    {
+        var window = new AuthoringWindow(this, doc, slot ?? Recovery.Claim(doc.DocumentId), importReport);
         _windows.Add(window);
         window.Closed += (_, _) => _windows.Remove(window);
         window.Activate();

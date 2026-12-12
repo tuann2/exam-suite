@@ -7,9 +7,19 @@ namespace ExamSuite.Admin;
 public static class AdminPickers
 {
     public static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".heic"];
+    public static readonly string[] ImportExtensions = [".txt", ".docx", ".vce", ".oef"];
 
     private static void Attach(object picker, Window owner) =>
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(owner));
+
+    public static async Task<string?> PickImportFileAsync(Window owner)
+    {
+        var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
+        foreach (var ext in ImportExtensions) picker.FileTypeFilter.Add(ext);
+        Attach(picker, owner);
+        var file = await picker.PickSingleFileAsync();
+        return string.IsNullOrEmpty(file?.Path) ? null : file.Path;
+    }
 
     public static async Task<string?> PickExamToEditAsync(Window owner)
     {

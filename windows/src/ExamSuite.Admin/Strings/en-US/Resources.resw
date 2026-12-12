@@ -135,4 +135,82 @@
   <data name="Recovery.Discard" xml:space="preserve"><value>Discard Draft</value></data>
   <data name="Recovery.Later" xml:space="preserve"><value>Later</value></data>
   <data name="Recovery.Failed" xml:space="preserve"><value>Couldn't open the draft: {0}</value></data>
+  <data name="Admin.ImportExam" xml:space="preserve"><value>Import Exam…</value></data>
+  <data name="Import.WindowTitle" xml:space="preserve"><value>Import Exam</value></data>
+  <data name="Import.SharedSection" xml:space="preserve"><value>General</value></data>
+  <data name="Import.Reading" xml:space="preserve"><value>Reading “{0}”…</value></data>
+  <data name="Import.Progress" xml:space="preserve"><value>Reading question {0}…</value></data>
+  <data name="Import.ProgressOf" xml:space="preserve"><value>Reading question {0} of {1}…</value></data>
+  <data name="Import.ConfirmHeading" xml:space="preserve"><value>Confirm Exam Details</value></data>
+  <data name="Import.Summary" xml:space="preserve"><value>{0} sections, {1} questions ({2} dropped, {3} warnings)</value></data>
+  <data name="Import.FieldTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="Import.FieldCode" xml:space="preserve"><value>Exam code (optional)</value></data>
+  <data name="Import.FieldPassPercent" xml:space="preserve"><value>Pass mark (%)</value></data>
+  <data name="Import.FieldTimeLimit" xml:space="preserve"><value>Time limit (minutes)</value></data>
+  <data name="Import.ActionImport" xml:space="preserve"><value>Open in Editor</value></data>
+  <data name="Import.Failed" xml:space="preserve"><value>Couldn't import “{0}”: {1}</value></data>
+  <data name="Import.ReportHeading" xml:space="preserve"><value>Import Report</value></data>
+  <data name="Import.ReportSummary" xml:space="preserve"><value>Import report: {0} dropped, {1} warnings</value></data>
+  <data name="Import.ReportToggle" xml:space="preserve"><value>Show/Hide Import Report</value></data>
+  <data name="Import.ReportDropped" xml:space="preserve"><value>Dropped</value></data>
+  <data name="Import.ReportWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Import.LocFile" xml:space="preserve"><value>File</value></data>
+  <data name="Import.LocLine" xml:space="preserve"><value>Line {0}</value></data>
+  <data name="Import.LocParagraph" xml:space="preserve"><value>Paragraph {0}</value></data>
+  <data name="Import.LocQuestion" xml:space="preserve"><value>Question {0}</value></data>
+  <data name="Import.ErrUnsupported" xml:space="preserve"><value>Format “{0}” isn't supported (only .txt, .docx, .vce, .oef).</value></data>
+  <data name="Import.ErrNotUtf8" xml:space="preserve"><value>The .txt file isn't valid UTF-8.</value></data>
+  <data name="Import.ErrNotDocx" xml:space="preserve"><value>The file isn't a valid Word (.docx) document.</value></data>
+  <data name="Import.ErrNoQuestions" xml:space="preserve"><value>No questions could be read from this file.</value></data>
+  <data name="Import.ErrAllDropped" xml:space="preserve"><value>All {0} questions in the file were dropped because they lacked options or had an unrecognized layout.</value></data>
+  <data name="Import.ErrFileTooLarge" xml:space="preserve"><value>The file exceeds the {0} MiB limit.</value></data>
+  <data name="Import.ErrUncompressedTooLarge" xml:space="preserve"><value>The uncompressed content exceeds the {0} MiB limit.</value></data>
+  <data name="Import.ErrTooManyEntries" xml:space="preserve"><value>The package has more than {0} entries, over the allowed limit.</value></data>
+  <data name="Import.ErrEntryTooLarge" xml:space="preserve"><value>An entry in the package exceeds the {0} MiB limit.</value></data>
+  <data name="Import.ErrXmlTooDeep" xml:space="preserve"><value>The XML structure is nested deeper than {0} levels.</value></data>
+  <data name="Import.ErrReadFailed" xml:space="preserve"><value>Couldn't read the file: {0}</value></data>
+  <data name="Import.ErrCannotOpen" xml:space="preserve"><value>Couldn't open “{0}”.</value></data>
+  <data name="Import.ErrXmlFailed" xml:space="preserve"><value>The XML content in the .docx file is damaged.</value></data>
+  <data name="Import.ErrVceInvalid" xml:space="preserve"><value>Couldn't read the .vce file (damaged or unsupported version). If possible, export the exam to .docx and import it instead.</value></data>
+  <data name="Import.ErrCancelled" xml:space="preserve"><value>Import was cancelled.</value></data>
+  <data name="Import.Detail.NoOptions" xml:space="preserve"><value>Dropped because the question has no options.</value></data>
+  <data name="Import.Detail.MissingAnswer" xml:space="preserve"><value>Missing correct answer; choose one in the editor.</value></data>
+  <data name="Import.Detail.UnreadableAnswer" xml:space="preserve"><value>Couldn't read answer “{0}”.</value></data>
+  <data name="Import.Detail.ConflictingAnswer" xml:space="preserve"><value>Answer “{0}” conflicts with the first answer and was ignored.</value></data>
+  <data name="Import.Detail.AnswerNotInOptions" xml:space="preserve"><value>Answer {0} didn't match any option and was dropped.</value></data>
+  <data name="Import.Detail.DuplicateOption" xml:space="preserve"><value>Duplicate option letter {0}; kept the first one.</value></data>
+  <data name="Import.Detail.OptionOutOfOrder" xml:space="preserve"><value>Option label {0} is out of order; appended to option {1}.</value></data>
+  <data name="Import.Detail.ReletteredOptions" xml:space="preserve"><value>Re-lettered options from {0} to A… by position.</value></data>
+  <data name="Import.Detail.TooManyOptions" xml:space="preserve"><value>Has {0} options (maximum 26); content from option 27 onward was appended to Z.</value></data>
+  <data name="Import.Detail.TooManyListOptions" xml:space="preserve"><value>More than 26 options; content from option 27 onward was appended to Z.</value></data>
+  <data name="Import.Detail.OptionTextMissing" xml:space="preserve"><value>Option {0} has no text.</value></data>
+  <data name="Import.Detail.NonUtf8Bytes" xml:space="preserve"><value>Contains non-ASCII Windows-1252 bytes; check accented characters.</value></data>
+  <data name="Import.Detail.MojibakeRepaired" xml:space="preserve"><value>Automatically repaired {0} character-encoding glitches.</value></data>
+  <data name="Import.Detail.MojibakeSuspected" xml:space="preserve"><value>Suspected {0} character-encoding glitches; please review.</value></data>
+  <data name="Import.Detail.StrayText" xml:space="preserve"><value>Dropped stray text: “{0}”.</value></data>
+  <data name="Import.Detail.ExtraImages" xml:space="preserve"><value>Kept only the first question image; dropped {0} other images.</value></data>
+  <data name="Import.Detail.ImageOutsideQuestion" xml:space="preserve"><value>Dropped an image outside the question text.</value></data>
+  <data name="Import.Detail.ExternalImage" xml:space="preserve"><value>Dropped an externally linked image (not embedded in the .docx file).</value></data>
+  <data name="Import.Detail.ImageOutsideMedia" xml:space="preserve"><value>Dropped an image with an invalid path in the .docx file.</value></data>
+  <data name="Import.Detail.MissingImage" xml:space="preserve"><value>Image “{0}” wasn't found in the .docx file.</value></data>
+  <data name="Import.Detail.UnsupportedImage" xml:space="preserve"><value>Dropped image with unsupported format (“{0}”).</value></data>
+  <data name="Import.Detail.ImageTooLarge" xml:space="preserve"><value>Dropped image over size limit ({0} MiB &gt; {1} MiB).</value></data>
+  <data name="Import.Detail.PackageTooLarge" xml:space="preserve"><value>Dropped image because total package size exceeds {0} MiB.</value></data>
+  <data name="Import.Detail.TableConverted" xml:space="preserve"><value>A table in this question was converted to text.</value></data>
+  <data name="Import.Detail.InvalidNumbering" xml:space="preserve"><value>Skipped {0} invalid numbering definitions in the .docx file.</value></data>
+  <data name="Import.Detail.InvalidPassingScore" xml:space="preserve"><value>Pass mark “{0}” in the file isn't valid; please enter it.</value></data>
+  <data name="Import.Detail.InvalidTimeLimit" xml:space="preserve"><value>Time limit “{0}” in the file isn't valid; please enter it.</value></data>
+  <data name="Import.Detail.InvalidCode" xml:space="preserve"><value>Exam code “{0}” isn't valid and was dropped.</value></data>
+  <data name="Import.Detail.UnsupportedQuestionType" xml:space="preserve"><value>Dropped because question type ({0}) isn't supported.</value></data>
+  <data name="Import.Detail.UnexpectedQuestionLayout" xml:space="preserve"><value>Dropped because layout didn't match ({0} options, {1} content blocks).</value></data>
+  <data name="Import.Detail.UnreadableQuestion" xml:space="preserve"><value>Dropped because the question data in the .vce file couldn't be read.</value></data>
+  <data name="Import.Detail.UnsupportedRvf" xml:space="preserve"><value>Dropped unsupported content in question (image, table, divider…).</value></data>
+  <data name="Import.Detail.FormattingDropped" xml:space="preserve"><value>Dropped text formatting (bold, italic…) while keeping text.</value></data>
+  <data name="Import.Detail.AnswerFormatWarning" xml:space="preserve"><value>Answer “{0}” used an unusual format but was still parsed.</value></data>
+  <data name="Import.Detail.MultiFlagMismatch" xml:space="preserve"><value>Multiple-answer flag ({0}) didn't match the number of answers read ({1}).</value></data>
+  <data name="Import.Detail.MultipleGroups" xml:space="preserve"><value>File has {0} exam groups; unsectioned questions may be grouped differently than in VCE.</value></data>
+  <data name="Import.Detail.UnknownField" xml:space="preserve"><value>Ignored unknown field (#{0}) in the .oef file.</value></data>
+  <data name="Import.Detail.EmptySection" xml:space="preserve"><value>Dropped section “{0}” because it has no questions.</value></data>
+  <data name="Import.Detail.UntitledSection" xml:space="preserve"><value>Untitled section was named “{0}”.</value></data>
+  <data name="Import.Detail.SummarySuffix" xml:space="preserve"><value>{0} more entries of this kind omitted.</value></data>
 </root>
