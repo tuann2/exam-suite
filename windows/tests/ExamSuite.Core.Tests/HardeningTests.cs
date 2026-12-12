@@ -70,10 +70,10 @@ public class HardeningTests
         Assert.Equal(5, ExamPackageReader.Read(ZipWithAttributes([("exam.json", Manifest, 0x20), .. media.Select(m => (m.Item1, m.Item2, 0x20))])).Exam.QuestionCount);
     }
 
-    /// <summary>Sửa kích thước giải nén khai báo ở header cục bộ và mục lục trung tâm của entry đầu tiên (STORED).</summary>
-    private static string WithDeclaredSize(byte[] data, uint size)
+    /// <summary>Sửa kích thước giải nén khai báo ở header cục bộ và mục lục trung tâm của entry đầu tiên.</summary>
+    private static string WithDeclaredSize(byte[] data, uint size, bool stored = true)
     {
-        var bytes = File.ReadAllBytes(Zip.Make([("exam.json", data)], stored: true));
+        var bytes = File.ReadAllBytes(Zip.Make([("exam.json", data)], stored: stored));
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(22), size);
         for (var i = bytes.Length - 22; i >= 0; i--)
         {
@@ -92,6 +92,8 @@ public class HardeningTests
     public void Kích_thước_khai_báo_nói_dối_thì_CorruptedEntry_không_cấp_phát_theo_khai_báo()
     {
         Assert.ThrowsAny<ExamFileError>(() => ExamPackageReader.Read(WithDeclaredSize(Manifest, 10)));
+        // DEFLATE: dữ liệu giải nén dài hơn khai báo dừng ngay ở nhánh đọc luồng (re-review PR #17).
+        Assert.Equal("exam.json", Assert.Throws<ExamFileError.CorruptedEntry>(() => ExamPackageReader.Read(WithDeclaredSize(Manifest, 10, stored: false))).Path);
         Assert.ThrowsAny<ExamFileError>(() => ExamPackageReader.Read(WithDeclaredSize(Manifest, (uint)Manifest.Length + 1000)));
         // Khai báo 32 MiB (vừa trần) cho vài byte: không giữ 32 MiB rồi mới thất bại.
         var before = GC.GetAllocatedBytesForCurrentThread();
