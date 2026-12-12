@@ -35,7 +35,7 @@ public sealed record LaunchOptions(string DataDirectory, IReadOnlyList<string> F
         string? chosen = null;
         for (var i = 0; i < args.Count; i++)
         {
-#if DEBUG
+#if DEBUG || EXAMSUITE_ISOLATION
             if (args[i] == IsolationFlag || args[i] == ChosenFileFlag)
             {
                 if (i + 1 >= args.Count) return null;
@@ -56,7 +56,7 @@ public sealed record LaunchOptions(string DataDirectory, IReadOnlyList<string> F
         return new LaunchOptions(Path.Combine(isolation, variant == AppVariant.Admin ? "ExamSuiteAdmin" : "ExamSuite"), files, true, chosen);
     }
 
-#if DEBUG
+#if DEBUG || EXAMSUITE_ISOLATION
     /// <summary>Thư mục tạm của UI test; kho, đề mẫu, cài đặt, nháp khôi phục đều nằm trong đó.</summary>
     public const string IsolationFlag = "--ExamSuiteUITest";
 

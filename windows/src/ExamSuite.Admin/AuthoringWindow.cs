@@ -359,7 +359,11 @@ public sealed class AuthoringWindow : Window
         var generation = ++_validationGeneration;
         var exam = Exam;
         var media = Draft.Media.Keys.ToHashSet(StringComparer.Ordinal);
-        var issues = await Task.Run(() => ExamValidator.Validate(exam, media));
+        var issues = await Task.Run(() =>
+        {
+            using var timing = Timing.Measure("authoring.validate");
+            return ExamValidator.Validate(exam, media);
+        });
         if (generation != _validationGeneration) return;
         _issues = new IssueIndex(issues);
         ApplyIssueBadges();
@@ -1343,7 +1347,7 @@ public sealed class AuthoringWindow : Window
         }
         try
         {
-            Document.Save(path);
+            using (Timing.Measure("authoring.save")) Document.Save(path);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ExamFileError)
         {

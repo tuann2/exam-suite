@@ -275,6 +275,7 @@ public sealed class AttemptWindow : Window
 
     private void Render()
     {
+        using var timing = Timing.Measure("attempt.render." + _screen);
         UpdateClock();
         if (_vm is not null)
         {
@@ -313,9 +314,9 @@ public sealed class AttemptWindow : Window
             ShowReviewSubmit();
             return;
         }
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = _panelToggle.IsChecked == true ? new GridLength(280) : new GridLength(0) });
+        // Khung giữ nguyên giữa các lần đổi câu: chỉ thay vùng câu hỏi và thanh dưới; bảng câu hỏi (2.000 ô ở đề chuẩn) không
+        // bị gỡ ra gắn lại (đo W5: dựng lại cả khung ~110–200 ms mỗi lần đổi câu).
+        var layout = _attemptLayout ??= new AttemptLayout();
         var main = new Grid();
         main.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         main.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -337,15 +338,35 @@ public sealed class AttemptWindow : Window
         bar.Children.Add(Ui.Button(Loc.S("Attempt.Review"), () => { vm.OpenReview(); _screen = "review"; Render(); }, accent: true));
         Grid.SetRow(bar, 1);
         main.Children.Add(bar);
-        grid.Children.Add(main);
-        if (_panelToggle.IsChecked == true)
+        layout.Main.Child = main;
+        var showPanel = _panelToggle.IsChecked == true;
+        layout.Grid.ColumnDefinitions[1].Width = showPanel ? new GridLength(280) : new GridLength(0);
+        if (showPanel)
         {
-            var panel = QuestionPanel(vm.Cells, index => { vm.GoTo(index); Render(); }, vm.AnsweredCount, vm.QuestionCount);
-            Grid.SetColumn(panel, 1);
-            grid.Children.Add(panel);
+            var panel = AttemptPanel(vm);
+            if (layout.Panel.Child != panel) layout.Panel.Child = panel;
         }
-        SetBody(grid);
+        if (_body.Children.Count != 1 || _body.Children[0] != layout.Grid) SetBody(layout.Grid);
     }
+
+    /// <summary>Khung màn làm bài: cột câu hỏi và cột bảng câu hỏi.</summary>
+    private sealed class AttemptLayout
+    {
+        public Grid Grid { get; } = new();
+        public Border Main { get; } = new();
+        public Border Panel { get; } = new();
+
+        public AttemptLayout()
+        {
+            Grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            Grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(280) });
+            Grid.Children.Add(Main);
+            Microsoft.UI.Xaml.Controls.Grid.SetColumn(Panel, 1);
+            Grid.Children.Add(Panel);
+        }
+    }
+
+    private AttemptLayout? _attemptLayout;
 
     private UIElement QuestionSurface(AttemptViewModel vm)
     {
@@ -474,41 +495,86 @@ public sealed class AttemptWindow : Window
         target.Source = bitmap;
     }
 
-    private FrameworkElement QuestionPanel(IReadOnlyList<QuestionCell> cells, Action<int>? go, int answered, int total)
+    /// <summary>
+    /// Bảng câu hỏi của màn làm bài, dựng một lần rồi chỉ sửa ô đổi trạng thái: đề 2.000 câu dựng lại cả bảng mỗi lần đổi
+    /// câu mất ~200 ms (large-exams.md: đổi câu ≤ 16 ms; đo W5, docs/notes/windows-measurements.md).
+    /// </summary>
+    private sealed class PanelCache(ScrollViewer view, TextBlock header, ProgressBar progress, Button[] buttons, QuestionCell[] cells)
+    {
+        public ScrollViewer View { get; } = view;
+        public TextBlock Header { get; } = header;
+        public ProgressBar Progress { get; } = progress;
+        public Button[] Buttons { get; } = buttons;
+        public QuestionCell[] Cells { get; } = cells;
+    }
+
+    private PanelCache? _attemptPanel;
+
+    private FrameworkElement AttemptPanel(AttemptViewModel vm)
+    {
+        var cells = vm.Cells;
+        if (_attemptPanel is { } cache && cache.Cells.Length == cells.Count)
+        {
+            for (var i = 0; i < cells.Count; i++)
+            {
+                if (cells[i] == cache.Cells[i]) continue;
+                StyleCell(cache.Buttons[i], cells[i]);
+                cache.Cells[i] = cells[i];
+            }
+            cache.Header.Text = Loc.F("Attempt.Answered", Loc.Culture.Number(vm.AnsweredCount), Loc.Culture.Number(vm.QuestionCount));
+            cache.Progress.Value = vm.AnsweredCount;
+            return cache.View;
+        }
+        var buttons = new Button[cells.Count];
+        var view = QuestionPanel(cells, index => { vm.GoTo(index); Render(); }, vm.AnsweredCount, vm.QuestionCount, buttons, out var header, out var progress);
+        _attemptPanel = new PanelCache(view, header, progress, buttons, [.. cells]);
+        return view;
+    }
+
+    private ScrollViewer QuestionPanel(IReadOnlyList<QuestionCell> cells, Action<int>? go, int answered, int total) =>
+        QuestionPanel(cells, go, answered, total, null, out _, out _);
+
+    private ScrollViewer QuestionPanel(IReadOnlyList<QuestionCell> cells, Action<int>? go, int answered, int total, Button[]? buttons, out TextBlock header, out ProgressBar progress)
     {
         var stack = new StackPanel { Spacing = 10, Padding = new Thickness(12, 16, 16, 16) };
-        stack.Children.Add(Ui.Text(Loc.F("Attempt.Answered", Loc.Culture.Number(answered), Loc.Culture.Number(total)), 13, bold: true));
-        stack.Children.Add(new ProgressBar { Maximum = Math.Max(1, total), Value = answered });
+        header = Ui.Text(Loc.F("Attempt.Answered", Loc.Culture.Number(answered), Loc.Culture.Number(total)), 13, bold: true);
+        progress = new ProgressBar { Maximum = Math.Max(1, total), Value = answered };
+        stack.Children.Add(header);
+        stack.Children.Add(progress);
+        // Số câu từ 1.000 có dấu ngăn nghìn: ô rộng hơn để không bị cắt.
+        var wide = total >= 1000;
         foreach (var group in cells.GroupBy(c => c.SectionId))
         {
             stack.Children.Add(Ui.Secondary(group.First().SectionTitle, 12));
-            var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 46, ItemHeight = 42 };
+            var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = wide ? 60 : 46, ItemHeight = 42 };
             foreach (var cell in group)
             {
-                var glyph = cell.IsFlagged ? "" : cell.IsAnswered ? "" : "";
-                var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
-                content.Children.Add(Ui.Text(Loc.Culture.Number(cell.Number), 12, bold: cell.IsCurrent, wrap: false));
-                if (glyph.Length > 0) content.Children.Add(Ui.Glyph(glyph, 9));
-                var b = new Button
-                {
-                    Content = content,
-                    Width = 42,
-                    Height = 36,
-                    Padding = new Thickness(0),
-                    BorderThickness = new Thickness(cell.IsCurrent ? 2 : 1),
-                    BorderBrush = cell.IsCurrent ? Ui.Resource("AppAccentForegroundBrush") : Ui.Resource("ControlStrokeColorDefaultBrush"),
-                };
-                if (cell.IsAnswered) b.Background = Ui.Resource("SubtleFillColorSecondaryBrush");
-                var name = cell.IsFlagged ? Loc.F("Attempt.CellFlagged", cell.Number) : cell.IsAnswered ? Loc.F("Attempt.CellAnswered", cell.Number) : Loc.F("Attempt.CellUnanswered", cell.Number);
-                if (cell.IsCurrent) name += ", " + Loc.S("Attempt.Current");
-                AutomationProperties.SetName(b, name);
+                var b = new Button { Width = wide ? 56 : 42, Height = 36, Padding = new Thickness(0) };
+                StyleCell(b, cell);
                 if (go is null) b.IsEnabled = false;
                 else b.Click += (_, _) => go(cell.Index);
+                if (buttons is not null) buttons[cell.Index] = b;
                 wrap.Children.Add(b);
             }
             stack.Children.Add(wrap);
         }
         return new ScrollViewer { Content = stack, Background = Ui.Resource("LayerFillColorDefaultBrush") };
+    }
+
+    private static void StyleCell(Button b, QuestionCell cell)
+    {
+        var glyph = cell.IsFlagged ? "" : cell.IsAnswered ? "" : "";
+        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
+        content.Children.Add(Ui.Text(Loc.Culture.Number(cell.Number), 12, bold: cell.IsCurrent, wrap: false));
+        if (glyph.Length > 0) content.Children.Add(Ui.Glyph(glyph, 9));
+        b.Content = content;
+        b.BorderThickness = new Thickness(cell.IsCurrent ? 2 : 1);
+        b.BorderBrush = cell.IsCurrent ? Ui.Resource("AppAccentForegroundBrush") : Ui.Resource("ControlStrokeColorDefaultBrush");
+        if (cell.IsAnswered) b.Background = Ui.Resource("SubtleFillColorSecondaryBrush");
+        else b.ClearValue(Control.BackgroundProperty);
+        var name = cell.IsFlagged ? Loc.F("Attempt.CellFlagged", cell.Number) : cell.IsAnswered ? Loc.F("Attempt.CellAnswered", cell.Number) : Loc.F("Attempt.CellUnanswered", cell.Number);
+        if (cell.IsCurrent) name += ", " + Loc.S("Attempt.Current");
+        AutomationProperties.SetName(b, name);
     }
 
     private UIElement PauseOverlay()
@@ -557,10 +623,11 @@ public sealed class AttemptWindow : Window
                 stack.Children.Add(Ui.Secondary(Loc.S("Review.None"), 13));
                 continue;
             }
-            var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 52, ItemHeight = 40 };
+            var wide = vm.QuestionCount >= 1000; // số có dấu ngăn nghìn cần ô rộng hơn
+            var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = wide ? 72 : 52, ItemHeight = 40 };
             foreach (var i in indices)
             {
-                var b = new Button { Content = Loc.Culture.Number(i + 1), Width = 46, IsEnabled = !locked };
+                var b = new Button { Content = Loc.Culture.Number(i + 1), Width = wide ? 66 : 46, IsEnabled = !locked };
                 AutomationProperties.SetName(b, Loc.F("Attempt.QuestionOf", Loc.Culture.Number(i + 1), Loc.Culture.Number(vm.QuestionCount)));
                 b.Click += (_, _) => { vm.ReturnToAttempt(i); _screen = "attempt"; Render(); };
                 wrap.Children.Add(b);
@@ -599,6 +666,7 @@ public sealed class AttemptWindow : Window
                 Loc.S("Review.Submit"), close: Loc.S("Review.ConfirmBack"), defaultButton: ContentDialogButton.Close);
             if (answer != ContentDialogResult.Primary) return;
         }
+        using var timing = Timing.Measure("attempt.submit");
         var submitted = vm.Submit();
         if (submitted is null)
         {

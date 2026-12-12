@@ -17,5 +17,6 @@
     <Project Path="tests/ExamSuite.ViewModels.Tests/ExamSuite.ViewModels.Tests.csproj" />
     <Project Path="tests/ExamSuite.Authoring.Tests/ExamSuite.Authoring.Tests.csproj" />
     <Project Path="tests/ExamSuite.Import.Tests/ExamSuite.Import.Tests.csproj" />
+    <Project Path="tests/ExamSuite.UITests/ExamSuite.UITests.csproj" />
   </Folder>
 </Solution>

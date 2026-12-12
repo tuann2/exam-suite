@@ -69,6 +69,7 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
             async void OnLoaded(object sender, RoutedEventArgs e)
             {
                 root.Loaded -= OnLoaded;
+                Timing.RecordSinceProcessStart("app.ready");
                 if (files.Count > 0) await AddFilesAsync(files);
                 if (Extensions is not null) await Extensions.AttachAsync(this);
                 var library = _library;
@@ -198,7 +199,8 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
     public async Task AddFilesAsync(IReadOnlyList<string> paths)
     {
         if (_vm is null || _library is null) return;
-        var report = await _vm.AddFilesAsync(paths);
+        AddReport report;
+        using (Timing.Measure("library.add")) report = await _vm.AddFilesAsync(paths);
         foreach (var conflict in report.Conflicts)
         {
             var answer = await Ui.ShowAsync(_library.Content.XamlRoot, Loc.S("Library.ConflictTitle"),
@@ -245,7 +247,9 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
     public async void StartPreExam(LibraryItem item, SessionMode? mode)
     {
         if (_library is null || !item.CanStart || BlockedBySession()) return;
-        if (await ReadExamAsync(item) is not { } exam) return;
+        Exam? exam;
+        using (Timing.Measure("preExam.read")) exam = await ReadExamAsync(item);
+        if (exam is null) return;
         var preferred = mode ?? SessionModes.FromRaw(Store.Setting(SettingKeys.LastMode) ?? "") ?? SessionMode.Practice;
         var vm = new PreExamViewModel(exam, preferred, Store.Setting(SettingKeys.CandidateName) ?? "");
         await RunPreExamAsync(item, exam, vm);
@@ -266,6 +270,7 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
     {
         var request = await PreExamDialog.ShowAsync(_library!.Content.XamlRoot, vm);
         if (request is null) return false;
+        using var timing = Timing.Measure("attempt.start");
         Store.SetSetting(SettingKeys.CandidateName, request.CandidateName);
         Store.SetSetting(SettingKeys.LastMode, request.Mode.Raw());
         AttemptViewModel attempt;
@@ -288,6 +293,7 @@ public sealed class AppShell(AppVariant variant, string dataDirectory, IReadOnly
     public void OpenAttempt(AttemptRecord record)
     {
         if (BlockedBySession()) return;
+        using var timing = Timing.Measure("history.open");
         var payload = ResultsViewModel.TryDecode(record);
         var previous = ResultsViewModel.PreviousSameMode(Store.Attempts(record.ExamId), record);
         var results = new ResultsViewModel(record, payload, previous);

@@ -10,11 +10,14 @@
   Runtime của app WinUI khi build (win-x64 mặc định, hoặc win-arm64).
 .PARAMETER Package
   Đóng thêm .zip tự chứa (Release) của bản Học viên và bản Admin vào windows/artifacts/.
+.PARAMETER UI
+  Chỉ chạy UI test (tests/ExamSuite.UITests: FlaUI + Axe.Windows) trên app Debug ở chế độ cô lập; cần Windows có màn hình
+  đã đăng nhập. Build hai app Debug trước. Thư mục tạm của test: biến EXAMSUITE_UITEST_ROOT (VM: C:\src\uitest).
 .PARAMETER Installer
   Cùng -Package: đóng thêm bộ cài Inno Setup của hai bản (windows/installer/ExamSuite.iss) vào windows/artifacts/.
   Cần Inno Setup 6 (ISCC.exe trên PATH hoặc ở Program Files (x86)\Inno Setup 6).
 #>
-param([switch]$Portable, [string]$Rid = 'win-x64', [switch]$Package, [switch]$Installer)
+param([switch]$Portable, [string]$Rid = 'win-x64', [switch]$Package, [switch]$Installer, [switch]$UI)
 
 $ErrorActionPreference = 'Stop'
 $windows = Split-Path -Parent $PSScriptRoot
@@ -31,6 +34,16 @@ if (-not $python) { throw 'Cần Python 3 để chạy windows/scripts/check_win
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $python.Source (Join-Path $PSScriptRoot 'strings.py') --check
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+if ($UI) {
+    $platform = if ($Rid -eq 'win-arm64') { 'ARM64' } else { 'x64' }
+    foreach ($p in 'src/ExamSuite.Student/ExamSuite.Student.csproj', 'src/ExamSuite.Admin/ExamSuite.Admin.csproj') {
+        dotnet build $p --nologo -c Debug -r $Rid -p:Platform=$platform
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+    dotnet test tests/ExamSuite.UITests/ExamSuite.UITests.csproj --nologo -c Debug
+    exit $LASTEXITCODE
+}
 
 dotnet test ExamSuite.Portable.slnx --nologo -c Debug
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
