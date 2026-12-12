@@ -45,7 +45,14 @@ public static class ExamPackageWriter
         }
         finally
         {
-            if (File.Exists(temp)) File.Delete(temp);
+            // Dọn file tạm không được che lỗi gốc (trình diệt virus có thể giữ file trong chốc lát).
+            try
+            {
+                if (File.Exists(temp)) File.Delete(temp);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+            }
         }
     }
 

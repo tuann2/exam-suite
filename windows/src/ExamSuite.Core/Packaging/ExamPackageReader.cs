@@ -41,8 +41,17 @@ public static class ExamPackageReader
         var l = limits ?? ExamPackageLimits.Default;
         using var stream = OpenShared(path);
         using var zip = OpenZip(stream);
-        var entry = Entries(zip).FirstOrDefault(e => e.FullName == mediaPath && !IsDirectory(e))
-            ?? throw new ExamFileError.MissingMedia([mediaPath]);
+        // File tham chiếu tại chỗ có thể đổi sau lần đọc trước: đếm entry và chặn trùng tên như lúc đọc (review PR #17, mục 7).
+        ZipArchiveEntry? entry = null;
+        var count = 0;
+        foreach (var e in Entries(zip))
+        {
+            if (++count > l.EntryCount) throw new ExamFileError.TooLarge(ExamPackageLimits.EntryCountName, l.EntryCount);
+            if (IsSkipped(e) || e.FullName != mediaPath) continue;
+            if (entry is not null) throw new ExamFileError.DuplicateEntry(mediaPath);
+            entry = e;
+        }
+        if (entry is null) throw new ExamFileError.MissingMedia([mediaPath]);
         return Extract(entry, l.MediaEntryBytes, new Budget(l.TotalUncompressedBytes), keep: true)!;
     }
 
@@ -83,7 +92,17 @@ public static class ExamPackageReader
         }
     }
 
-    private static bool IsDirectory(ZipArchiveEntry entry) => entry.FullName.EndsWith('/');
+    /// <summary>
+    /// Entry không phải file thường bị bỏ qua (exam-format.md: thư mục, symlink…; như <c>entry.type == .file</c> của bản
+    /// Swift): tên kết thúc bằng <c>/</c>, hoặc kiểu Unix trong 16 bit cao của thuộc tính ngoài là thư mục hay symlink.
+    /// Zip tạo trên Windows chỉ dùng 16 bit thấp nên không bị bỏ nhầm.
+    /// </summary>
+    internal static bool IsSkipped(ZipArchiveEntry entry)
+    {
+        if (entry.FullName.EndsWith('/')) return true;
+        var unixType = ((uint)entry.ExternalAttributes >> 16) & 0xF000u;
+        return unixType is 0xA000u or 0x4000u;
+    }
 
     private static ExamPackage Read(ZipArchive zip, ReadMode mode, ExamPackageLimits limits)
     {
@@ -95,7 +114,7 @@ public static class ExamPackageReader
         {
             count += 1;
             if (count > limits.EntryCount) throw new ExamFileError.TooLarge(ExamPackageLimits.EntryCountName, limits.EntryCount);
-            if (IsDirectory(entry)) continue;
+            if (IsSkipped(entry)) continue;
             if (entry.FullName == ExamFormat.ManifestName)
             {
                 if (manifest is not null) throw new ExamFileError.DuplicateEntry(entry.FullName);
@@ -217,9 +236,10 @@ public static class ExamPackageReader
         }
         if (declared < 0) throw new ExamFileError.CorruptedEntry(entry.FullName);
         if (declared > entryLimit) throw new ExamFileError.TooLarge(entry.FullName, entryLimit);
-        if (budget.Used + declared > budget.Total) throw new ExamFileError.TooLarge(ExamPackageLimits.TotalSizeName, budget.Total);
+        if (declared > budget.Total - budget.Used) throw new ExamFileError.TooLarge(ExamPackageLimits.TotalSizeName, budget.Total);
 
-        var output = keep ? new MemoryStream((int)declared) : null;
+        // Không cấp phát trước theo kích thước khai báo: gói nói dối kích thước chỉ tốn bộ nhớ theo byte giải nén thật.
+        var output = keep ? new MemoryStream((int)Math.Min(declared, 64 * 1024)) : null;
         var crc = 0u;
         long total = 0;
         try

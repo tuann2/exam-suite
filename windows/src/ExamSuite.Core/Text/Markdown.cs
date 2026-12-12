@@ -14,18 +14,29 @@ public static class Markdown
 {
     private const string Punctuation = "\\`*_{}[]()#+-.!~|<>\"'";
 
+    /// <summary>
+    /// Trần lồng nhau của đậm/nghiêng/liên kết. Câu hợp lệ dài 10.000 code point có thể lồng hàng nghìn cấp; vượt trần thì
+    /// phần trong giữ nguyên chữ, không đệ quy tiếp (không tràn ngăn xếp; review độc lập PR #17, mục 4).
+    /// </summary>
+    public const int MaxNesting = 32;
+
     /// <summary>Chữ trơn đã bỏ ký hiệu, cho câu đọc của Narrator.</summary>
     public static string PlainText(string source) => string.Concat(Spans(source).Select(s => s.Text));
 
     public static IReadOnlyList<MarkdownSpan> Spans(string source)
     {
         var output = new List<MarkdownSpan>();
-        Parse(source, bold: false, italic: false, output);
+        Parse(source, bold: false, italic: false, output, depth: 0);
         return Merge(output);
     }
 
-    private static void Parse(string s, bool bold, bool italic, List<MarkdownSpan> output)
+    private static void Parse(string s, bool bold, bool italic, List<MarkdownSpan> output, int depth)
     {
+        if (depth > MaxNesting)
+        {
+            if (s.Length > 0) output.Add(new MarkdownSpan(s, bold, italic));
+            return;
+        }
         var text = new StringBuilder();
         void Flush()
         {
@@ -68,7 +79,7 @@ public static class Markdown
                 if (end > 0 && end + 1 < s.Length && s[end + 1] == '(' && s.IndexOf(')', end + 2) > 0)
                 {
                     Flush();
-                    Parse(s[(i + 1)..end], bold, italic, output);
+                    Parse(s[(i + 1)..end], bold, italic, output, depth + 1);
                     i = s.IndexOf(')', end + 2) + 1;
                 }
                 else
@@ -90,7 +101,7 @@ public static class Markdown
                 else
                 {
                     Flush();
-                    Parse(s[(i + run)..close], bold || run >= 2, italic || run != 2, output);
+                    Parse(s[(i + run)..close], bold || run >= 2, italic || run != 2, output, depth + 1);
                     i = close + run;
                 }
             }

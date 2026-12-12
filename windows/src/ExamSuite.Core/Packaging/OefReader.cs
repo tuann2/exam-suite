@@ -487,6 +487,7 @@ public static class ExamSourceReader
     /// <summary>Byte của một ảnh trong file đề (<c>.oef</c> đọc lại cả file; ảnh không giữ trong bộ nhớ giữa hai lần xem).</summary>
     public static byte[] ReadMedia(string path, string mediaPath)
     {
+        if (!MediaNaming.IsValidPath(mediaPath)) throw new ExamFileError.InvalidMediaPath([mediaPath]);
         if (!IsOef(path)) return ExamPackageReader.ReadMedia(path, mediaPath);
         var conversion = OefReader.Read(path);
         return conversion.Media.TryGetValue(mediaPath, out var data) ? data.ToArray() : throw new ExamFileError.MissingMedia([mediaPath]);

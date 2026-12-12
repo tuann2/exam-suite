@@ -294,7 +294,7 @@ public sealed record AttemptPayload(
         ParsedJson parsed;
         try
         {
-            parsed = StrictJson.Parse(text);
+            parsed = StrictJson.Parse(text, maxDepth: 16);
         }
         catch (JsonSyntaxException e)
         {
@@ -302,7 +302,7 @@ public sealed record AttemptPayload(
         }
         if (parsed.Root is not JsonObject root) throw new AttemptPayloadException.Malformed("gốc không phải object"); // l10n-ignore
         if (!root.Entries.TryGetValue("payloadVersion", out var versionValue) || versionValue is not JsonNumber versionNumber
-            || ExamDecoder.IntegerValue(versionNumber.Literal) is not { } version)
+            || Reader.PlainInteger(versionNumber.Literal) is not { } version)
         {
             throw new AttemptPayloadException.Malformed("thiếu hoặc sai payloadVersion"); // l10n-ignore
         }
@@ -341,9 +341,14 @@ public sealed record AttemptPayload(
 
         private static bool Bool(JsonObject o, string key) => (Get(o, key) as JsonBool)?.Value ?? throw Bad($"{key}: cần true/false"); // l10n-ignore
 
+        /// <summary>Số nguyên của payload: chỉ chữ số thập phân (có thể có dấu trừ), không <c>.</c>/<c>e</c> (chặt như lõi Kotlin).</summary>
+        internal static long? PlainInteger(string literal) =>
+            literal.Length > 0 && literal.TrimStart('-').All(char.IsAsciiDigit)
+            && long.TryParse(literal, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var v) ? v : null;
+
         private static int Int(JsonValue v, string what)
         {
-            if (v is not JsonNumber n || ExamDecoder.IntegerValue(n.Literal) is not { } value || value < int.MinValue || value > int.MaxValue)
+            if (v is not JsonNumber n || PlainInteger(n.Literal) is not { } value || value < int.MinValue || value > int.MaxValue)
             {
                 throw Bad($"{what}: cần số nguyên"); // l10n-ignore
             }
@@ -385,14 +390,16 @@ public sealed record AttemptPayload(
         {
             Keys(root, "", "payloadVersion", "mode", "timeLimitMinutes", "paper", "answers", "flagged", "checkedQuestionIds", "result", "fingerprints");
             var mode = SessionModes.FromRaw(Str(root, "mode")) ?? throw Bad("mode lạ"); // l10n-ignore
-            int? timeLimit = root.Entries.TryGetValue("timeLimitMinutes", out var tl) && tl is not JsonNull ? Int(tl, "timeLimitMinutes") : null;
+            // Vắng mặt ở Luyện tập; null viết ra là hỏng (như lõi Kotlin, review PR #17 mục 8).
+            int? timeLimit = root.Entries.TryGetValue("timeLimitMinutes", out var tl) ? Int(tl, "timeLimitMinutes") : null;
 
             var paper = Obj(root, "paper");
             Keys(paper, "paper", "examId", "options", "items");
             var options = Obj(paper, "options");
             Keys(options, "options", "selection", "shuffleQuestions", "shuffleOptions", "seed");
             var sel = Obj(options, "selection");
-            QuestionSelection selection = Str(sel, "kind") switch
+            var kind = Str(sel, "kind");
+            QuestionSelection selection = kind switch
             {
                 "all" => QuestionSelection.All.Instance,
                 "sections" => new QuestionSelection.Sections(UniqueIds(sel, "sectionIds")),
@@ -400,7 +407,14 @@ public sealed record AttemptPayload(
                 "questions" => new QuestionSelection.Questions(Uuids(sel, "questionIds")),
                 var other => throw Bad($"kind lạ \"{other}\""), // l10n-ignore
             };
-            Keys(sel, "selection", "kind", "sectionIds", "count", "questionIds");
+            // Mỗi kind chỉ có đúng khoá của nó.
+            switch (kind)
+            {
+                case "all": Keys(sel, "selection", "kind"); break;
+                case "sections": Keys(sel, "selection", "kind", "sectionIds"); break;
+                case "random": Keys(sel, "selection", "kind", "count"); break;
+                default: Keys(sel, "selection", "kind", "questionIds"); break;
+            }
             var seed = ParseSeed(Str(options, "seed")) ?? throw Bad("seed phải là số thập phân 64 bit không dấu"); // l10n-ignore
             var items = Arr(paper, "items").Select(v =>
             {

@@ -101,7 +101,13 @@ public static class StrictJson
     /// gốc phải là object hay mảng; từ chối <c>NaN</c>/<c>Infinity</c>, số cực lớn, surrogate lẻ, ký tự điều khiển chưa
     /// escape, rác sau gốc; <b>nhận</b> dấu phẩy thừa và khoá trùng nhưng ghi lại. Gọi sau <see cref="DepthExceeds"/>.
     /// </summary>
-    public static ParsedJson Parse(string text) => new Parser(text).Run();
+    public static ParsedJson Parse(string text, int maxDepth = DefaultMaxDepth) => new Parser(text, maxDepth).Run();
+
+    /// <summary>
+    /// Trần độ sâu của bộ phân tích đệ quy khi người gọi chưa kiểm <see cref="DepthExceeds"/> (payload trong kho, đề mẫu):
+    /// vượt trần là lỗi cú pháp, không bao giờ tràn ngăn xếp (review độc lập PR #17, mục 1).
+    /// </summary>
+    public const int DefaultMaxDepth = 64;
 
     /// <summary>So khoá như <c>String &lt;</c> của Swift: theo dãy code point sau khi chuẩn hoá NFC.</summary>
     public static readonly IComparer<string> KeyOrder = Comparer<string>.Create(CompareCodePoints);
@@ -128,10 +134,13 @@ public static class StrictJson
         private int _pos;
         private readonly List<string> _duplicates = [];
         private readonly List<string> _trailing = [];
+        private readonly int _maxDepth;
+        private int _depth;
 
-        public Parser(string s)
+        public Parser(string s, int maxDepth)
         {
             _s = s;
+            _maxDepth = maxDepth;
             _pos = s.Length > 0 && s[0] == '\uFEFF' ? 1 : 0;
         }
 
@@ -187,7 +196,38 @@ public static class StrictJson
             return result;
         }
 
+        private void Enter()
+        {
+            if (++_depth > _maxDepth) throw Fail($"lồng quá {_maxDepth.ToString(CultureInfo.InvariantCulture)} cấp ở vị trí {At}"); // l10n-ignore
+        }
+
         private JsonObject Obj(string path)
+        {
+            Enter();
+            try
+            {
+                return ObjBody(path);
+            }
+            finally
+            {
+                _depth--;
+            }
+        }
+
+        private JsonArray Array(string path)
+        {
+            Enter();
+            try
+            {
+                return ArrayBody(path);
+            }
+            finally
+            {
+                _depth--;
+            }
+        }
+
+        private JsonObject ObjBody(string path)
         {
             Expect('{');
             var entries = new Dictionary<string, JsonValue>(StringComparer.Ordinal);
@@ -236,7 +276,7 @@ public static class StrictJson
             }
         }
 
-        private JsonArray Array(string path)
+        private JsonArray ArrayBody(string path)
         {
             Expect('[');
             var items = new List<JsonValue>();
@@ -280,9 +320,28 @@ public static class StrictJson
                 var c = Peek() ?? throw Fail("chuỗi chưa đóng"); // l10n-ignore
                 _pos++;
                 if (c == '"') return output.ToString();
-                if (c == '\\') output.Append(Escape());
-                else if (c < ' ') throw Fail("ký tự điều khiển chưa escape trong chuỗi"); // l10n-ignore
-                else output.Append(c);
+                if (c == '\\')
+                {
+                    output.Append(Escape());
+                }
+                else if (c < ' ')
+                {
+                    throw Fail("ký tự điều khiển chưa escape trong chuỗi"); // l10n-ignore
+                }
+                else if (char.IsHighSurrogate(c) && _pos < _s.Length && char.IsLowSurrogate(_s[_pos]))
+                {
+                    output.Append(c).Append(_s[_pos]);
+                    _pos++;
+                }
+                else if (char.IsSurrogate(c))
+                {
+                    // Chuỗi C# đưa thẳng vào (không qua UTF-8 nghiêm) có thể chứa surrogate lẻ: NFC sẽ ném ArgumentException.
+                    throw Fail("surrogate lẻ trong chuỗi"); // l10n-ignore
+                }
+                else
+                {
+                    output.Append(c);
+                }
             }
         }
 

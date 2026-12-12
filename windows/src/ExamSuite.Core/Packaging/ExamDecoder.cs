@@ -174,6 +174,8 @@ public static class ExamJson
     /// <summary>Ném <see cref="ExamFileError.InvalidJson"/> khi không phân tích hay không giải mã được.</summary>
     public static Exam Decode(ReadOnlySpan<byte> bytes)
     {
+        var maxDepth = ExamPackageLimits.Default.MaxJsonDepth;
+        if (StrictJson.DepthExceeds(bytes, maxDepth)) throw new ExamFileError.TooDeep(maxDepth);
         var text = StrictJson.DecodeUtf8(bytes) ?? throw new ExamFileError.InvalidJson(new JsonProblem.NotUtf8());
         JsonObject root;
         try
