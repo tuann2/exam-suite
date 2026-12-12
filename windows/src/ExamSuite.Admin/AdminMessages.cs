@@ -1,5 +1,6 @@
 using ExamSuite.Authoring.Draft;
 using ExamSuite.Core.Validation;
+using ExamSuite.Import;
 using ExamSuite.UI.Infrastructure;
 
 namespace ExamSuite.Admin;
@@ -66,5 +67,84 @@ public static class AdminMessages
         ExamEditErrorCode.TooManyImages => AdminLoc.F("EditError.TooManyImages", Loc.Culture.Number(e.Limit)),
         ExamEditErrorCode.MediaNameCollision => AdminLoc.F("EditError.MediaNameCollision", e.Text ?? ""),
         _ => AdminLoc.S("EditError.Generic"),
+    };
+
+    public static string ImportError(ImportException e) => e switch
+    {
+        ImportException.UnsupportedFileType u => AdminLoc.F("Import.ErrUnsupported", u.Extension),
+        ImportException.NotUtf8 => AdminLoc.S("Import.ErrNotUtf8"),
+        ImportException.NotADocx or ImportException.CorruptedPart => AdminLoc.S("Import.ErrNotDocx"),
+        ImportException.InvalidXml => AdminLoc.S("Import.ErrXmlFailed"),
+        ImportException.TooDeep d => AdminLoc.F("Import.ErrXmlTooDeep", N(d.Limit)),
+        ImportException.TooLarge t => t.What switch
+        {
+            ImportSizeLimit.DocxEntryCount => AdminLoc.F("Import.ErrTooManyEntries", N(t.Limit)),
+            ImportSizeLimit.DocxTotalSize => AdminLoc.F("Import.ErrUncompressedTooLarge", MiB(t.Limit)),
+            ImportSizeLimit.DocxPart => AdminLoc.F("Import.ErrEntryTooLarge", MiB(t.Limit)),
+            _ => AdminLoc.F("Import.ErrFileTooLarge", MiB(t.Limit), MiB(t.Limit)),
+        },
+        ImportException.NoQuestions n when n.Dropped > 0 => AdminLoc.F("Import.ErrAllDropped", N(n.Dropped)),
+        ImportException.NoQuestions => AdminLoc.S("Import.ErrNoQuestions"),
+        ImportException.UnreadableVce => AdminLoc.S("Import.ErrVceInvalid"),
+        ImportException.UnreadableOef o => Messages.Error(new ExamSuite.Core.Packaging.ExamFileError.Oef(o.Problem)),
+        ImportException.UnreadableFile r => AdminLoc.F("Import.ErrReadFailed", r.Problem.LogMessage),
+        _ => AdminLoc.S("EditError.Generic"),
+    };
+
+    public static string ImportLocation(ImportLocation location)
+    {
+        var parts = new List<string>(2);
+        if (location.QuestionNumber is { } q) parts.Add(AdminLoc.F("Import.LocQuestion", N(q)));
+        if (location.Line is { } l) parts.Add(AdminLoc.F("Import.LocLine", N(l)));
+        return parts.Count == 0 ? AdminLoc.S("Import.LocFile") : string.Join(", ", parts);
+    }
+
+    public static string ImportEntry(ImportReportEntry entry) => entry.Detail switch
+    {
+        ImportIssueDetail.Summary s => AdminLoc.F("Import.Detail.SummarySuffix", N(s.Count)),
+        ImportIssueDetail.NoOptions => AdminLoc.S("Import.Detail.NoOptions"),
+        ImportIssueDetail.MissingAnswerLine or ImportIssueDetail.MissingAnswerInFile => AdminLoc.S("Import.Detail.MissingAnswer"),
+        ImportIssueDetail.UnreadableAnswer a => AdminLoc.F("Import.Detail.UnreadableAnswer", a.Value),
+        ImportIssueDetail.UnreadableVceAnswer a => AdminLoc.F("Import.Detail.UnreadableAnswer", a.Raw),
+        ImportIssueDetail.AnswerHasStrangeCharacters => AdminLoc.F("Import.Detail.UnreadableAnswer", "?"),
+        ImportIssueDetail.ConflictingAnswerLine c => AdminLoc.F("Import.Detail.UnreadableAnswer", c.Value),
+        ImportIssueDetail.ConflictingAnswer c => AdminLoc.F("Import.Detail.UnreadableAnswer", c.Value),
+        ImportIssueDetail.AnswerWithSeparators a => AdminLoc.F("Import.Detail.AnswerFormatWarning", a.Raw),
+        ImportIssueDetail.MultipleFlagMismatch m => AdminLoc.F("Import.Detail.MultiFlagMismatch", N(m.Flag), N(m.AnswerCount)),
+        ImportIssueDetail.OptionLabelsShifted s => AdminLoc.F("Import.Detail.ReletteredOptions", s.Shift.OriginalFirst),
+        ImportIssueDetail.OptionLabelOutOfOrder o => AdminLoc.F("Import.Detail.DuplicateOption", o.Label.Letter.ToString()),
+        ImportIssueDetail.TooManyListOptions => AdminLoc.F("Import.Detail.TooManyOptions", N(27)),
+        ImportIssueDetail.TooManyOptions t => AdminLoc.F("Import.Detail.TooManyOptions", N(t.Count)),
+        ImportIssueDetail.MojibakeFixed f => AdminLoc.F("Import.Detail.MojibakeRepaired", N(f.Mojibake.Total)),
+        ImportIssueDetail.MojibakeSuspected s => AdminLoc.F("Import.Detail.MojibakeSuspected", N(s.Mojibake.Total)),
+        ImportIssueDetail.AssumedEncoding => AdminLoc.S("Import.Detail.NonUtf8Bytes"),
+        ImportIssueDetail.TextBeforeFirstQuestion or ImportIssueDetail.TextWithoutQuestions or ImportIssueDetail.TextAfterAnswerLine or ImportIssueDetail.TextAfterAnswerParagraph => AdminLoc.F("Import.Detail.StrayText", "…"),
+        ImportIssueDetail.ExtraImage => AdminLoc.F("Import.Detail.ExtraImages", N(1)),
+        ImportIssueDetail.ImageOutsideQuestionText => AdminLoc.F("Import.Detail.ExtraImages", N(1)),
+        ImportIssueDetail.UnsupportedImageFormat u => AdminLoc.F("Import.Detail.UnsupportedImage", u.FileExtension ?? ""),
+        ImportIssueDetail.ExternalImage or ImportIssueDetail.ImageOutsideMediaFolder or ImportIssueDetail.MissingImage => AdminLoc.F("Import.Detail.UnsupportedImage", ""),
+        ImportIssueDetail.ImageTooLarge or ImportIssueDetail.OefImageTooLarge => AdminLoc.F("Import.Detail.ImageTooLarge", "50+", "50"),
+        ImportIssueDetail.InvalidDocxCode c => AdminLoc.F("Import.Detail.InvalidCode", c.Number),
+        ImportIssueDetail.InvalidVceCode c => AdminLoc.F("Import.Detail.InvalidCode", c.Code),
+        ImportIssueDetail.InvalidOefCode c => AdminLoc.F("Import.Detail.InvalidCode", c.Code),
+        ImportIssueDetail.UnreadablePassingScore p => AdminLoc.F("Import.Detail.InvalidPassingScore", p.Raw),
+        ImportIssueDetail.PassingScoreOutOfRange p => AdminLoc.F("Import.Detail.InvalidPassingScore", N(p.Score)),
+        ImportIssueDetail.OefPassmarkOutOfRange => AdminLoc.F("Import.Detail.InvalidPassingScore", "—"),
+        ImportIssueDetail.UnreadableTimeLimit t => AdminLoc.F("Import.Detail.InvalidTimeLimit", t.Raw),
+        ImportIssueDetail.InvalidVceTimeLimit t => AdminLoc.F("Import.Detail.InvalidTimeLimit", N(t.Value)),
+        ImportIssueDetail.InvalidOefTimeLimit t => AdminLoc.F("Import.Detail.InvalidTimeLimit", N(t.Value)),
+        ImportIssueDetail.UnsupportedQuestionType u => AdminLoc.F("Import.Detail.UnsupportedQuestionType", N(u.QuestionType)),
+        ImportIssueDetail.UnreadableQuestion => AdminLoc.F("Import.Detail.UnexpectedQuestionLayout", "?", "?"),
+        ImportIssueDetail.UnsupportedContent => AdminLoc.S("Import.Detail.UnsupportedRvf"),
+        ImportIssueDetail.FormattingDropped => AdminLoc.S("Import.Detail.FormattingDropped"),
+        ImportIssueDetail.MultipleGroups m => AdminLoc.F("Import.Detail.MultipleGroups", N(m.Count)),
+        ImportIssueDetail.UnnamedSection u => AdminLoc.F("Import.Detail.UntitledSection", u.FallbackSection),
+        ImportIssueDetail.UnknownSectionId u => AdminLoc.F("Import.Detail.UntitledSection", u.FallbackSection),
+        ImportIssueDetail.OefUnknownField f => AdminLoc.F("Import.Detail.UnknownField", f.Path),
+        ImportIssueDetail.OefEmptySection s => AdminLoc.F("Import.Detail.EmptySection", N(s.Section)),
+        ImportIssueDetail.OefUntitledSection s => AdminLoc.F("Import.Detail.UntitledSection", s.FallbackSection),
+        ImportIssueDetail.OefDuplicateOptionLetter d => AdminLoc.F("Import.Detail.DuplicateOption", d.Letter),
+        ImportIssueDetail.OefAnswerNotInOptions a => AdminLoc.F("Import.Detail.AnswerNotInOptions", string.Join(", ", a.Letters)),
+        _ => AdminLoc.S("Import.ReportWarning"),
     };
 }

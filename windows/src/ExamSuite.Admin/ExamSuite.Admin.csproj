@@ -25,6 +25,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ExamSuite.UI\ExamSuite.UI.csproj" />
     <ProjectReference Include="..\ExamSuite.Authoring.Core\ExamSuite.Authoring.Core.csproj" />
+    <ProjectReference Include="..\ExamSuite.Import\ExamSuite.Import.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="$(ExamSuiteRepoRoot)\Packages\SharedFeatures\Sources\LibraryData\Resources\Samples\**\*" Exclude="**\.*">

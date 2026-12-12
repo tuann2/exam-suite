@@ -135,4 +135,71 @@
   <data name="Recovery.Discard" xml:space="preserve"><value>Bỏ nháp</value></data>
   <data name="Recovery.Later" xml:space="preserve"><value>Để sau</value></data>
   <data name="Recovery.Failed" xml:space="preserve"><value>Không mở được bản nháp: {0}</value></data>
+  <data name="Admin.ImportExam" xml:space="preserve"><value>Import đề…</value></data>
+  <data name="Import.WindowTitle" xml:space="preserve"><value>Import đề</value></data>
+  <data name="Import.SharedSection" xml:space="preserve"><value>Phần chung</value></data>
+  <data name="Import.Reading" xml:space="preserve"><value>Đang đọc “{0}”…</value></data>
+  <data name="Import.Progress" xml:space="preserve"><value>Đang đọc câu {0}…</value></data>
+  <data name="Import.ProgressOf" xml:space="preserve"><value>Đang đọc câu {0}/{1}…</value></data>
+  <data name="Import.ConfirmHeading" xml:space="preserve"><value>Xác nhận thông tin đề</value></data>
+  <data name="Import.Summary" xml:space="preserve"><value>{0} phần, {1} câu ({2} câu bỏ, {3} cảnh báo)</value></data>
+  <data name="Import.FieldTitle" xml:space="preserve"><value>Tiêu đề</value></data>
+  <data name="Import.FieldCode" xml:space="preserve"><value>Mã đề (tuỳ chọn)</value></data>
+  <data name="Import.FieldPassPercent" xml:space="preserve"><value>Ngưỡng đậu (%)</value></data>
+  <data name="Import.FieldTimeLimit" xml:space="preserve"><value>Thời gian thi (phút)</value></data>
+  <data name="Import.ActionImport" xml:space="preserve"><value>Mở để soạn</value></data>
+  <data name="Import.Failed" xml:space="preserve"><value>Không import được “{0}”: {1}</value></data>
+  <data name="Import.ReportHeading" xml:space="preserve"><value>Báo cáo import</value></data>
+  <data name="Import.ReportSummary" xml:space="preserve"><value>Báo cáo import: {0} câu bỏ, {1} cảnh báo</value></data>
+  <data name="Import.ReportToggle" xml:space="preserve"><value>Hiện/ẩn báo cáo import</value></data>
+  <data name="Import.ReportDropped" xml:space="preserve"><value>Đã bỏ</value></data>
+  <data name="Import.ReportWarning" xml:space="preserve"><value>Cảnh báo</value></data>
+  <data name="Import.LocFile" xml:space="preserve"><value>File</value></data>
+  <data name="Import.LocLine" xml:space="preserve"><value>Dòng {0}</value></data>
+  <data name="Import.LocParagraph" xml:space="preserve"><value>Đoạn {0}</value></data>
+  <data name="Import.LocQuestion" xml:space="preserve"><value>Câu {0}</value></data>
+  <data name="Import.ErrUnsupported" xml:space="preserve"><value>Định dạng “{0}” chưa được hỗ trợ (chỉ nhận .txt, .docx, .vce, .oef).</value></data>
+  <data name="Import.ErrNotUtf8" xml:space="preserve"><value>File .txt không phải UTF-8 hợp lệ.</value></data>
+  <data name="Import.ErrNotDocx" xml:space="preserve"><value>File không phải tài liệu Word (.docx) hợp lệ.</value></data>
+  <data name="Import.ErrNoQuestions" xml:space="preserve"><value>Không đọc được câu hỏi nào từ file này.</value></data>
+  <data name="Import.ErrAllDropped" xml:space="preserve"><value>Cả {0} câu trong file đều bị bỏ vì thiếu lựa chọn hoặc không đúng bố cục.</value></data>
+  <data name="Import.ErrFileTooLarge" xml:space="preserve"><value>File nặng {0} MiB, vượt giới hạn {1} MiB.</value></data>
+  <data name="Import.ErrUncompressedTooLarge" xml:space="preserve"><value>Nội dung giải nén vượt giới hạn {0} MiB.</value></data>
+  <data name="Import.ErrTooManyEntries" xml:space="preserve"><value>Gói có hơn {0} mục, vượt giới hạn cho phép.</value></data>
+  <data name="Import.ErrEntryTooLarge" xml:space="preserve"><value>Một mục trong gói vượt giới hạn {0} MiB.</value></data>
+  <data name="Import.ErrXmlTooDeep" xml:space="preserve"><value>Cấu trúc XML lồng sâu quá {0} cấp.</value></data>
+  <data name="Import.ErrReadFailed" xml:space="preserve"><value>Không đọc được file: {0}</value></data>
+  <data name="Import.ErrXmlFailed" xml:space="preserve"><value>Nội dung XML trong file .docx bị hỏng.</value></data>
+  <data name="Import.ErrVceInvalid" xml:space="preserve"><value>File .vce bị hỏng hoặc không đúng phiên bản hỗ trợ.</value></data>
+  <data name="Import.ErrCancelled" xml:space="preserve"><value>Đã huỷ import.</value></data>
+  <data name="Import.Detail.NoOptions" xml:space="preserve"><value>Bỏ câu vì không có lựa chọn nào.</value></data>
+  <data name="Import.Detail.MissingAnswer" xml:space="preserve"><value>Thiếu đáp án đúng; cần chọn đáp án trong trình soạn.</value></data>
+  <data name="Import.Detail.UnreadableAnswer" xml:space="preserve"><value>Không đọc được đáp án “{0}”.</value></data>
+  <data name="Import.Detail.AnswerNotInOptions" xml:space="preserve"><value>Đáp án {0} không khớp lựa chọn nào và đã bị bỏ.</value></data>
+  <data name="Import.Detail.DuplicateOption" xml:space="preserve"><value>Trùng chữ lựa chọn {0}; giữ lựa chọn sau.</value></data>
+  <data name="Import.Detail.ReletteredOptions" xml:space="preserve"><value>Đánh lại lựa chọn từ {0} thành A… theo vị trí.</value></data>
+  <data name="Import.Detail.TooManyOptions" xml:space="preserve"><value>Quá 26 lựa chọn; phần từ lựa chọn thứ {0} được nối vào Z.</value></data>
+  <data name="Import.Detail.OptionTextMissing" xml:space="preserve"><value>Lựa chọn {0} không có nội dung.</value></data>
+  <data name="Import.Detail.NonUtf8Bytes" xml:space="preserve"><value>Có byte ngoài ASCII ở bảng mã Windows-1252; kiểm tra lại dấu tiếng Việt.</value></data>
+  <data name="Import.Detail.MojibakeRepaired" xml:space="preserve"><value>Đã tự sửa {0} chỗ lỗi mã hoá ký tự.</value></data>
+  <data name="Import.Detail.MojibakeSuspected" xml:space="preserve"><value>Nghi ngờ có {0} chỗ lỗi mã hoá ký tự; cần kiểm tra lại.</value></data>
+  <data name="Import.Detail.StrayText" xml:space="preserve"><value>Có đoạn chữ lạc đã bị bỏ: “{0}”.</value></data>
+  <data name="Import.Detail.ExtraImages" xml:space="preserve"><value>Chỉ giữ ảnh đầu tiên của đề bài; bỏ {0} ảnh khác.</value></data>
+  <data name="Import.Detail.UnsupportedImage" xml:space="preserve"><value>Bỏ ảnh không hỗ trợ định dạng (“{0}”).</value></data>
+  <data name="Import.Detail.ImageTooLarge" xml:space="preserve"><value>Bỏ ảnh vượt giới hạn dung lượng ({0} MiB &gt; {1} MiB).</value></data>
+  <data name="Import.Detail.PackageTooLarge" xml:space="preserve"><value>Bỏ ảnh vì tổng dung lượng gói vượt {0} MiB.</value></data>
+  <data name="Import.Detail.InvalidPassingScore" xml:space="preserve"><value>Ngưỡng đậu “{0}” trong file không hợp lệ; vui lòng nhập lại.</value></data>
+  <data name="Import.Detail.InvalidTimeLimit" xml:space="preserve"><value>Thời gian thi “{0}” trong file không hợp lệ; vui lòng nhập lại.</value></data>
+  <data name="Import.Detail.InvalidCode" xml:space="preserve"><value>Mã đề “{0}” không đúng quy cách và đã bị bỏ.</value></data>
+  <data name="Import.Detail.UnsupportedQuestionType" xml:space="preserve"><value>Bỏ câu vì loại câu ({0}) chưa được hỗ trợ.</value></data>
+  <data name="Import.Detail.UnexpectedQuestionLayout" xml:space="preserve"><value>Bỏ câu vì bố cục không khớp ({0} lựa chọn, {1} khối nội dung).</value></data>
+  <data name="Import.Detail.UnsupportedRvf" xml:space="preserve"><value>Bỏ phần nội dung chưa hỗ trợ trong câu (ảnh, bảng, đường kẻ…).</value></data>
+  <data name="Import.Detail.FormattingDropped" xml:space="preserve"><value>Đã bỏ định dạng chữ (đậm, nghiêng…) nhưng giữ nguyên nội dung.</value></data>
+  <data name="Import.Detail.AnswerFormatWarning" xml:space="preserve"><value>Đáp án “{0}” khác mẫu viết liền thông thường nhưng vẫn đọc được.</value></data>
+  <data name="Import.Detail.MultiFlagMismatch" xml:space="preserve"><value>Cờ nhiều đáp án ({0}) không khớp số đáp án đọc được ({1}).</value></data>
+  <data name="Import.Detail.MultipleGroups" xml:space="preserve"><value>File có {0} nhóm đề; câu không thuộc phần nào có thể nhóm khác VCE.</value></data>
+  <data name="Import.Detail.UnknownField" xml:space="preserve"><value>Bỏ qua trường không rõ (số {0}) trong file .oef.</value></data>
+  <data name="Import.Detail.EmptySection" xml:space="preserve"><value>Bỏ phần “{0}” vì không có câu nào.</value></data>
+  <data name="Import.Detail.UntitledSection" xml:space="preserve"><value>Phần chưa có tên được đặt là “{0}”.</value></data>
+  <data name="Import.Detail.SummarySuffix" xml:space="preserve"><value>Còn {0} mục cùng loại không liệt kê hết.</value></data>
 </root>
