@@ -10,8 +10,11 @@
   Runtime của app WinUI khi build (win-x64 mặc định, hoặc win-arm64).
 .PARAMETER Package
   Đóng thêm .zip tự chứa (Release) của bản Học viên và bản Admin vào windows/artifacts/.
+.PARAMETER Installer
+  Cùng -Package: đóng thêm bộ cài Inno Setup của hai bản (windows/installer/ExamSuite.iss) vào windows/artifacts/.
+  Cần Inno Setup 6 (ISCC.exe trên PATH hoặc ở Program Files (x86)\Inno Setup 6).
 #>
-param([switch]$Portable, [string]$Rid = 'win-x64', [switch]$Package)
+param([switch]$Portable, [string]$Rid = 'win-x64', [switch]$Package, [switch]$Installer)
 
 $ErrorActionPreference = 'Stop'
 $windows = Split-Path -Parent $PSScriptRoot
@@ -65,5 +68,17 @@ if ($Package) {
         if (Test-Path $zip) { Remove-Item -Force $zip }
         Compress-Archive -Path (Join-Path $publish '*') -DestinationPath $zip
         Write-Host "check_windows: đã đóng $zip"
+        foreach ($license in @('LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_NOTICES.txt')) {
+            if (-not (Test-Path (Join-Path $publish $license))) { throw "Thiếu $license trong $publish" }
+        }
+        if ($Installer) {
+            $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+            $isccPath = if ($iscc) { $iscc.Source } else { Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe' }
+            if (-not (Test-Path $isccPath)) { throw 'Cần Inno Setup 6 (ISCC.exe) để đóng bộ cài' }
+            $kind = if ($app.Student) { 'Student' } else { 'Admin' }
+            & $isccPath /Q "/DApp=$kind" "/DRid=$Rid" "/DVersion=$version" "/DSource=$publish" "/DOutput=$(Join-Path $windows 'artifacts')" (Join-Path $windows 'installer/ExamSuite.iss')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Write-Host "check_windows: đã đóng bộ cài $($app.Name)-$version-$Rid-setup.exe"
+        }
     }
 }

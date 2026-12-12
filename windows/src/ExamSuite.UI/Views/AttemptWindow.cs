@@ -77,6 +77,7 @@ public sealed class AttemptWindow : Window
         _pauseButton = Ui.Button(Loc.S("Attempt.Pause"), () => { _vm?.TogglePause(); Render(); }, glyph: "");
         Content = BuildFrame();
         AppWindow.Closing += OnClosing;
+        ContrastTheme.Watch(this, Render);
         Closed += (_, _) =>
         {
             _timer.Stop();
@@ -183,7 +184,7 @@ public sealed class AttemptWindow : Window
 
     private double Font(double basePoints) => basePoints * _zoom / 100.0;
 
-    private ReadingPalette Palette => ReadingPalette.For(_reading, (Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark);
+    private ReadingPalette Palette => ContrastTheme.Palette() ?? ReadingPalette.For(_reading, (Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark);
 
     private void Command(Action action)
     {

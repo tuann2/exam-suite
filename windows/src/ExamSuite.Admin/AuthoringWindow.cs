@@ -81,6 +81,7 @@ public sealed class AuthoringWindow : Window
         _reading = Enum.TryParse<ReadingBackground>(features.Shell.Store.Setting(SettingKeys.ReadingBackground), out var r) ? r : ReadingBackground.System;
         WindowSizing.Apply(this, 1360, 860, 960, 640);
         Content = Build();
+        ContrastTheme.Watch(this, RenderPreview);
         _validateTimer = DispatcherQueue.CreateTimer();
         _validateTimer.Interval = TimeSpan.FromMilliseconds(250);
         _validateTimer.IsRepeating = false;
@@ -1223,7 +1224,7 @@ public sealed class AuthoringWindow : Window
         RenderPreview();
     }
 
-    private ReadingPalette Palette => ReadingPalette.For(_reading, (Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark);
+    private ReadingPalette Palette => ContrastTheme.Palette() ?? ReadingPalette.For(_reading, (Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark);
 
     /// <summary>
     /// Câu đang chọn như cửa sổ làm bài (Markdown, ảnh, lựa chọn theo thứ tự file), chỉ đọc. Luyện tập: như sau Kiểm tra

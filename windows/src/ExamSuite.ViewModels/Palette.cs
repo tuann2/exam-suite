@@ -111,9 +111,22 @@ public sealed record ReadingPalette(
         _ => System(systemDark),
     };
 
-    public Rgb SelectedOptionBackground => Rgb.Flatten(Accent, AppPalette.TintedBackgroundOpacity, Background);
+    /// <summary>
+    /// Contrast themes của Windows (QW15): nền và chữ là màu Window/WindowText của chủ đề tương phản, màu nhấn là Hotlight;
+    /// màu trạng thái (Đúng/Sai/đánh dấu) là màu chữ vì nhãn và biểu tượng đã mang nghĩa; không nền pha màu.
+    /// </summary>
+    public static ReadingPalette Contrast(Rgb window, Rgb windowText, Rgb hotlight) =>
+        new(window, windowText, windowText, windowText, hotlight, windowText, windowText, windowText, window, window.Luminance < 0.18)
+        {
+            IsContrast = true,
+        };
 
-    public Rgb Tinted(Rgb tone) => Rgb.Flatten(tone, AppPalette.TintedBackgroundOpacity, Background);
+    /// <summary>Bộ màu của Contrast themes: không pha màu nền (nền luôn là màu Window của hệ thống).</summary>
+    public bool IsContrast { get; init; }
+
+    public Rgb SelectedOptionBackground => IsContrast ? Background : Rgb.Flatten(Accent, AppPalette.TintedBackgroundOpacity, Background);
+
+    public Rgb Tinted(Rgb tone) => IsContrast ? Background : Rgb.Flatten(tone, AppPalette.TintedBackgroundOpacity, Background);
 }
 
 /// <summary>Cỡ chữ nội dung câu: 100/115/130/150% (accessibility-localization.md, phương án 5).</summary>
