@@ -173,7 +173,7 @@ public static class ExamPackageReader
         ParsedJson parsed;
         try
         {
-            parsed = StrictJson.Parse(text);
+            parsed = StrictJson.Parse(text, Math.Max(l.MaxJsonDepth, 1));
         }
         catch (JsonSyntaxException e)
         {
