@@ -4,7 +4,7 @@ Date: 2026-12-12
 
 ## Status
 
-Active. Đang làm W1 (nhánh `feature/windows-w1`). Lộ trình ở [plan-windows-v1.md](../../product/plan-windows-v1.md)
+Active. Đang làm W2 (nhánh `feature/windows-w2`, PR #18 trên nền `feature/windows-w1` PR #17). Lộ trình ở [plan-windows-v1.md](../../product/plan-windows-v1.md)
 Phần 3 (Cách A).
 
 ## Outcome
@@ -57,13 +57,13 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
   - [x] `ExamSuite.Core.Tests` trên VM: oracle chung, phiên thi, payload, Xem lại, gói, `.oef` bền vững
   - [x] `ExamSuite.slnx`, `ExamSuite.Portable.slnx`, `check_windows_rules.py`, `check_windows.ps1`, `.github/workflows/windows.yml`
   - [x] `scripts/verify_scope.py` (mức `none` cho `windows/**`), AGENTS.md, review-and-merge.md, index ADR
-  - [x] PR #17; review độc lập (AGY): 9 phát hiện, đã sửa (commit 9750e55), chờ re-review
+  - [x] PR #17; review độc lập (AGY): 9 phát hiện, đã sửa (commit `9750e55`, 2 mục nhỏ `4eb9ac6`), re-review độc lập đạt (APPROVE)
 - [ ] W2 · `ExamSuite.Data` (tham chiếu tại chỗ) và `ExamSuite.ViewModels`
   - [x] `ExamSuite.Data`: kho SQLite v1, tham chiếu tại chỗ, phân loại hai lần đọc, trùng id, Tìm file…, Hoàn tác, làm mới,
-        đề mẫu, lần thi, cài đặt (14 test)
+        đề mẫu, lần thi, cài đặt (21 test)
   - [x] `ExamSuite.ViewModels`: `InterfaceCulture`, tìm không dấu, bảng màu + tương phản, cỡ chữ nội dung, Thư viện,
-        Trước khi thi, làm bài, Kết quả, Xem lại (25 test)
-  - [ ] Review độc lập phần Data (AGY), PR
+        Trước khi thi, làm bài, Kết quả, Xem lại (29 test)
+  - [x] Review độc lập phần Data và ViewModels (AGY, 11 phát hiện): đã sửa toàn bộ và bổ sung unit test trên PR #18; re-review độc lập đạt (APPROVE), chờ merge PR #17 → #18
 - [ ] W3 · `ExamSuite.UI`, `ExamSuite.Student`, chạy thử trên VM, `.zip` → cổng GW1
 - [ ] W4a · Soạn đề → W4b · Import → cổng GW2
 - [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3

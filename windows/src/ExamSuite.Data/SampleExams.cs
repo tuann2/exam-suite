@@ -47,7 +47,11 @@ public static class SampleExams
     {
         if (store.Setting(SettingKeys.SamplesInstalled) == "1") return [];
         var results = Install(store, sourceRoot, dataDirectory, now);
-        store.SetSetting(SettingKeys.SamplesInstalled, "1");
+        // Chỉ bật cờ khi có đề mẫu và mọi đề mẫu đều ổn, để lần mở sau thử lại nếu gặp lỗi tạm thời (như bản Swift).
+        if (results.Count > 0 && results.All(r => r.Problem is null && r.Outcome is not AddOutcome.Rejected))
+        {
+            store.SetSetting(SettingKeys.SamplesInstalled, "1");
+        }
         return results;
     }
 
@@ -74,6 +78,11 @@ public static class SampleExams
                     }
                 }
                 var target = Path.Combine(destination, UniqueFileName(exam.Title, used));
+                if (store.Entry(exam.Id) is { } existing && FileFacts.Of(existing.Path) is not null)
+                {
+                    results.Add(new SampleResult(name, new AddOutcome.AlreadyInLibrary(existing), null));
+                    continue;
+                }
                 ExamPackageWriter.WriteAtomically(exam, media, target);
                 results.Add(new SampleResult(name, store.Add(target, now, isSample: true), null));
             }

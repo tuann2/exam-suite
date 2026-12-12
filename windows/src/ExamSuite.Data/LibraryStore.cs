@@ -9,14 +9,14 @@ public abstract record AddOutcome(string Path)
 {
     public sealed record Added(LibraryEntry Entry, EntryStatus Status) : AddOutcome(Entry.Path);
 
-    /// <summary>Cùng file đã có: chọn đề đó, báo "Đề đã có trong thư viện".</summary>
-    public sealed record AlreadyInLibrary(LibraryEntry Entry) : AddOutcome(Entry.Path);
+    /// <summary>Cùng file đã có: chọn đề đó, báo "Đề đã có trong thư viện" (kèm trạng thái mới nhất sau khi đọc).</summary>
+    public sealed record AlreadyInLibrary(LibraryEntry Entry, EntryStatus? Status = null) : AddOutcome(Entry.Path);
 
     /// <summary>Cùng id đề từ file khác: hỏi "Dùng file mới" / "Huỷ"; chọn Dùng file mới thì gọi <see cref="LibraryStore.UseNewFile"/>.</summary>
     public sealed record SameExamDifferentFile(LibraryEntry Existing, string NewPath, Inspection Inspection) : AddOutcome(NewPath);
 
-    /// <summary>Không thêm (bản Học viên: đề không Sẵn sàng; không phải file đề), kèm lý do.</summary>
-    public sealed record Rejected(string RejectedPath, FileProblem Problem, VerdictKind? Verdict) : AddOutcome(RejectedPath);
+    /// <summary>Không thêm (bản Học viên: đề không Sẵn sàng; không phải file đề), kèm lý do; nếu trùng đường dẫn mục đã có thì kèm trạng thái mới để cập nhật thẻ.</summary>
+    public sealed record Rejected(string RejectedPath, FileProblem Problem, VerdictKind? Verdict, Guid? ExistingExamId = null, EntryStatus? ExistingStatus = null) : AddOutcome(RejectedPath);
 }
 
 /// <summary>Kết quả Tìm file… cho đề mất file (library.md phương án 6): file chọn phải có cùng id đề.</summary>
@@ -92,17 +92,36 @@ public sealed class LibraryStore
         var full = System.IO.Path.GetFullPath(path);
         if (!IsExamFile(full)) return new AddOutcome.Rejected(full, new FileProblem(FileProblemKind.NotExamFile, FileName: System.IO.Path.GetFileName(full)), null);
         var inspection = ExamFileInspector.Inspect(full);
-        if (!inspection.IsAcceptedBy(Variant) || inspection.ExamId is not { } examId || inspection.Summary is null)
-        {
-            return new AddOutcome.Rejected(full, inspection.Problem ?? new FileProblem(FileProblemKind.Package), inspection.Verdict);
-        }
         lock (_write)
         {
+            // Đúng file của mục đã có: cập nhật thẻ theo lần đọc vừa rồi (kể cả khi file vừa sửa lại hoặc mới hỏng; như bản Swift).
+            if (inspection.ExamId is { } foundId && Entry(foundId) is { } sameEntry && SamePath(sameEntry.Path, full))
+            {
+                var updated = sameEntry with { Facts = inspection.Facts, Summary = inspection.Summary ?? sameEntry.Summary };
+                if (updated != sameEntry) Upsert(updated);
+                return new AddOutcome.AlreadyInLibrary(updated, inspection.StatusFor(Variant));
+            }
+            if (!inspection.IsAcceptedBy(Variant) || inspection.ExamId is not { } examId || inspection.Summary is null)
+            {
+                var problem = inspection.Problem ?? new FileProblem(FileProblemKind.Package);
+                var matched = Entries().FirstOrDefault(e => SamePath(e.Path, full));
+                if (matched is not null)
+                {
+                    // File không tồn tại hoặc vị trí cũ nay chứa một đề khác: thẻ cũ chuyển Missing, không ghi đè Summary/Facts.
+                    if (inspection.ExamId is not null || inspection.Facts is null)
+                    {
+                        return new AddOutcome.Rejected(full, problem, inspection.Verdict, matched.ExamId, EntryStatus.Missing);
+                    }
+                    // Cùng vị trí, không đọc được id đề (file hỏng / bản mới hơn / .oef lỗi): cập nhật Facts (giữ Summary cũ) và trạng thái.
+                    var updated = matched with { Facts = inspection.Facts };
+                    if (updated != matched) Upsert(updated);
+                    return new AddOutcome.Rejected(full, problem, inspection.Verdict, matched.ExamId, inspection.StatusFor(Variant));
+                }
+                return new AddOutcome.Rejected(full, problem, inspection.Verdict);
+            }
             if (Entry(examId) is { } existing)
             {
-                return SamePath(existing.Path, full)
-                    ? new AddOutcome.AlreadyInLibrary(existing)
-                    : new AddOutcome.SameExamDifferentFile(existing, full, inspection);
+                return new AddOutcome.SameExamDifferentFile(existing, full, inspection);
             }
             var entry = new LibraryEntry(examId, full, isSample, now ?? DateTimeOffset.UtcNow, inspection.Facts, inspection.Summary);
             Upsert(entry);
@@ -110,18 +129,19 @@ public sealed class LibraryStore
         }
     }
 
-    /// <summary>"Dùng file mới": mục của id đề đó trỏ sang file mới (giữ ngày thêm, lịch sử thi).</summary>
+    /// <summary>"Dùng file mới": mục của id đề đó trỏ sang file mới (giữ ngày thêm, lịch sử thi; không còn là đề mẫu).</summary>
     public LibraryEntry UseNewFile(AddOutcome.SameExamDifferentFile choice)
     {
         lock (_write)
         {
-            var entry = choice.Existing with { Path = choice.NewPath, Facts = choice.Inspection.Facts, Summary = choice.Inspection.Summary! };
+            var current = Entry(choice.Existing.ExamId) ?? choice.Existing;
+            var entry = current with { Path = choice.NewPath, IsSample = false, Facts = choice.Inspection.Facts, Summary = choice.Inspection.Summary! };
             Upsert(entry);
             return entry;
         }
     }
 
-    /// <summary>Tìm file… cho một mục: file chọn phải đọc được và có cùng id đề.</summary>
+    /// <summary>Tìm file… cho một mục: file chọn phải đọc được theo chế độ của bản app và có cùng id đề.</summary>
     public RelocateOutcome Relocate(Guid examId, string path)
     {
         var full = System.IO.Path.GetFullPath(path);
@@ -129,15 +149,17 @@ public sealed class LibraryStore
         var inspection = ExamFileInspector.Inspect(full);
         if (inspection.ExamId is null)
         {
-            return inspection.Verdict == VerdictKind.FailsStrict
-                ? new RelocateOutcome.DifferentExam(null)
-                : new RelocateOutcome.Unreadable(inspection.Problem ?? new FileProblem(FileProblemKind.Package));
+            return new RelocateOutcome.Unreadable(inspection.Problem ?? new FileProblem(FileProblemKind.Package));
         }
         if (inspection.ExamId != examId) return new RelocateOutcome.DifferentExam(inspection.ExamId);
+        if (!inspection.IsAcceptedBy(Variant))
+        {
+            return new RelocateOutcome.Unreadable(inspection.Problem ?? new FileProblem(FileProblemKind.Package));
+        }
         lock (_write)
         {
             var existing = Entry(examId) ?? throw new InvalidOperationException($"không có mục {examId}"); // l10n-ignore
-            var entry = existing with { Path = full, Facts = inspection.Facts, Summary = inspection.Summary ?? existing.Summary };
+            var entry = existing with { Path = full, IsSample = false, Facts = inspection.Facts, Summary = inspection.Summary ?? existing.Summary };
             Upsert(entry);
             return new RelocateOutcome.Relocated(entry, inspection.StatusFor(Variant));
         }
@@ -180,17 +202,22 @@ public sealed class LibraryStore
         if (facts is null) return (entry, EntryStatus.Missing);
         if (previous is { Kind: not (EntryStatusKind.Checking or EntryStatusKind.Missing) } && facts == entry.Facts) return (entry, previous);
         var inspection = ExamFileInspector.Inspect(entry.Path);
+        // File biến mất giữa lúc đọc: không tìm thấy, không phải file hỏng (như ExamFileInspector.refresh của bản Swift).
+        if (inspection.ExamId is null && FileFacts.Of(entry.Path) is null) return (entry, EntryStatus.Missing);
         if (inspection.ExamId is { } id && id != entry.ExamId) return (entry, EntryStatus.Missing);
-        var updated = entry with { Facts = inspection.Facts, Summary = inspection.Summary ?? entry.Summary };
-        if (updated != entry)
+        lock (_write)
         {
-            lock (_write)
-            {
-                if (Entry(entry.ExamId) is not null) Upsert(updated);
-            }
+            var current = Entry(entry.ExamId);
+            if (current is null) return (entry, inspection.StatusFor(Variant));
+            if (!SamePath(current.Path, entry.Path)) return (current, previous ?? EntryStatus.Checking);
+            var toSave = current with { Facts = inspection.Facts, Summary = inspection.Summary ?? current.Summary };
+            if (toSave != current) Upsert(toSave);
+            return (toSave, inspection.StatusFor(Variant));
         }
-        return (updated, inspection.StatusFor(Variant));
     }
+
+    /// <summary>ISO-8601 UTC cố định độ rộng để thứ tự từ điển trong SQLite khớp tuyệt đối thứ tự thời gian (không lệch múi giờ/DST).</summary>
+    private static string UtcIso(DateTimeOffset value) => value.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture);
 
     private void Upsert(LibraryEntry e)
     {
@@ -207,9 +234,9 @@ public sealed class LibraryStore
         u.Parameters.AddWithValue("$id", e.ExamId.ToString());
         u.Parameters.AddWithValue("$path", e.Path);
         u.Parameters.AddWithValue("$sample", e.IsSample ? 1 : 0);
-        u.Parameters.AddWithValue("$added", e.AddedAt.ToString("o", CultureInfo.InvariantCulture));
+        u.Parameters.AddWithValue("$added", UtcIso(e.AddedAt));
         u.Parameters.AddWithValue("$size", (object?)e.Facts?.Size ?? DBNull.Value);
-        u.Parameters.AddWithValue("$mtime", (object?)e.Facts?.LastWriteUtc.ToString("o", CultureInfo.InvariantCulture) ?? DBNull.Value);
+        u.Parameters.AddWithValue("$mtime", (object?)e.Facts?.LastWriteUtc.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture) ?? DBNull.Value);
         u.Parameters.AddWithValue("$title", e.Summary.Title);
         u.Parameters.AddWithValue("$code", (object?)e.Summary.Code ?? DBNull.Value);
         u.Parameters.AddWithValue("$q", e.Summary.QuestionCount);
@@ -263,8 +290,8 @@ public sealed class LibraryStore
             i.Parameters.AddWithValue("$title", a.ExamTitle);
             i.Parameters.AddWithValue("$name", a.CandidateName);
             i.Parameters.AddWithValue("$mode", a.Mode);
-            i.Parameters.AddWithValue("$start", a.StartedAt.ToString("o", CultureInfo.InvariantCulture));
-            i.Parameters.AddWithValue("$submit", a.SubmittedAt.ToString("o", CultureInfo.InvariantCulture));
+            i.Parameters.AddWithValue("$start", UtcIso(a.StartedAt));
+            i.Parameters.AddWithValue("$submit", UtcIso(a.SubmittedAt));
             i.Parameters.AddWithValue("$elapsed", a.ElapsedSeconds);
             i.Parameters.AddWithValue("$s1000", a.Score1000);
             i.Parameters.AddWithValue("$pct", a.Percent);
@@ -282,8 +309,8 @@ public sealed class LibraryStore
         using var c = _db.Connect();
         using var q = c.CreateCommand();
         q.CommandText = examId is null
-            ? "SELECT * FROM attempts ORDER BY submitted_at DESC, id;"
-            : "SELECT * FROM attempts WHERE exam_id = $exam ORDER BY submitted_at DESC, id;";
+            ? "SELECT * FROM attempts ORDER BY submitted_at DESC, started_at DESC, id;"
+            : "SELECT * FROM attempts WHERE exam_id = $exam ORDER BY submitted_at DESC, started_at DESC, id;";
         if (examId is { } id) q.Parameters.AddWithValue("$exam", id.ToString());
         using var r = q.ExecuteReader();
         var list = new List<AttemptRecord>();
