@@ -128,3 +128,45 @@ public abstract record OefProblem
         _ => ToString(),
     };
 }
+
+/// <summary>
+/// Chỗ bộ đọc <c>.oef</c> đã sửa hoặc bỏ khi đọc ở chế độ dễ (<see cref="ReadMode.Lenient"/>, bản Admin: báo cáo import),
+/// cùng các case của <c>OEFNote</c> bản macOS và oracle <c>fixtures/oef/expected.json</c>.
+/// </summary>
+public abstract record OefNote
+{
+    public sealed record UnknownField(string Path) : OefNote;
+    public sealed record InvalidCode(string Value) : OefNote;
+    public sealed record PassmarkOutOfRange : OefNote;
+    public sealed record TimeLimitOutOfRange(int Value) : OefNote;
+    public sealed record EmptySection(int Section) : OefNote;
+    public sealed record UntitledSection(int Section) : OefNote;
+    public sealed record NoOptions(OefPlace Place) : OefNote;
+    public sealed record TooManyOptions(OefPlace Place, int Count) : OefNote;
+    public sealed record DuplicateOptionLetter(OefPlace Place, string Letter) : OefNote;
+    public sealed record AnswerNotInOptions(OefPlace Place, IReadOnlyList<string> Letters) : OefNote
+    {
+        public bool Equals(AnswerNotInOptions? other) => other is not null && Place == other.Place && Letters.SequenceEqual(other.Letters);
+        public override int GetHashCode() => Place.GetHashCode();
+    }
+    public sealed record UnsupportedImage(OefPlace Place) : OefNote;
+    public sealed record ImageTooLarge(OefPlace Place, long Limit) : OefNote;
+
+    /// <summary>Chuỗi mã của oracle <c>fixtures/oef/expected.json</c> (mục <c>lenient.notes</c>).</summary>
+    public string Oracle => this switch
+    {
+        UnknownField u => "unknownField:" + u.Path,
+        InvalidCode c => "invalidCode:" + c.Value,
+        PassmarkOutOfRange => "passmarkOutOfRange",
+        TimeLimitOutOfRange t => "timeLimitOutOfRange:" + t.Value.ToString(CultureInfo.InvariantCulture),
+        EmptySection e => "emptySection:" + e.Section.ToString(CultureInfo.InvariantCulture),
+        UntitledSection u => "untitledSection:" + u.Section.ToString(CultureInfo.InvariantCulture),
+        NoOptions n => "noOptions:" + n.Place.Oracle,
+        TooManyOptions t => "tooManyOptions:" + t.Place.Oracle + ":" + t.Count.ToString(CultureInfo.InvariantCulture),
+        DuplicateOptionLetter d => "duplicateOptionLetter:" + d.Place.Oracle + ":" + d.Letter,
+        AnswerNotInOptions a => "answerNotInOptions:" + a.Place.Oracle + ":" + string.Join(",", a.Letters),
+        UnsupportedImage u => "unsupportedImage:" + u.Place.Oracle,
+        ImageTooLarge i => "imageTooLarge:" + i.Place.Oracle,
+        _ => ToString(),
+    };
+}
