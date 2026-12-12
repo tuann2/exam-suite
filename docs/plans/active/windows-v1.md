@@ -92,6 +92,13 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
   - [x] Re-review độc lập (AGY): APPROVE, 11/11 đạt, không lỗi mới (commit `841ca49`)
   - [ ] Kéo thả trên cây đề và ảnh chưa thử bằng chuột thật (cổng GW2)
   - [ ] PR (sau khi #19 merge)
+- [ ] W4b · Import đề… (nhánh `feature/windows-w4b`, rẽ từ `origin/feature/windows-w4a`)
+  - [x] `ExamSuite.Core`: thêm chế độ đọc dễ (`ReadMode.Lenient`, `OefNote`) vào `OefReader` khớp `fixtures/oef/expected.json` phần đọc dễ (292 test `ExamSuite.Core.Tests`)
+  - [x] `ExamSuite.Import` (`net10.0` thuần, chỉ bản Admin tham chiếu theo ADR 0003, không NuGet ngoài ADR 0016): `.txt`, `.docx` (`System.IO.Compression` + `XmlReader` chống DTD/XXE/zip bomb/độ sâu/path traversal), `.vce` (ADR 0009, đọc nhị phân + RVF, cắt cụt và đột biến có tính lại CRC chỉ ra lỗi có mã), `.oef` đọc dễ (giữ id dẫn xuất), sửa mojibake, báo cáo import có mã (giới hạn 1.000 mục/mã + tóm tắt); 12 test `ExamSuite.Import.Tests`
+  - [x] `ExamSuite.Admin`: menu Tệp › Import đề… (Thư viện và cửa sổ soạn đề), cửa sổ riêng "Import đề" (`ImportWindow`: tiến độ + Huỷ, hộp xác nhận 4 ô có viền không placeholder, đóng là Huỷ), mở đề chưa lưu `AuthoringDocument.Unsaved` + bảng Báo cáo import ẩn/hiện được bấm nhảy tới câu; chữ vi/en trong bảng `A` của `strings.py` (213 khoá)
+  - [x] Kiểm chứng trên VM `meetnote-win`: `ExamSuite.Portable.slnx` 385/385 test xanh; build `ExamSuite.Student` (ARM64, 0 tệp Authoring/Import theo ADR 0003) và `ExamSuite.Admin` (ARM64 + x64) 0 cảnh báo 0 lỗi; chạy thử luồng Import → Xác nhận → Cửa sổ soạn đề chưa lưu → bấm mục báo cáo nhảy tới câu qua UI Automation
+  - [x] Review độc lập (subagent `research`, 9 phát hiện: 1 nhóm chặn merge ở `AdminMessages`/`strings.py`, 4 nên sửa, 4 nhỏ): đã sửa toàn bộ, bổ sung test DoS `.docx` và đột biến `.vce` có tính lại CRC, chạy lại xanh trên VM
+  - [ ] PR (mở sau khi PR #20 merge)
 - [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3
 
 ## Bàn giao (2026-12-12, Claude → Gehihi)
@@ -152,6 +159,7 @@ không chép `ExamSuite.pri` (đã có target chép).
   Thoát của Thư viện tự hỏi trước khi đóng (`RequestCloseAsync`, `AppShell.RequestExitAsync`). Menu Thoát của W3 trước đó
   thoát luôn khi còn bài chưa nộp: đã sửa trong W4a.
 - 2026-12-12 (W4a): Lưu đề chạy trên luồng giao diện (ghi file tạm rồi thay); đề 2.000 câu 60 MB ảnh có thể khựng lúc lưu: đo ở W5.
+- 2026-12-12 (W4b): `ExamSuite.Import` là project `net10.0` thuần chỉ `ExamSuite.Admin` tham chiếu (ADR 0003); `.docx` đọc qua `System.IO.Compression` + `XmlReader` (`DtdProcessing.Prohibit`, giới hạn độ sâu, tổng giải nén, kiểm CRC-32), không thêm gói NuGet ngoài ADR 0016. Chế độ đọc dễ `.oef` nằm trong `OefReader` của `ExamSuite.Core` để dùng chung quy tắc và oracle `fixtures/oef/expected.json`.
 - 2026-12-12 (W4a): Bản Admin không cho `ExamSuite.UI` tham chiếu phần Soạn đề: UI khai báo `IAppExtensions` (menu, nút, phím,
   hỏi lưu khi thoát), `ExamSuite.Admin` cài đặt; chữ riêng của Admin ở `ExamSuite.Admin/Strings` (bảng `A` của `strings.py`).
 - 2026-12-12: Giao diện WinUI dựng bằng C# (XAML chỉ cho `App` và theme): build qua `dotnet` CLI trên VM ổn định hơn,
