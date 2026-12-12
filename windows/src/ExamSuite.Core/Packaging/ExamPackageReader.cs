@@ -34,6 +34,26 @@ public static class ExamPackageReader
         return Read(zip, mode, limits ?? ExamPackageLimits.Default);
     }
 
+    /// <summary>
+    /// Đọc gói kèm byte mọi ảnh hợp lệ từ cùng một lần mở file (bản Admin mở đề để sửa: ảnh phải nằm trong bộ nhớ để lưu
+    /// lại). Một lần mở nên đề và ảnh luôn cùng một phiên bản file; trần dung lượng tính chung như lúc đọc.
+    /// </summary>
+    public static (ExamPackage Package, IReadOnlyDictionary<string, byte[]> Media) ReadWithMedia(string path, ReadMode mode, ExamPackageLimits? limits = null)
+    {
+        var l = limits ?? ExamPackageLimits.Default;
+        using var stream = OpenShared(path);
+        using var zip = OpenZip(stream);
+        var package = Read(zip, mode, l);
+        var media = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        var budget = new Budget(l.TotalUncompressedBytes);
+        foreach (var e in Entries(zip))
+        {
+            if (IsSkipped(e) || !package.MediaPaths.Contains(e.FullName) || media.ContainsKey(e.FullName)) continue;
+            media[e.FullName] = Extract(e, l.MediaEntryBytes, budget, keep: true)!;
+        }
+        return (package, media);
+    }
+
     /// <summary>Ảnh của đề đã đọc từ chính file đó, kiểm lại trần và CRC.</summary>
     public static byte[] ReadMedia(string path, string mediaPath, ExamPackageLimits? limits = null)
     {
