@@ -57,8 +57,13 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
   - [x] `ExamSuite.Core.Tests` trên VM: oracle chung, phiên thi, payload, Xem lại, gói, `.oef` bền vững
   - [x] `ExamSuite.slnx`, `ExamSuite.Portable.slnx`, `check_windows_rules.py`, `check_windows.ps1`, `.github/workflows/windows.yml`
   - [x] `scripts/verify_scope.py` (mức `none` cho `windows/**`), AGENTS.md, review-and-merge.md, index ADR
-  - [ ] Review độc lập (AGY), PR
+  - [x] PR #17; review độc lập (AGY): 9 phát hiện, đã sửa (commit 9750e55), chờ re-review
 - [ ] W2 · `ExamSuite.Data` (tham chiếu tại chỗ) và `ExamSuite.ViewModels`
+  - [x] `ExamSuite.Data`: kho SQLite v1, tham chiếu tại chỗ, phân loại hai lần đọc, trùng id, Tìm file…, Hoàn tác, làm mới,
+        đề mẫu, lần thi, cài đặt (14 test)
+  - [x] `ExamSuite.ViewModels`: `InterfaceCulture`, tìm không dấu, bảng màu + tương phản, cỡ chữ nội dung, Thư viện,
+        Trước khi thi, làm bài, Kết quả, Xem lại (25 test)
+  - [ ] Review độc lập phần Data (AGY), PR
 - [ ] W3 · `ExamSuite.UI`, `ExamSuite.Student`, chạy thử trên VM, `.zip` → cổng GW1
 - [ ] W4a · Soạn đề → W4b · Import → cổng GW2
 - [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3
@@ -73,6 +78,12 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
 - 2026-12-12: Payload lần thi của Windows dùng đúng bố cục JSON của payload Android; JSON mẫu
   `windows/tests/ExamSuite.Core.Tests/Resources/attempt-payload-v1.json` trùng từng byte với bản Android (cùng phiên trên
   fixture `kien-thuc-chung`).
+- 2026-12-12: `Microsoft.Data.Sqlite` 10.0.16 (SQLitePCLRaw 2.1.14): bản 10.0.0 kéo SQLitePCLRaw 2.1.11 có lỗ hổng mức
+  cao GHSA-2m69-gcr7-jv3q, restore bị chặn (cảnh báo NuGet là lỗi).
+- 2026-12-12: Trạng thái file không lưu trong kho: mở app thì mọi mục là Đang kiểm tra tới khi Làm mới xong (thông tin
+  thẻ lưu để hiện ngay). Lý do có mã (`FileProblem` giữ `ExamFileError`), giao diện dựng câu từ `.resw`.
+- 2026-12-12: Bảng màu tương phản đo trên nền cửa sổ/thẻ của Windows 11 (sáng `#FFFFFF`–`#EBEBEB`, tối `#202020`–`#323232`);
+  "Theo hệ thống" của Nền đọc dùng nền thẻ của Windows 11.
 - 2026-12-12: Solution dùng định dạng `.slnx` (mặc định của .NET 10): `ExamSuite.slnx` và `ExamSuite.Portable.slnx` thay
   cho `.sln` + `.slnf` của bản nháp plan.
 - 2026-12-12: Thứ tự chạy test: lõi chạy được trên Mac nếu cài .NET 10 SDK, nhưng Mac chưa cài (plan); W1 chạy trên VM.
