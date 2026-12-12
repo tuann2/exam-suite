@@ -83,9 +83,17 @@ public sealed class LibraryViewModel : ObservableObject
 {
     private readonly LibraryStore _store;
     private readonly List<LibraryItem> _all = [];
+    private readonly Dictionary<Guid, int> _revisions = [];
     private string _query = "";
     private LibrarySort _sort;
-    private RemovedEntry? _lastRemoved;
+    private (RemovedEntry Removed, EntryStatus Status)? _lastRemoved;
+
+    private int BumpRevision(Guid examId)
+    {
+        var next = _revisions.GetValueOrDefault(examId) + 1;
+        _revisions[examId] = next;
+        return next;
+    }
 
     public LibraryViewModel(LibraryStore store)
     {
@@ -136,6 +144,7 @@ public sealed class LibraryViewModel : ObservableObject
     {
         var latest = _store.LatestAttempts();
         _all.Clear();
+        _revisions.Clear();
         foreach (var e in _store.Entries()) _all.Add(new LibraryItem(e, EntryStatus.Checking, latest.GetValueOrDefault(e.ExamId)));
         ReloadHistory();
         ApplyView();
@@ -145,11 +154,11 @@ public sealed class LibraryViewModel : ObservableObject
     /// <summary>Làm mới trạng thái mọi mục trên luồng nền (khi mở app, khi cửa sổ Thư viện được kích hoạt lại).</summary>
     public async Task RefreshAllAsync()
     {
-        var snapshot = _all.Select(i => (i, i.Entry, i.Status)).ToList();
-        var results = await Task.Run(() => snapshot.Select(s => (s.i, Result: _store.Refresh(s.Entry, s.Status))).ToList()).ConfigureAwait(true);
-        foreach (var (item, (entry, status)) in results)
+        var snapshot = _all.Select(i => (Item: i, Original: i.Entry, i.Status, Revision: _revisions.GetValueOrDefault(i.ExamId))).ToList();
+        var results = await Task.Run(() => snapshot.Select(s => (s.Item, s.Original, s.Revision, Result: _store.Refresh(s.Original, s.Status))).ToList()).ConfigureAwait(true);
+        foreach (var (item, original, revision, (entry, status)) in results)
         {
-            if (!_all.Contains(item)) continue;
+            if (!_all.Contains(item) || item.Entry != original || _revisions.GetValueOrDefault(item.ExamId) != revision) continue;
             item.Entry = entry;
             item.Status = status;
         }
@@ -172,15 +181,28 @@ public sealed class LibraryViewModel : ObservableObject
                 case AddOutcome.Added a:
                     var item = new LibraryItem(a.Entry, a.Status, _store.LatestAttempts().GetValueOrDefault(a.Entry.ExamId));
                     _all.Add(item);
+                    BumpRevision(a.Entry.ExamId);
                     added.Add(item);
                     break;
                 case AddOutcome.AlreadyInLibrary a:
-                    if (Find(a.Entry.ExamId) is { } existing) already.Add(existing);
+                    if (Find(a.Entry.ExamId) is { } existing)
+                    {
+                        existing.Entry = a.Entry;
+                        if (a.Status is { } status) existing.Status = status;
+                        BumpRevision(a.Entry.ExamId);
+                        already.Add(existing);
+                    }
                     break;
                 case AddOutcome.SameExamDifferentFile c:
                     conflicts.Add(c);
                     break;
                 case AddOutcome.Rejected r:
+                    if (r.ExistingExamId is { } existingId && r.ExistingStatus is { } existingStatus && Find(existingId) is { } affected)
+                    {
+                        if (_store.Entry(existingId) is { } fresh) affected.Entry = fresh;
+                        affected.Status = existingStatus;
+                        BumpRevision(existingId);
+                    }
                     rejected.Add(r);
                     break;
             }
@@ -196,7 +218,9 @@ public sealed class LibraryViewModel : ObservableObject
         if (Find(entry.ExamId) is not { } item) return null;
         item.Entry = entry;
         item.Status = conflict.Inspection.StatusFor(_store.Variant);
+        BumpRevision(entry.ExamId);
         ApplyView();
+        OnPropertyChanged(nameof(ShowWelcome));
         return item;
     }
 
@@ -208,7 +232,9 @@ public sealed class LibraryViewModel : ObservableObject
         {
             item.Entry = r.Entry;
             item.Status = r.Status;
+            BumpRevision(item.ExamId);
             ApplyView();
+            OnPropertyChanged(nameof(ShowWelcome));
         }
         return outcome;
     }
@@ -216,7 +242,8 @@ public sealed class LibraryViewModel : ObservableObject
     /// <summary>Xoá khỏi thư viện (không hỏi lại, có Hoàn tác).</summary>
     public void Remove(LibraryItem item)
     {
-        _lastRemoved = _store.Remove(item.ExamId);
+        var removed = _store.Remove(item.ExamId);
+        _lastRemoved = removed is not null ? (removed, item.Status) : null;
         _all.Remove(item);
         ApplyView();
         OnPropertyChanged(nameof(CanUndoRemove));
@@ -226,13 +253,15 @@ public sealed class LibraryViewModel : ObservableObject
     /// <summary>Hoàn tác lần xoá gần nhất; trả mục được thêm lại (null nếu không còn gì để hoàn tác).</summary>
     public LibraryItem? UndoRemove()
     {
-        if (_lastRemoved is not { } removed) return null;
+        if (_lastRemoved is not { } saved) return null;
         _lastRemoved = null;
         OnPropertyChanged(nameof(CanUndoRemove));
-        if (!_store.Restore(removed)) return null;
-        var item = new LibraryItem(removed.Entry, EntryStatus.Checking, _store.LatestAttempts().GetValueOrDefault(removed.Entry.ExamId));
+        if (!_store.Restore(saved.Removed)) return null;
+        var item = new LibraryItem(saved.Removed.Entry, saved.Status, _store.LatestAttempts().GetValueOrDefault(saved.Removed.Entry.ExamId));
         _all.Add(item);
+        BumpRevision(item.ExamId);
         ApplyView();
+        OnPropertyChanged(nameof(ShowWelcome));
         return item;
     }
 
@@ -249,7 +278,11 @@ public sealed class LibraryViewModel : ObservableObject
     /// <summary>Cập nhật trạng thái một mục từ bên ngoài (đọc lại lúc Bắt đầu thất bại; exam-taking.md, Bắt đầu).</summary>
     public void UpdateStatus(Guid examId, EntryStatus status)
     {
-        if (Find(examId) is { } item) item.Status = status;
+        if (Find(examId) is { } item)
+        {
+            item.Status = status;
+            BumpRevision(examId);
+        }
         ApplyView();
     }
 

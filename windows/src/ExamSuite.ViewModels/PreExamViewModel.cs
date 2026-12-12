@@ -21,6 +21,7 @@ public enum StartBlocker
     RandomCountOutOfRange,
     TimeLimitOutOfRange,
     PracticeLocked,
+    NoQuestionsToPractice,
 }
 
 /// <summary>Một phần với ô chọn ở Theo phần.</summary>
@@ -70,7 +71,7 @@ public sealed class PreExamViewModel : ObservableObject
         _timeLimitMinutes = (int)Math.Clamp(exam.TimeLimitMinutes, 1, 600);
         if (practiceIncorrect is not null)
         {
-            _fixedQuestions = practiceIncorrect;
+            _fixedQuestions = ExistingQuestions(exam, practiceIncorrect);
             _mode = SessionMode.Practice;
         }
         else if (retake is not null)
@@ -90,11 +91,23 @@ public sealed class PreExamViewModel : ObservableObject
                     _randomCount = r.Count;
                     break;
                 case QuestionSelection.Questions q:
-                    _fixedQuestions = q.Ids;
+                    _fixedQuestions = ExistingQuestions(exam, q.Ids);
+                    _mode = SessionMode.Practice;
+                    _shuffleQuestions = false;
+                    _shuffleOptions = false;
                     break;
             }
         }
+        // Đề ẩn đáp án chỉ thi được; Luyện lại câu sai giữ Luyện tập và bị khoá kèm lý do (như PreExamModel của bản macOS).
+        if (exam.HideAnswers && _fixedQuestions is null) _mode = SessionMode.Exam;
         foreach (var c in Sections) c.PropertyChanged += (_, _) => Changed();
+    }
+
+    private static IReadOnlyList<Guid> ExistingQuestions(Exam exam, IReadOnlyList<Guid> ids)
+    {
+        var known = exam.AllQuestions.Select(q => q.Id).ToHashSet();
+        var seen = new HashSet<Guid>();
+        return ids.Where(id => known.Contains(id) && seen.Add(id)).ToList();
     }
 
     public Exam Exam { get; }
@@ -192,6 +205,7 @@ public sealed class PreExamViewModel : ObservableObject
         {
             if (Mode == SessionMode.Practice && !PracticeAllowed) return StartBlocker.PracticeLocked;
             if (CandidateName.Trim().Length == 0) return StartBlocker.NameEmpty;
+            if (IsFixedSelection && _fixedQuestions!.Count == 0) return StartBlocker.NoQuestionsToPractice;
             if (!IsFixedSelection && Selection == SelectionKind.Sections && QuestionCount == 0) return StartBlocker.NoSectionsSelected;
             if (!IsFixedSelection && Selection == SelectionKind.Random && (RandomCount < 1 || RandomCount > Exam.QuestionCount)) return StartBlocker.RandomCountOutOfRange;
             if (Mode == SessionMode.Exam && (TimeLimitMinutes < ExamSession.TimeLimitMin || TimeLimitMinutes > ExamSession.TimeLimitMax)) return StartBlocker.TimeLimitOutOfRange;

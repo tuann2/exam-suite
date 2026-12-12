@@ -183,7 +183,10 @@ public class LibraryViewModelTests
         vm.Remove(item);
         Assert.Single(vm.Visible);
         Assert.True(vm.CanUndoRemove);
-        Assert.Equal(item.ExamId, vm.UndoRemove()!.ExamId);
+        var restored = vm.UndoRemove()!;
+        Assert.Equal(item.ExamId, restored.ExamId);
+        Assert.True(restored.CanStart);
+        Assert.Equal(EntryStatusKind.Ready, restored.Status.Kind);
         Assert.Equal(2, vm.Visible.Count);
         Assert.False(vm.CanUndoRemove);
     }
@@ -230,6 +233,38 @@ public class LibraryViewModelTests
         await vm.RefreshAllAsync();
         Assert.Equal(EntryStatusKind.Missing, vm.Visible[0].Status.Kind);
         Assert.False(vm.Visible[0].CanStart);
+    }
+
+    [Fact]
+    public async Task Thêm_lại_file_hỏng_cập_nhật_trạng_thái_thẻ_và_Hoàn_tác_khôi_phục_cả_ShowWelcome()
+    {
+        using var dir = new TempDir();
+        var data = dir.File("data");
+        var store = LibraryStore.Open(data, AppVariant.Student);
+        SampleExams.InstallIfNeeded(store, Repo.Samples, data);
+        var vm = new LibraryViewModel(store);
+        vm.Load();
+        await vm.RefreshAllAsync();
+        Assert.True(vm.ShowWelcome);
+
+        // Xoá tất cả đề mẫu -> ShowWelcome tắt; Hoàn tác -> ShowWelcome bật lại và thẻ giữ Ready.
+        var samples = vm.All.ToList();
+        foreach (var s in samples) vm.Remove(s);
+        Assert.False(vm.ShowWelcome);
+        var restored = vm.UndoRemove()!;
+        Assert.True(vm.ShowWelcome);
+        Assert.Equal(EntryStatusKind.Ready, restored.Status.Kind);
+
+        // Thêm lại cùng file nhưng file đã bị hỏng: thẻ phải chuyển Corrupt.
+        var path = Copy(dir, "kien-thuc-chung");
+        await vm.AddFilesAsync([path]);
+        var added = vm.Find(store.Entries().Single(e => LibraryStore.SamePath(e.Path, path)).ExamId)!;
+        Assert.True(added.CanStart);
+        File.WriteAllText(path, "không phải zip");
+        var report = await vm.AddFilesAsync([path]);
+        Assert.Single(report.Rejected);
+        Assert.Equal(EntryStatusKind.Corrupt, added.Status.Kind);
+        Assert.False(added.CanStart);
     }
 }
 
@@ -300,6 +335,43 @@ public class PreExamViewModelTests
         Assert.Equal(ids, Assert.IsType<QuestionSelection.Questions>(request.Options.Selection).Ids);
         Assert.False(request.Options.ShuffleQuestions);
         Assert.Equal(2, practice.QuestionCount);
+    }
+
+    [Fact]
+    public void Làm_lại_câu_sai_lọc_câu_đã_xoá_khoá_khi_còn_0_câu_và_hideAnswers_đổi_sang_Thi_khi_Làm_lại()
+    {
+        var missingId = Guid.NewGuid();
+        var existingId = ExamWithSections.AllQuestions.First().Id;
+        var retakeQuestions = new SessionRequest(SessionMode.Practice, new CompositionOptions(new QuestionSelection.Questions([existingId, missingId, existingId]), true, true, 1), null, "A");
+        var vm = new PreExamViewModel(ExamWithSections, SessionMode.Exam, "A", retakeQuestions);
+        Assert.True(vm.IsFixedSelection);
+        Assert.Equal(SessionMode.Practice, vm.Mode);
+        Assert.Equal(1, vm.QuestionCount);
+        Assert.True(vm.CanStart);
+        var req = vm.BuildRequest(9);
+        Assert.Equal([existingId], Assert.IsType<QuestionSelection.Questions>(req.Options.Selection).Ids);
+        Assert.False(req.Options.ShuffleQuestions);
+        Assert.False(req.Options.ShuffleOptions);
+
+        // Khi không còn câu nào trong đề: khoá bằng NoQuestionsToPractice, không cho BuildRequest.
+        var emptyRetake = new SessionRequest(SessionMode.Practice, new CompositionOptions(new QuestionSelection.Questions([missingId]), false, false, 1), null, "A");
+        var blocked = new PreExamViewModel(ExamWithSections, SessionMode.Practice, "A", emptyRetake);
+        Assert.Equal(0, blocked.QuestionCount);
+        Assert.Equal(StartBlocker.NoQuestionsToPractice, blocked.Blocker);
+        Assert.False(blocked.CanStart);
+
+        var emptyPractice = new PreExamViewModel(ExamWithSections, SessionMode.Practice, "A", practiceIncorrect: []);
+        Assert.Equal(StartBlocker.NoQuestionsToPractice, emptyPractice.Blocker);
+
+        // Đề chuyển sang hideAnswers = true sau lần trước Luyện tập: Làm lại tự đổi sang Thi.
+        var retakePractice = new SessionRequest(SessionMode.Practice, new CompositionOptions(QuestionSelection.All.Instance, false, false, 1), null, "A");
+        var hiddenRetake = new PreExamViewModel(ExamWithSections with { HideAnswers = true }, SessionMode.Practice, "A", retakePractice);
+        Assert.Equal(SessionMode.Exam, hiddenRetake.Mode);
+        Assert.True(hiddenRetake.CanStart);
+
+        // Đề ẩn đáp án nhưng Luyện lại câu sai vẫn bị khoá PracticeLocked.
+        var hiddenIncorrect = new PreExamViewModel(ExamWithSections with { HideAnswers = true }, SessionMode.Exam, "A", practiceIncorrect: [existingId]);
+        Assert.Equal(StartBlocker.PracticeLocked, hiddenIncorrect.Blocker);
     }
 }
 
@@ -450,6 +522,41 @@ public class ResultsViewModelTests
         Assert.Equal(10, new ResultsViewModel(current, null, previous).PercentChange);
         Assert.Null(ResultsViewModel.PreviousSameMode([current], current));
         Assert.Null(ResultsViewModel.TryDecode(current));
+    }
+
+    [Fact]
+    public void So_với_lần_trước_bỏ_qua_đề_khác_và_phân_biệt_bằng_StartedAt_và_Id_khi_cùng_thời_điểm_nộp()
+    {
+        var examA = Id(1);
+        var examB = Id(2);
+        var t = new DateTimeOffset(2026, 12, 12, 8, 0, 0, TimeSpan.Zero);
+        var otherExam = new AttemptRecord(Guid.NewGuid(), examB, "Đề B", "A", "exam", t.AddMinutes(-2), t.AddMinutes(-1), 60, 990, 99, true, 10, 10, "{}");
+        var id1 = Guid.Parse("00000000-0000-4000-8000-000000000001");
+        var id2 = Guid.Parse("00000000-0000-4000-8000-000000000002");
+        var olderSameSubmit = new AttemptRecord(id2, examA, "Đề A", "A", "exam", t.AddMinutes(-5), t, 300, 600, 60, false, 10, 6, "{}");
+        var newerSameSubmit = new AttemptRecord(id1, examA, "Đề A", "A", "exam", t.AddMinutes(-5), t, 300, 800, 80, true, 10, 8, "{}");
+        var earlierStart = new AttemptRecord(Guid.NewGuid(), examA, "Đề A", "A", "exam", t.AddMinutes(-10), t, 600, 500, 50, false, 10, 5, "{}");
+
+        Assert.Equal(olderSameSubmit.Id, ResultsViewModel.PreviousSameMode([otherExam, olderSameSubmit, newerSameSubmit, earlierStart], newerSameSubmit)!.Id);
+        Assert.Equal(earlierStart.Id, ResultsViewModel.PreviousSameMode([otherExam, olderSameSubmit, newerSameSubmit, earlierStart], olderSameSubmit)!.Id);
+        Assert.Null(ResultsViewModel.PreviousSameMode([otherExam, newerSameSubmit], newerSameSubmit));
+    }
+
+    [Fact]
+    public void TryDecode_trả_null_khi_payload_lệch_tóm_tắt_lần_thi()
+    {
+        var exam = Simple(3);
+        var attempt = AttemptViewModel.Start(exam, new SessionRequest(SessionMode.Practice, new CompositionOptions(QuestionSelection.All.Instance, false, false, 1), null, "A"), new FakeClock(), null);
+        attempt.OpenReview();
+        var record = attempt.Submit()!.Record;
+        Assert.NotNull(ResultsViewModel.TryDecode(record));
+        Assert.Null(ResultsViewModel.TryDecode(record with { ExamId = Guid.NewGuid() }));
+        Assert.Null(ResultsViewModel.TryDecode(record with { Mode = "exam" }));
+        Assert.Null(ResultsViewModel.TryDecode(record with { Score1000 = record.Score1000 + 1 }));
+        Assert.Null(ResultsViewModel.TryDecode(record with { Percent = record.Percent + 1 }));
+        Assert.Null(ResultsViewModel.TryDecode(record with { Passed = !record.Passed }));
+        Assert.Null(ResultsViewModel.TryDecode(record with { Correct = record.Correct + 1 }));
+        Assert.Null(ResultsViewModel.TryDecode(record with { Total = record.Total + 1 }));
     }
 
     [Fact]

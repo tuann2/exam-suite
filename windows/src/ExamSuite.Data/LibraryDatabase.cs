@@ -48,8 +48,8 @@ public sealed class LibraryDatabase
             SqliteConnection.ClearAllPools();
             var stamp = (now ?? DateTimeOffset.UtcNow).ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
             var broken = db.Path + ".broken-" + stamp;
-            File.Move(db.Path, broken, overwrite: true);
-            foreach (var suffix in new[] { "-wal", "-shm" })
+            if (File.Exists(db.Path)) File.Move(db.Path, broken, overwrite: true);
+            foreach (var suffix in new[] { "-wal", "-shm", "-journal" })
             {
                 if (File.Exists(db.Path + suffix)) File.Move(db.Path + suffix, broken + suffix, overwrite: true);
             }
@@ -78,7 +78,7 @@ public sealed class LibraryDatabase
             if (check.ExecuteScalar() as string != "ok") throw new InvalidDataException("integrity_check"); // l10n-ignore
         }
         var version = UserVersion(connection);
-        if (version > CurrentVersion) throw new InvalidDataException($"kho v{version} mới hơn app (v{CurrentVersion})"); // l10n-ignore
+        if (version < 0 || version > CurrentVersion) throw new InvalidDataException($"kho v{version} không hợp lệ (app hiểu tới v{CurrentVersion})"); // l10n-ignore
         if (version == 0)
         {
             using var tx = connection.BeginTransaction();

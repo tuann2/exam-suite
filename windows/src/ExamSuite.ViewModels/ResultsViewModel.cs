@@ -72,17 +72,40 @@ public sealed class ResultsViewModel
     public SessionRequest? RetakeRequest =>
         Payload is { } p ? new SessionRequest(p.Mode, p.Paper.Options, p.TimeLimitMinutes, Record.CandidateName) : null;
 
-    /// <summary>Lần trước cùng đề cùng chế độ, nộp trước lần này.</summary>
+    /// <summary>Lần trước cùng đề cùng chế độ, nộp trước lần này (theo thứ tự SubmittedAt, StartedAt, Id như bản macOS).</summary>
     public static AttemptRecord? PreviousSameMode(IEnumerable<AttemptRecord> attemptsOfExam, AttemptRecord current) =>
-        attemptsOfExam.Where(a => a.Id != current.Id && a.Mode == current.Mode && a.SubmittedAt < current.SubmittedAt)
-            .OrderByDescending(a => a.SubmittedAt).FirstOrDefault();
+        attemptsOfExam
+            .Where(a => a.Id != current.Id && a.ExamId == current.ExamId && a.Mode == current.Mode && IsOlderThan(a, current))
+            .OrderByDescending(a => a.SubmittedAt)
+            .ThenByDescending(a => a.StartedAt)
+            .ThenBy(a => a.Id.ToString(), StringComparer.Ordinal)
+            .FirstOrDefault();
 
-    /// <summary>Đọc chi tiết lần thi; hỏng hay bản mới hơn thì null (Kết quả vẫn xem được, không có Làm lại; phương án 12).</summary>
+    private static bool IsOlderThan(AttemptRecord candidate, AttemptRecord current)
+    {
+        if (candidate.SubmittedAt != current.SubmittedAt) return candidate.SubmittedAt < current.SubmittedAt;
+        if (candidate.StartedAt != current.StartedAt) return candidate.StartedAt < current.StartedAt;
+        return string.CompareOrdinal(candidate.Id.ToString(), current.Id.ToString()) > 0;
+    }
+
+    /// <summary>Đọc chi tiết lần thi và đối chiếu với tóm tắt; hỏng, bản mới hơn hay lệch tóm tắt thì null (phương án 12).</summary>
     public static AttemptPayload? TryDecode(AttemptRecord record)
     {
         try
         {
-            return AttemptPayload.Decode(record.Payload);
+            var payload = AttemptPayload.Decode(record.Payload);
+            var r = payload.Result;
+            if (payload.ExamId != record.ExamId
+                || payload.Mode.Raw() != record.Mode
+                || r.Correct != record.Correct
+                || r.Total != record.Total
+                || r.Score1000 != record.Score1000
+                || r.Percent != record.Percent
+                || r.Passed != record.Passed)
+            {
+                return null;
+            }
+            return payload;
         }
         catch (AttemptPayloadException)
         {

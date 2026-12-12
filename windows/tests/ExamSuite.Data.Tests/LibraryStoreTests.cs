@@ -67,10 +67,38 @@ public class LibraryDatabaseTests
     public void Kho_hỏng_đổi_tên_broken_tạo_kho_mới_không_crash()
     {
         using var dir = new TempDir();
-        System.IO.File.WriteAllText(dir.File(LibraryDatabase.FileName), "không phải SQLite");
+        var dbPath = dir.File(LibraryDatabase.FileName);
+        System.IO.File.WriteAllText(dbPath, "không phải SQLite");
+        var junk = new byte[4096];
+        Array.Fill(junk, (byte)'X');
+        System.IO.File.WriteAllBytes(dbPath + "-wal", junk);
+        System.IO.File.WriteAllBytes(dbPath + "-shm", junk);
+        System.IO.File.WriteAllBytes(dbPath + "-journal", junk);
         var store = LibraryStore.Open(dir.Path, AppVariant.Student);
         Assert.NotNull(store.RecoveredFrom);
         Assert.StartsWith(LibraryDatabase.FileName + ".broken-", System.IO.Path.GetFileName(store.RecoveredFrom), StringComparison.Ordinal);
+        Assert.True(System.IO.File.Exists(store.RecoveredFrom));
+        Assert.False(System.IO.File.Exists(dbPath + "-journal"));
+        Assert.Empty(store.Entries());
+        store.SetSetting(SettingKeys.LibrarySort, "name");
+        Assert.Equal("name", store.Setting(SettingKeys.LibrarySort));
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(-1)]
+    public void Kho_user_version_không_hợp_lệ_được_phục_hồi_như_kho_hỏng(int badVersion)
+    {
+        using var dir = new TempDir();
+        using (var c = new SqliteConnection($"Data Source={dir.File(LibraryDatabase.FileName)};Pooling=False"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = $"PRAGMA user_version = {badVersion.ToString(System.Globalization.CultureInfo.InvariantCulture)};";
+            cmd.ExecuteNonQuery();
+        }
+        var store = LibraryStore.Open(dir.Path, AppVariant.Student);
+        Assert.NotNull(store.RecoveredFrom);
         Assert.True(System.IO.File.Exists(store.RecoveredFrom));
         Assert.Empty(store.Entries());
     }
@@ -265,5 +293,158 @@ public class LibraryStoreTests
         Assert.EndsWith("ExamSuite", AppDataPaths.Default(AppVariant.Student, false), StringComparison.Ordinal);
         Assert.EndsWith("ExamSuite-Debug", AppDataPaths.Default(AppVariant.Student, true), StringComparison.Ordinal);
         Assert.EndsWith("ExamSuiteAdmin", AppDataPaths.Default(AppVariant.Admin, false), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Lần_thi_khác_múi_giờ_và_cùng_thời_điểm_nộp_sắp_đúng_thứ_tự_thời_gian()
+    {
+        using var dir = new TempDir();
+        var store = LibraryStore.Open(dir.File("data"), AppVariant.Student);
+        var exam = Guid.NewGuid();
+        var olderPlus7 = new DateTimeOffset(2026, 12, 12, 10, 0, 0, TimeSpan.FromHours(7)); // 03:00Z
+        var newerUtc = new DateTimeOffset(2026, 12, 12, 4, 0, 0, TimeSpan.Zero);            // 04:00Z
+        var sameSubmitEarlyStart = new AttemptRecord(Guid.Parse("00000000-0000-4000-8000-000000000001"), exam, "Đề", "A", "exam",
+            newerUtc.AddMinutes(-10), newerUtc, 600, 700, 70, true, 5, 3, "{}");
+        var sameSubmitLaterStart = new AttemptRecord(Guid.Parse("00000000-0000-4000-8000-000000000002"), exam, "Đề", "A", "exam",
+            newerUtc.AddMinutes(-5), newerUtc, 300, 900, 90, true, 5, 4, "{}");
+        var older = new AttemptRecord(Guid.Parse("00000000-0000-4000-8000-000000000003"), exam, "Đề", "A", "exam",
+            olderPlus7.AddMinutes(-5), olderPlus7, 300, 500, 50, false, 5, 2, "{}");
+        store.SaveAttempt(older);
+        store.SaveAttempt(sameSubmitEarlyStart);
+        store.SaveAttempt(sameSubmitLaterStart);
+        Assert.Equal([900, 700, 500], store.Attempts(exam).Select(a => a.Score1000).ToList());
+        Assert.Equal(900, store.LatestAttempts()[exam].Score1000);
+    }
+
+    [Fact]
+    public void Tìm_file_từ_chối_file_lỗi_nghiêm_và_oef_lỗi_không_lộn_thành_khác_đề_và_bỏ_cờ_đề_mẫu()
+    {
+        using var dir = new TempDir();
+        var data = dir.File("data");
+        var student = LibraryStore.Open(data, AppVariant.Student);
+        var path = CopyFixture(dir, "kien-thuc-chung.exam");
+        var entry = ((AddOutcome.Added)student.Add(path, isSample: true)).Entry;
+        Assert.True(entry.IsSample);
+
+        // Bản .exam cùng id nhưng thiếu ảnh (FailsStrict): Học viên phải từ chối bằng Unreadable.
+        var badExam = dir.File("thieu-anh.exam");
+        System.IO.File.Copy(Zip.ManifestOnly(System.IO.File.ReadAllBytes(System.IO.Path.Combine(Repo.ExamDir("kien-thuc-chung"), "exam.json"))), badExam);
+        Assert.IsType<RelocateOutcome.Unreadable>(student.Relocate(entry.ExamId, badExam));
+
+        // File .oef hỏng nghiêm (không có ExamId): phải là Unreadable, không phải DifferentExam(null).
+        var badOef = CopyFixture(dir, "cau-khong-lua-chon.oef");
+        Assert.IsType<RelocateOutcome.Unreadable>(student.Relocate(entry.ExamId, badOef));
+
+        // Bản Admin chấp nhận file có lỗi khi Tìm file… và bỏ cờ isSample.
+        var admin = LibraryStore.Open(dir.File("admin"), AppVariant.Admin);
+        var adminEntry = ((AddOutcome.Added)admin.Add(path, isSample: true)).Entry;
+        var adminRelocated = Assert.IsType<RelocateOutcome.Relocated>(admin.Relocate(adminEntry.ExamId, badExam));
+        Assert.Equal(EntryStatusKind.ReadableWithIssues, adminRelocated.Status.Kind);
+        Assert.False(adminRelocated.Entry.IsSample);
+
+        // Dùng file mới cũng bỏ cờ đề mẫu.
+        var copy = CopyFixture(dir, "kien-thuc-chung.exam", "nguoi-dung.exam");
+        var conflict = Assert.IsType<AddOutcome.SameExamDifferentFile>(student.Add(copy));
+        var used = student.UseNewFile(conflict);
+        Assert.False(used.IsSample);
+    }
+
+    [Fact]
+    public void Thêm_lại_cùng_file_cập_nhật_trạng_thái_và_lỗi_1_vấn_đề_ghi_ErrorCount_bằng_1()
+    {
+        using var dir = new TempDir();
+        var student = LibraryStore.Open(dir.File("data"), AppVariant.Student);
+        var path = CopyFixture(dir, "kien-thuc-chung.exam");
+        var entry = ((AddOutcome.Added)student.Add(path)).Entry;
+
+        // Sửa cùng file thành thiếu ảnh (cùng examId, FailsStrict): thêm lại trả AlreadyInLibrary kèm trạng thái Invalid.
+        System.IO.File.Copy(Zip.ManifestOnly(System.IO.File.ReadAllBytes(System.IO.Path.Combine(Repo.ExamDir("kien-thuc-chung"), "exam.json"))), path, overwrite: true);
+        var again = Assert.IsType<AddOutcome.AlreadyInLibrary>(student.Add(path));
+        Assert.Equal(EntryStatusKind.Invalid, again.Status!.Kind);
+
+        // Sửa cùng file thành file hỏng không đọc được (không có examId): Rejected mang ExistingExamId và Corrupt.
+        System.IO.File.WriteAllText(path, "rác");
+        var rejected = Assert.IsType<AddOutcome.Rejected>(student.Add(path));
+        Assert.Equal(entry.ExamId, rejected.ExistingExamId);
+        Assert.Equal(EntryStatusKind.Corrupt, rejected.ExistingStatus!.Kind);
+
+        // Thay cùng đường dẫn bằng đề KHÁC bị lỗi nghiêm: KHÔNG ghi đè Summary/Facts của đề cũ, báo Missing.
+        var originalSummary = student.Entry(entry.ExamId)!.Summary;
+        var originalFacts = student.Entry(entry.ExamId)!.Facts;
+        System.IO.File.Copy(Zip.ManifestOnly(System.IO.File.ReadAllBytes(System.IO.Path.Combine(Repo.Fixtures, "invalid", "one-option.json"))), path, overwrite: true);
+        var replacedByOther = Assert.IsType<AddOutcome.Rejected>(student.Add(path));
+        Assert.Equal(entry.ExamId, replacedByOther.ExistingExamId);
+        Assert.Equal(EntryStatusKind.Missing, replacedByOther.ExistingStatus!.Kind);
+        Assert.Equal(originalSummary, student.Entry(entry.ExamId)!.Summary);
+        Assert.Equal(originalFacts, student.Entry(entry.ExamId)!.Facts);
+
+        // File ở đường dẫn cũ đã bị xoá rồi gọi Add lại: báo Missing, không ghi đè Facts thành null.
+        System.IO.File.Delete(path);
+        var deletedAdd = Assert.IsType<AddOutcome.Rejected>(student.Add(path));
+        Assert.Equal(entry.ExamId, deletedAdd.ExistingExamId);
+        Assert.Equal(EntryStatusKind.Missing, deletedAdd.ExistingStatus!.Kind);
+        Assert.Equal(originalFacts, student.Entry(entry.ExamId)!.Facts);
+
+        // Kiểm đề có đúng 1 lỗi ValidationFailed (ErrorCount == 1) và nhiều lỗi (ErrorCount == số lỗi).
+        var oneIssue = dir.File("mot-loi.exam");
+        System.IO.File.Copy(Zip.ManifestOnly(System.IO.File.ReadAllBytes(System.IO.Path.Combine(Repo.Fixtures, "invalid", "whitespace-only-title.json"))), oneIssue);
+        var singleInspection = ExamFileInspector.Inspect(oneIssue);
+        Assert.Equal(VerdictKind.FailsStrict, singleInspection.Verdict);
+        Assert.Equal(1, singleInspection.Problem!.ErrorCount);
+
+        var twoIssues = dir.File("hai-loi.exam");
+        System.IO.File.Copy(Zip.ManifestOnly(System.IO.File.ReadAllBytes(System.IO.Path.Combine(Repo.Fixtures, "invalid", "one-option.json"))), twoIssues);
+        var multiInspection = ExamFileInspector.Inspect(twoIssues);
+        Assert.Equal(VerdictKind.FailsStrict, multiInspection.Verdict);
+        Assert.Equal(2, multiInspection.Problem!.ErrorCount);
+    }
+
+    [Fact]
+    public void Làm_mới_cũ_không_ghi_đè_mục_đã_Tìm_file_sang_đường_dẫn_khác()
+    {
+        using var dir = new TempDir();
+        var store = LibraryStore.Open(dir.File("data"), AppVariant.Student);
+        var first = CopyFixture(dir, "kien-thuc-chung.exam");
+        var second = CopyFixture(dir, "kien-thuc-chung.exam", "moi.exam");
+        var oldEntry = ((AddOutcome.Added)store.Add(first)).Entry;
+        var relocated = Assert.IsType<RelocateOutcome.Relocated>(store.Relocate(oldEntry.ExamId, second)).Entry;
+
+        // Thay đổi file cũ để buộc Refresh muốn Upsert, nhưng kho đã trỏ sang second: không được ghi đè.
+        System.IO.File.Copy(Zip.ManifestOnly(System.IO.File.ReadAllBytes(System.IO.Path.Combine(Repo.ExamDir("kien-thuc-chung"), "exam.json"))), first, overwrite: true);
+        var (after, _) = store.Refresh(oldEntry, EntryStatus.Ready);
+        Assert.Equal(relocated.Path, after.Path);
+        Assert.Equal(relocated.Path, store.Entry(oldEntry.ExamId)!.Path);
+
+        // Refresh từ snapshot cũ có IsSample = true sau khi Relocate cùng đường dẫn đã xoá IsSample: giữ IsSample = false.
+        var samplePath = CopyFixture(dir, "toi-thieu.exam");
+        var sampleOld = ((AddOutcome.Added)store.Add(samplePath, isSample: true)).Entry;
+        Assert.IsType<RelocateOutcome.Relocated>(store.Relocate(sampleOld.ExamId, samplePath));
+        Assert.False(store.Entry(sampleOld.ExamId)!.IsSample);
+        var (refreshedSample, _) = store.Refresh(sampleOld, EntryStatus.Checking);
+        Assert.False(refreshedSample.IsSample);
+        Assert.False(store.Entry(sampleOld.ExamId)!.IsSample);
+    }
+
+    [Fact]
+    public void Đề_mẫu_thiếu_nguồn_không_đánh_dấu_đã_cài_và_cài_lại_không_ghi_đè_file_đã_có()
+    {
+        using var dir = new TempDir();
+        var data = dir.File("data");
+        var store = LibraryStore.Open(data, AppVariant.Student);
+        Assert.Empty(SampleExams.InstallIfNeeded(store, dir.File("khong-ton-tai"), data));
+        Assert.Null(store.Setting(SettingKeys.SamplesInstalled));
+
+        // Khi nguồn có sẵn ở lần mở sau, đề mẫu vẫn được cài bình thường.
+        var installed = SampleExams.InstallIfNeeded(store, Repo.Samples, data);
+        Assert.Equal(2, installed.Count);
+        Assert.Equal("1", store.Setting(SettingKeys.SamplesInstalled));
+
+        // Gọi Install trực tiếp khi đề đã có trong kho và file còn trên đĩa: không ghi đè file.
+        var sampleEntry = store.Entries()[0];
+        var sentinelTime = new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        System.IO.File.SetLastWriteTimeUtc(sampleEntry.Path, sentinelTime);
+        var reinstall = SampleExams.Install(store, Repo.Samples, data);
+        Assert.All(reinstall, r => Assert.IsType<AddOutcome.AlreadyInLibrary>(r.Outcome));
+        Assert.Equal(sentinelTime, System.IO.File.GetLastWriteTimeUtc(sampleEntry.Path));
     }
 }

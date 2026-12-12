@@ -95,10 +95,14 @@ public static class ExamFileInspector
             : new Inspection(VerdictKind.Corrupt, FileProblem.From(error), null, null, facts);
 
     /// <summary>Lỗi kiểm đề chỉ giữ số lỗi và lỗi đầu (đề 2.000 câu có thể có hàng nghìn lỗi), như <c>FileProblemReason</c> bản macOS.</summary>
-    private static FileProblem Reason(ExamFileError error) =>
-        error is ExamFileError.ValidationFailed { Issues.Count: > 1 } v
-            ? new FileProblem(FileProblemKind.Package, new ExamFileError.ValidationFailed([v.Issues[0]]), ErrorCount: v.Issues.Count)
-            : FileProblem.From(error);
+    private static FileProblem Reason(ExamFileError error) => error switch
+    {
+        ExamFileError.ValidationFailed { Issues.Count: > 1 } v =>
+            new FileProblem(FileProblemKind.Package, new ExamFileError.ValidationFailed([v.Issues[0]]), ErrorCount: v.Issues.Count),
+        ExamFileError.ValidationFailed { Issues.Count: 1 } v =>
+            new FileProblem(FileProblemKind.Package, v, ErrorCount: 1),
+        _ => FileProblem.From(error),
+    };
 
     /// <summary>
     /// <c>false</c> với lỗi xảy ra trước mọi bước chỉ có ở chế độ nghiêm (zip hỏng, phiên bản, quá lớn…): đọc dễ sẽ gặp
