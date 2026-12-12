@@ -13,6 +13,7 @@ $windows = Split-Path -Parent $PSScriptRoot
 Set-Location $windows
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 $env:DOTNET_NOLOGO = '1'
+$env:PYTHONUTF8 = '1'
 
 # Chạy được cả Windows PowerShell 5.1 (VM) lẫn PowerShell 7 (CI, macOS).
 $python = Get-Command python3 -ErrorAction SilentlyContinue

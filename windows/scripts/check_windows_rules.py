@@ -234,6 +234,10 @@ def self_test() -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    # Windows in bằng bảng mã cp1252 nếu không bật UTF-8: câu tiếng Việt làm script lỗi (CI lần đầu, PR #17).
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     failures = self_test()
     if failures:
         print("check_windows_rules: tự kiểm thất bại:", *failures, sep="\n  ")
