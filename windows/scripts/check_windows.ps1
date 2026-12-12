@@ -1,12 +1,17 @@
 ﻿<#
 .SYNOPSIS
-  Kiểm bản Windows: luật repo (check_windows_rules.py), build và test (plan-windows-v1.md Phần 4).
-  Đúng các bước của job `windows` trong .github/workflows/windows.yml. Không ghi commit status.
+  Kiểm bản Windows (plan-windows-v1.md Phần 4): luật repo (check_windows_rules.py, strings.py --check), test các project
+  net10.0 thuần, build app WinUI (Windows), kiểm ranh giới ADR 0003 trên thư mục build. Đúng các bước của job `windows`
+  trong .github/workflows/windows.yml. Không ghi commit status.
 
 .PARAMETER Portable
-  Chỉ build và test ExamSuite.Portable.slnx (project net10.0 thuần), dùng khi máy không phải Windows.
+  Chỉ luật và test (không build app WinUI): dùng khi máy không phải Windows.
+.PARAMETER Rid
+  Runtime của app WinUI khi build (win-x64 mặc định, hoặc win-arm64).
+.PARAMETER Package
+  Đóng thêm .zip tự chứa (Release) của bản Học viên vào windows/artifacts/.
 #>
-param([switch]$Portable)
+param([switch]$Portable, [string]$Rid = 'win-x64', [switch]$Package)
 
 $ErrorActionPreference = 'Stop'
 $windows = Split-Path -Parent $PSScriptRoot
@@ -21,9 +26,36 @@ if (-not $python) { $python = Get-Command python -ErrorAction SilentlyContinue }
 if (-not $python) { throw 'Cần Python 3 để chạy windows/scripts/check_windows_rules.py' }
 & $python.Source (Join-Path $PSScriptRoot 'check_windows_rules.py')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $python.Source (Join-Path $PSScriptRoot 'strings.py') --check
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+dotnet test ExamSuite.Portable.slnx --nologo -c Debug
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $onWindows = $env:OS -eq 'Windows_NT'
-$solution = if ($Portable -or -not $onWindows) { 'ExamSuite.Portable.slnx' } else { 'ExamSuite.slnx' }
-dotnet test $solution --nologo -c Debug
+if ($Portable -or -not $onWindows) {
+    Write-Host 'check_windows: đạt (luật + test project thuần)'
+    exit 0
+}
+
+$platform = if ($Rid -eq 'win-arm64') { 'ARM64' } else { 'x64' }
+dotnet build src/ExamSuite.Student/ExamSuite.Student.csproj --nologo -c Debug -r $Rid -p:Platform=$platform
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-Write-Host "check_windows: đạt ($solution)"
+$output = Join-Path $windows "src/ExamSuite.Student/bin/$platform/Debug/net10.0-windows10.0.22621.0/$Rid"
+& $python.Source (Join-Path $PSScriptRoot 'check_windows_rules.py') --publish-dir $output
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+if ($Package) {
+    $version = ([xml](Get-Content src/ExamSuite.Student/ExamSuite.Student.csproj)).Project.PropertyGroup.Version | Select-Object -First 1
+    $publish = Join-Path $windows "artifacts/publish/ExamSuite-$version-$Rid"
+    if (Test-Path $publish) { Remove-Item -Recurse -Force $publish }
+    dotnet publish src/ExamSuite.Student/ExamSuite.Student.csproj --nologo -c Release -r $Rid -p:Platform=$platform -o $publish
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $python.Source (Join-Path $PSScriptRoot 'check_windows_rules.py') --publish-dir $publish --release-dir $publish
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    $zip = Join-Path $windows "artifacts/ExamSuite-$version-$Rid.zip"
+    if (Test-Path $zip) { Remove-Item -Force $zip }
+    Compress-Archive -Path (Join-Path $publish '*') -DestinationPath $zip
+    Write-Host "check_windows: đã đóng $zip"
+}
+Write-Host "check_windows: đạt ($Rid)"

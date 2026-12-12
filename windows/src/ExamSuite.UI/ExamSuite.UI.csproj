@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Giao diện WinUI 3 dùng chung hai bản app (Thư viện, Trước khi thi, làm bài → Xem lại; plan-windows-v1.md Phần 2).
+       Không tham chiếu ExamSuite.Authoring*/ExamSuite.Import (ADR 0003). Chữ giao diện ở Strings/<ngôn ngữ>/Resources.resw. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
+    <RootNamespace>ExamSuite.UI</RootNamespace>
+    <UseWinUI>true</UseWinUI>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <DefaultLanguage>vi-VN</DefaultLanguage>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- QueryUnbiasedInterruptTime qua LibraryImport (đồng hồ phiên thi). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ExamSuite.ViewModels\ExamSuite.ViewModels.csproj" />
+  </ItemGroup>
+</Project>

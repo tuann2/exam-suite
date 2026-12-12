@@ -65,6 +65,13 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
         Trước khi thi, làm bài, Kết quả, Xem lại (25 test)
   - [ ] Review độc lập phần Data (AGY), PR
 - [ ] W3 · `ExamSuite.UI`, `ExamSuite.Student`, chạy thử trên VM, `.zip` → cổng GW1
+  - [x] Khung WinUI 3 (Windows App SDK 2.7.2, không đóng gói, tự chứa) build bằng `dotnet` CLI trên VM arm64
+  - [x] Thư viện, Trước khi thi, cửa sổ làm bài (lựa chọn A–Z, bảng câu hỏi, đồng hồ, Tạm dừng, Kiểm tra đáp án, Nền đọc,
+        cỡ chữ, MenuBar), Rà soát & nộp, Kết quả, Xem lại, Làm lại, Luyện lại câu sai, Lịch sử thi; chữ vi/en (`strings.py`)
+  - [x] Chạy thử trên VM qua UI Automation: thêm đề mẫu, Luyện tập → Kiểm tra đáp án → Rà soát → xác nhận nộp → Kết quả →
+        Xem lại; bản Release tự chứa chạy được từ thư mục publish
+  - [x] `.zip` tự chứa x64 và arm64 (~94 MB); `check_windows.ps1 -Package`, workflow tải `.zip` làm artifact
+  - [ ] PR (sau khi #17 merge: xếp chồng tối đa một tầng)
 - [ ] W4a · Soạn đề → W4b · Import → cổng GW2
 - [ ] W5 · Hoàn thiện, UI test, đo, bộ cài → cổng GW3
 
@@ -84,6 +91,13 @@ chạy `C:\src\test.ps1` rồi lấy log về. Oracle (`fixtures/`, `schema/`, �
   thẻ lưu để hiện ngay). Lý do có mã (`FileProblem` giữ `ExamFileError`), giao diện dựng câu từ `.resw`.
 - 2026-12-12: Bảng màu tương phản đo trên nền cửa sổ/thẻ của Windows 11 (sáng `#FFFFFF`–`#EBEBEB`, tối `#202020`–`#323232`);
   "Theo hệ thống" của Nền đọc dùng nền thẻ của Windows 11.
+- 2026-12-12: Giao diện WinUI dựng bằng C# (XAML chỉ cho `App` và theme): build qua `dotnet` CLI trên VM ổn định hơn,
+  luật "không chuỗi tiếng Việt viết cứng trong code giao diện" của `check_windows_rules.py` thay cho kiểm `x:Uid`.
+  Chữ giao diện sinh từ một nguồn `windows/scripts/strings.py` (vi-VN nguồn, en-US), `--check` trong `check_windows.ps1`.
+- 2026-12-12: `dotnet publish` của app không đóng gói không chép `ExamSuite.pri`: target `CopyAppPriToPublish` chép từ
+  thư mục build; `Loc` có đường lùi đọc thẳng `ExamSuite.UI.pri`.
+- 2026-12-12: Ảnh chụp màn hình của OSMates trên `meetnote-win` bị kẹt khung hình cũ; kiểm giao diện qua UI Automation
+  (`screen_elements`, `element_action`). Kiểm bằng mắt (bố cục, màu) là việc của cổng GW1.
 - 2026-12-12: Solution dùng định dạng `.slnx` (mặc định của .NET 10): `ExamSuite.slnx` và `ExamSuite.Portable.slnx` thay
   cho `.sln` + `.slnf` của bản nháp plan.
 - 2026-12-12: Thứ tự chạy test: lõi chạy được trên Mac nếu cài .NET 10 SDK, nhưng Mac chưa cài (plan); W1 chạy trên VM.

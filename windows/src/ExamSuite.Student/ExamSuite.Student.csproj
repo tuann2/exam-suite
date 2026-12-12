@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- App Exam Suite (bản Học viên) trên Windows: không đóng gói MSIX, tự chứa .NET và Windows App Runtime (QW8).
+       CHỈ tham chiếu Core, Data, ViewModels, UI (ADR 0003; check_windows_rules.py kiểm). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
+    <RootNamespace>ExamSuite.Student</RootNamespace>
+    <AssemblyName>ExamSuite</AssemblyName>
+    <UseWinUI>true</UseWinUI>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <DefaultLanguage>vi-VN</DefaultLanguage>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+    <Product>Exam Suite</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ExamSuite.UI\ExamSuite.UI.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Đề mẫu dùng chung của repo, chép vào thư mục app (library.md, Đề mẫu). -->
+    <Content Include="$(ExamSuiteRepoRoot)\Packages\SharedFeatures\Sources\LibraryData\Resources\Samples\**\*" Exclude="**\.*">
+      <Link>Samples\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+  <!-- Publish không chép file tài nguyên gộp của app (ExamSuite.pri) cho app không đóng gói: chép từ thư mục build. -->
+  <Target Name="CopyAppPriToPublish" AfterTargets="Publish">
+    <Copy SourceFiles="$(OutDir)$(AssemblyName).pri" DestinationFolder="$(PublishDir)" Condition="Exists('$(OutDir)$(AssemblyName).pri')" />
+  </Target>
+</Project>

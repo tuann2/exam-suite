@@ -36,6 +36,10 @@ UI_PACKAGES = {"Microsoft.WindowsAppSDK", "Microsoft.Windows.SDK.BuildTools"}
 PORTABLE = {"ExamSuite.Core", "ExamSuite.Data", "ExamSuite.ViewModels", "ExamSuite.Authoring.Core", "ExamSuite.Import"}
 ADMIN_ONLY = ("ExamSuite.Authoring", "ExamSuite.Import")
 STUDENT = "ExamSuite.Student"
+UI_CODE_PROJECTS = ("ExamSuite.UI", "ExamSuite.Student", "ExamSuite.Admin")
+# Chữ cái có dấu tiếng Việt (và đ): chuỗi C# chứa chúng ở project giao diện phải lấy từ .resw.
+VIETNAMESE = re.compile(r"[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]", re.IGNORECASE)
+STRING_LITERAL = re.compile(r'\$?@?"(?:[^"\\\n]|\\.)*"')
 XAML_TEXT_ATTRS = {"Text", "Content", "Header", "PlaceholderText", "Title", "Label", "Description",
                    "ToolTipService.ToolTip", "AutomationProperties.Name", "AutomationProperties.HelpText"}
 ISOLATION_MARKER = b"ExamSuiteUITest"
@@ -132,6 +136,17 @@ def check_strings(root: Path) -> list[str]:
         for k, v in sorted({**{f'vi-VN/{a}': b for a, b in kv.items()}, **{f'en-US/{a}': b for a, b in ke.items()}}.items()):
             if not v.strip():
                 problems.append(f"{rel}: {k} rỗng")
+    for project in UI_CODE_PROJECTS:
+        for cs in (root / "src" / project).rglob("*.cs") if (root / "src" / project).exists() else []:
+            if "bin" in cs.parts or "obj" in cs.parts:
+                continue
+            for number, line in enumerate(cs.read_text(encoding="utf-8").splitlines(), 1):
+                code = line.split("//", 1)[0] if "l10n-ignore" not in line else ""
+                if code.lstrip().startswith(("///", "*")):
+                    continue
+                for literal in STRING_LITERAL.findall(code):
+                    if VIETNAMESE.search(literal):
+                        problems.append(f"{cs.relative_to(root)}:{number}: chuỗi tiếng Việt viết cứng {literal} (dùng Loc.S và .resw)")
     for xaml in root.rglob("*.xaml"):
         if "bin" in xaml.parts or "obj" in xaml.parts:
             continue
@@ -193,6 +208,7 @@ def self_test() -> list[str]:
         write(good / "src/ExamSuite.UI/Strings/vi-VN/Resources.resw", resw({"Library.Title": "Thư viện"}))
         write(good / "src/ExamSuite.UI/Strings/en-US/Resources.resw", resw({"Library.Title": "Library"}))
         write(good / "src/ExamSuite.UI/Views/A.xaml", '<Page xmlns="x" xmlns:x="y"><TextBlock x:Uid="Library" Text="{x:Bind Title}" /><TextBlock Text="12" /></Page>')
+        write(good / "src/ExamSuite.UI/Views/C.cs", 'class C { string s = Loc.S("Library.Title"); // Thư viện\n string log = "lỗi"; // l10n-ignore\n}')
         if (p := check_projects(good) + check_strings(good)):
             failures.append(f"dữ liệu đúng bị báo: {p}")
 
@@ -213,6 +229,7 @@ def self_test() -> list[str]:
         expect("thieu-khoa-en", lambda b: write(b / "src/ExamSuite.UI/Strings/en-US/Resources.resw", resw({})), check_strings)
         expect("khoa-rong", lambda b: write(b / "src/ExamSuite.UI/Strings/en-US/Resources.resw", resw({"Library.Title": " "})), check_strings)
         expect("chu-cung-xaml", lambda b: write(b / "src/ExamSuite.UI/Views/A.xaml", '<Page xmlns="x"><Button Content="Thêm đề" /></Page>'), check_strings)
+        expect("chu-viet-cung-trong-code", lambda b: write(b / "src/ExamSuite.UI/Views/B.cs", 'class B { string s = "Thêm đề"; }'), check_strings)
         expect("chu-cung-tooltip", lambda b: write(b / "src/ExamSuite.UI/Views/A.xaml", '<Page xmlns="x"><Button ToolTipService.ToolTip="Add" /></Page>'), check_strings)
 
         publish = Path(tmp, "publish")

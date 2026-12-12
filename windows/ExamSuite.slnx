@@ -5,6 +5,8 @@
     <Project Path="src/ExamSuite.Core/ExamSuite.Core.csproj" />
     <Project Path="src/ExamSuite.Data/ExamSuite.Data.csproj" />
     <Project Path="src/ExamSuite.ViewModels/ExamSuite.ViewModels.csproj" />
+    <Project Path="src/ExamSuite.UI/ExamSuite.UI.csproj" />
+    <Project Path="src/ExamSuite.Student/ExamSuite.Student.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ExamSuite.Core.Tests/ExamSuite.Core.Tests.csproj" />

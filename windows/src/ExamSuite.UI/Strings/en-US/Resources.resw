@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="App.Language" xml:space="preserve"><value>en</value></data>
+  <data name="App.Name" xml:space="preserve"><value>Exam Suite</value></data>
+  <data name="App.AdminName" xml:space="preserve"><value>Exam Suite Admin</value></data>
+  <data name="Menu.File" xml:space="preserve"><value>File</value></data>
+  <data name="Menu.View" xml:space="preserve"><value>View</value></data>
+  <data name="Menu.Attempt" xml:space="preserve"><value>Attempt</value></data>
+  <data name="Menu.Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Menu.AddExam" xml:space="preserve"><value>Add Exam…</value></data>
+  <data name="Menu.Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Menu.About" xml:space="preserve"><value>About Exam Suite</value></data>
+  <data name="Menu.Refresh" xml:space="preserve"><value>Refresh Status</value></data>
+  <data name="Menu.ZoomIn" xml:space="preserve"><value>Zoom In</value></data>
+  <data name="Menu.ZoomOut" xml:space="preserve"><value>Zoom Out</value></data>
+  <data name="Menu.ActualSize" xml:space="preserve"><value>Actual Size</value></data>
+  <data name="Menu.ReadingBackground" xml:space="preserve"><value>Reading Background</value></data>
+  <data name="Menu.QuestionPanel" xml:space="preserve"><value>Question Panel</value></data>
+  <data name="Reading.System" xml:space="preserve"><value>System</value></data>
+  <data name="Reading.White" xml:space="preserve"><value>White</value></data>
+  <data name="Reading.Sepia" xml:space="preserve"><value>Sepia</value></data>
+  <data name="Reading.SoftGray" xml:space="preserve"><value>Soft Gray</value></data>
+  <data name="Reading.Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Library.Title" xml:space="preserve"><value>Library</value></data>
+  <data name="Library.AllExams" xml:space="preserve"><value>All Exams</value></data>
+  <data name="Library.History" xml:space="preserve"><value>Attempt History</value></data>
+  <data name="Library.Search" xml:space="preserve"><value>Search by title or code</value></data>
+  <data name="Library.Sort" xml:space="preserve"><value>Sort</value></data>
+  <data name="Library.SortRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Library.SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="Library.SortLastScore" xml:space="preserve"><value>Last Score</value></data>
+  <data name="Library.Empty" xml:space="preserve"><value>The library has no exams yet. Choose Add Exam… (Ctrl+O) to pick an .exam or .oef file.</value></data>
+  <data name="Library.NoMatches" xml:space="preserve"><value>No exams match your search.</value></data>
+  <data name="Library.Welcome" xml:space="preserve"><value>Welcome to Exam Suite. Two sample exams are ready to get you started: pick one and choose Practice.</value></data>
+  <data name="Library.Practice" xml:space="preserve"><value>Practice</value></data>
+  <data name="Library.Exam" xml:space="preserve"><value>Exam</value></data>
+  <data name="Library.ViewHistory" xml:space="preserve"><value>View Attempt History</value></data>
+  <data name="Library.Locate" xml:space="preserve"><value>Locate File…</value></data>
+  <data name="Library.Remove" xml:space="preserve"><value>Remove from Library</value></data>
+  <data name="Library.Removed" xml:space="preserve"><value>Removed from the library.</value></data>
+  <data name="Library.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Library.Sample" xml:space="preserve"><value>Sample</value></data>
+  <data name="Library.Questions" xml:space="preserve"><value>{0} questions</value></data>
+  <data name="Library.Sections" xml:space="preserve"><value>{0} sections</value></data>
+  <data name="Library.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Library.PassMark" xml:space="preserve"><value>pass {0}</value></data>
+  <data name="Library.LastAttempt" xml:space="preserve"><value>Last attempt: {0} · {1}</value></data>
+  <data name="Library.Format.Oef" xml:space="preserve"><value>Open Exam Suite (.oef)</value></data>
+  <data name="Library.AddedReport" xml:space="preserve"><value>Added {0} exam(s).</value></data>
+  <data name="Library.AlreadyInLibrary" xml:space="preserve"><value>Already in the library: {0}</value></data>
+  <data name="Library.NotAdded" xml:space="preserve"><value>Couldn't add:</value></data>
+  <data name="Library.ConflictTitle" xml:space="preserve"><value>This exam is already in the library from another file</value></data>
+  <data name="Library.ConflictBody" xml:space="preserve"><value>The exam “{0}” currently uses:
+{1}
+
+New file:
+{2}</value></data>
+  <data name="Library.UseNewFile" xml:space="preserve"><value>Use New File</value></data>
+  <data name="Library.LocateWrongExam" xml:space="preserve"><value>The selected file is a different exam, so it can't replace this one.</value></data>
+  <data name="Library.SessionOpen" xml:space="preserve"><value>An attempt hasn't been submitted yet.</value></data>
+  <data name="Library.StoreRecovered" xml:space="preserve"><value>The old library store couldn't be opened, so it was renamed to {0} and a new one was created.</value></data>
+  <data name="History.Empty" xml:space="preserve"><value>No attempts yet.</value></data>
+  <data name="History.Row" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="Status.Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Status.Checking" xml:space="preserve"><value>Checking</value></data>
+  <data name="Status.Missing" xml:space="preserve"><value>File Not Found</value></data>
+  <data name="Status.Corrupt" xml:space="preserve"><value>Damaged File</value></data>
+  <data name="Status.NeedsNewerApp" xml:space="preserve"><value>Needs a Newer App</value></data>
+  <data name="Status.Invalid" xml:space="preserve"><value>Exam Has Errors</value></data>
+  <data name="Status.ReadableWithIssues" xml:space="preserve"><value>Has Errors</value></data>
+  <data name="Error.NotExamFile" xml:space="preserve"><value>{0}: not an exam file (.exam or .oef).</value></data>
+  <data name="Error.FileNotFound" xml:space="preserve"><value>Can't find the file {0}.</value></data>
+  <data name="Error.Unreadable" xml:space="preserve"><value>The file can't be read (no permission, the file is locked, or the drive was removed).</value></data>
+  <data name="Error.NotAZipArchive" xml:space="preserve"><value>The file isn't a valid exam package.</value></data>
+  <data name="Error.MissingManifest" xml:space="preserve"><value>The exam package is missing exam.json.</value></data>
+  <data name="Error.CorruptedEntry" xml:space="preserve"><value>The exam package is damaged ({0}).</value></data>
+  <data name="Error.InvalidJson" xml:space="preserve"><value>The exam content (exam.json) is invalid.</value></data>
+  <data name="Error.UnsupportedVersion" xml:space="preserve"><value>This exam needs a newer Exam Suite (format version {0}). Update Exam Suite.</value></data>
+  <data name="Error.InvalidVersion" xml:space="preserve"><value>The exam's format version is invalid.</value></data>
+  <data name="Error.UnknownFields" xml:space="preserve"><value>The exam has unsupported fields: {0}.</value></data>
+  <data name="Error.DuplicateJsonKeys" xml:space="preserve"><value>The exam has duplicate keys: {0}.</value></data>
+  <data name="Error.NullValues" xml:space="preserve"><value>The exam has null values: {0}.</value></data>
+  <data name="Error.MissingMedia" xml:space="preserve"><value>The exam package is missing images: {0}.</value></data>
+  <data name="Error.InvalidMediaPath" xml:space="preserve"><value>Invalid image paths: {0}.</value></data>
+  <data name="Error.ValidationFailed" xml:space="preserve"><value>The exam has {0} error(s); the first is at {1}.</value></data>
+  <data name="Error.DuplicateEntry" xml:space="preserve"><value>The exam package has two entries named {0}.</value></data>
+  <data name="Error.TooLarge" xml:space="preserve"><value>The exam exceeds the size limit.</value></data>
+  <data name="Error.TooDeep" xml:space="preserve"><value>The exam content is nested too deeply.</value></data>
+  <data name="Error.MigrationFailed" xml:space="preserve"><value>The exam couldn't be converted from an older version.</value></data>
+  <data name="Error.OefLegacy" xml:space="preserve"><value>This is an old .oef file (before Open Exam Suite 4). Open it in Open Exam Suite and save it again to get the new format.</value></data>
+  <data name="Error.OefMalformed" xml:space="preserve"><value>The .oef file is damaged, or isn't an Open Exam Suite exam.</value></data>
+  <data name="Error.OefNoQuestions" xml:space="preserve"><value>The .oef file has no questions.</value></data>
+  <data name="Error.OefProblem" xml:space="preserve"><value>The .oef file can't be read ({0}).</value></data>
+  <data name="Error.Generic" xml:space="preserve"><value>The exam can't be read.</value></data>
+  <data name="Error.SaveFailed" xml:space="preserve"><value>The attempt couldn't be saved to Attempt History. You can still view the results until you close the window.</value></data>
+  <data name="Error.SampleUnavailable" xml:space="preserve"><value>Couldn't create the sample exam {0}.</value></data>
+  <data name="Location.Exam" xml:space="preserve"><value>exam</value></data>
+  <data name="Location.Section" xml:space="preserve"><value>section {0}</value></data>
+  <data name="Location.Question" xml:space="preserve"><value>section {0}, question {1}</value></data>
+  <data name="Location.Option" xml:space="preserve"><value>section {0}, question {1}, option {2}</value></data>
+  <data name="PreExam.Title" xml:space="preserve"><value>Before You Start</value></data>
+  <data name="PreExam.Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="PreExam.PracticeLocked" xml:space="preserve"><value>This exam hides answers, so practice isn't available.</value></data>
+  <data name="PreExam.Candidate" xml:space="preserve"><value>Candidate name</value></data>
+  <data name="PreExam.Questions" xml:space="preserve"><value>Questions</value></data>
+  <data name="PreExam.AllQuestions" xml:space="preserve"><value>All questions</value></data>
+  <data name="PreExam.BySection" xml:space="preserve"><value>By section</value></data>
+  <data name="PreExam.Random" xml:space="preserve"><value>Random questions</value></data>
+  <data name="PreExam.RandomCount" xml:space="preserve"><value>Number of random questions</value></data>
+  <data name="PreExam.SelectAll" xml:space="preserve"><value>Select All</value></data>
+  <data name="PreExam.SelectNone" xml:space="preserve"><value>Deselect All</value></data>
+  <data name="PreExam.SectionRow" xml:space="preserve"><value>{0} ({1} questions)</value></data>
+  <data name="PreExam.ShuffleQuestions" xml:space="preserve"><value>Shuffle questions</value></data>
+  <data name="PreExam.ShuffleOptions" xml:space="preserve"><value>Shuffle answer options</value></data>
+  <data name="PreExam.TimeLimit" xml:space="preserve"><value>Time limit (minutes)</value></data>
+  <data name="PreExam.SummaryExam" xml:space="preserve"><value>{0} questions · {1} min · pass {2}</value></data>
+  <data name="PreExam.SummaryPractice" xml:space="preserve"><value>{0} questions · no time limit · pass {1}</value></data>
+  <data name="PreExam.FixedSelection" xml:space="preserve"><value>Practice incorrect questions: {0} questions</value></data>
+  <data name="PreExam.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="PreExam.Blocker.NameEmpty" xml:space="preserve"><value>Enter the candidate name.</value></data>
+  <data name="PreExam.Blocker.NoSections" xml:space="preserve"><value>Select at least one section with questions.</value></data>
+  <data name="PreExam.Blocker.RandomCount" xml:space="preserve"><value>The number of questions must be from 1 to {0}.</value></data>
+  <data name="PreExam.Blocker.TimeLimit" xml:space="preserve"><value>The time limit must be from 1 to 600 minutes.</value></data>
+  <data name="PreExam.Blocker.PracticeLocked" xml:space="preserve"><value>This exam hides answers, so practice isn't available.</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common.OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Attempt.WindowTitle" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Attempt.QuestionOf" xml:space="preserve"><value>Question {0}/{1}</value></data>
+  <data name="Attempt.ChooseN" xml:space="preserve"><value>Choose {0} answers</value></data>
+  <data name="Attempt.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Attempt.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Attempt.Flag" xml:space="preserve"><value>Flag</value></data>
+  <data name="Attempt.Unflag" xml:space="preserve"><value>Unflag</value></data>
+  <data name="Attempt.Flagged" xml:space="preserve"><value>Flagged</value></data>
+  <data name="Attempt.Check" xml:space="preserve"><value>Check Answer</value></data>
+  <data name="Attempt.Review" xml:space="preserve"><value>Review &amp; Submit</value></data>
+  <data name="Attempt.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Attempt.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Attempt.Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Attempt.PausedSleep" xml:space="preserve"><value>Paused because the computer went to sleep</value></data>
+  <data name="Attempt.Answered" xml:space="preserve"><value>Answered {0}/{1}</value></data>
+  <data name="Attempt.Correct" xml:space="preserve"><value>Correct</value></data>
+  <data name="Attempt.Incorrect" xml:space="preserve"><value>Incorrect</value></data>
+  <data name="Attempt.ResultCorrect" xml:space="preserve"><value>Correct</value></data>
+  <data name="Attempt.ResultIncorrect" xml:space="preserve"><value>Not quite</value></data>
+  <data name="Attempt.Explanation" xml:space="preserve"><value>Explanation</value></data>
+  <data name="Attempt.MinutesLeft" xml:space="preserve"><value>{0} min left</value></data>
+  <data name="Attempt.TimeUp" xml:space="preserve"><value>Time's up. Review, then choose Submit.</value></data>
+  <data name="Attempt.Elapsed" xml:space="preserve"><value>Elapsed time</value></data>
+  <data name="Attempt.Remaining" xml:space="preserve"><value>Time remaining</value></data>
+  <data name="Attempt.AbandonTitle" xml:space="preserve"><value>Your unsubmitted attempt will be lost. Abandon it?</value></data>
+  <data name="Attempt.AbandonBody" xml:space="preserve"><value>If you abandon it, nothing is saved and this attempt won't appear in Attempt History.</value></data>
+  <data name="Attempt.KeepWorking" xml:space="preserve"><value>Keep Working</value></data>
+  <data name="Attempt.Abandon" xml:space="preserve"><value>Abandon</value></data>
+  <data name="Attempt.ZoomImage" xml:space="preserve"><value>Enlarge Image</value></data>
+  <data name="Attempt.Image" xml:space="preserve"><value>Question image</value></data>
+  <data name="Attempt.CellAnswered" xml:space="preserve"><value>Question {0}, answered</value></data>
+  <data name="Attempt.CellUnanswered" xml:space="preserve"><value>Question {0}, unanswered</value></data>
+  <data name="Attempt.CellFlagged" xml:space="preserve"><value>Question {0}, flagged</value></data>
+  <data name="Attempt.Current" xml:space="preserve"><value>current</value></data>
+  <data name="Review.Title" xml:space="preserve"><value>Review &amp; Submit</value></data>
+  <data name="Review.Answered" xml:space="preserve"><value>Answered</value></data>
+  <data name="Review.Unanswered" xml:space="preserve"><value>Unanswered</value></data>
+  <data name="Review.Flagged" xml:space="preserve"><value>Flagged</value></data>
+  <data name="Review.UnansweredList" xml:space="preserve"><value>Unanswered questions</value></data>
+  <data name="Review.FlaggedList" xml:space="preserve"><value>Flagged questions</value></data>
+  <data name="Review.Back" xml:space="preserve"><value>Back to Attempt</value></data>
+  <data name="Review.Submit" xml:space="preserve"><value>Submit</value></data>
+  <data name="Review.ConfirmTitle" xml:space="preserve"><value>{0} questions are unanswered. Submit anyway?</value></data>
+  <data name="Review.ConfirmBack" xml:space="preserve"><value>Go Back</value></data>
+  <data name="Review.None" xml:space="preserve"><value>None</value></data>
+  <data name="Results.Title" xml:space="preserve"><value>Results</value></data>
+  <data name="Results.Passed" xml:space="preserve"><value>Passed</value></data>
+  <data name="Results.Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Results.Score" xml:space="preserve"><value>{0} · {1}/1000</value></data>
+  <data name="Results.PassLine" xml:space="preserve"><value>Pass mark {0}</value></data>
+  <data name="Results.Candidate" xml:space="preserve"><value>Candidate</value></data>
+  <data name="Results.Code" xml:space="preserve"><value>Exam code</value></data>
+  <data name="Results.Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="Results.SubmittedAt" xml:space="preserve"><value>Submitted</value></data>
+  <data name="Results.Time" xml:space="preserve"><value>Time taken</value></data>
+  <data name="Results.TimeOf" xml:space="preserve"><value>{0} / {1} min</value></data>
+  <data name="Results.CorrectOf" xml:space="preserve"><value>Correct answers</value></data>
+  <data name="Results.CorrectValue" xml:space="preserve"><value>{0}/{1}</value></data>
+  <data name="Results.Compare" xml:space="preserve"><value>Compared with last time</value></data>
+  <data name="Results.CompareUp" xml:space="preserve"><value>+{0}</value></data>
+  <data name="Results.CompareDown" xml:space="preserve"><value>−{0}</value></data>
+  <data name="Results.CompareSame" xml:space="preserve"><value>same</value></data>
+  <data name="Results.BySection" xml:space="preserve"><value>By section</value></data>
+  <data name="Results.SectionValue" xml:space="preserve"><value>{0}/{1} · {2}</value></data>
+  <data name="Results.NoQuestions" xml:space="preserve"><value>No questions</value></data>
+  <data name="Results.Weakest" xml:space="preserve"><value>Weakest section</value></data>
+  <data name="Results.ReviewAnswers" xml:space="preserve"><value>Review Answers</value></data>
+  <data name="Results.ReviewIncorrect" xml:space="preserve"><value>Review Incorrect</value></data>
+  <data name="Results.Retake" xml:space="preserve"><value>Retake</value></data>
+  <data name="Results.BackToLibrary" xml:space="preserve"><value>Back to Library</value></data>
+  <data name="Results.PracticeIncorrect" xml:space="preserve"><value>Practice Incorrect</value></data>
+  <data name="Results.DetailUnavailable" xml:space="preserve"><value>The details of this attempt can't be read.</value></data>
+  <data name="Results.ReviewUnavailable" xml:space="preserve"><value>Review isn't available: the exam is no longer in the library or its file can't be read.</value></data>
+  <data name="AnswerReview.Title" xml:space="preserve"><value>Answer Review</value></data>
+  <data name="AnswerReview.All" xml:space="preserve"><value>All</value></data>
+  <data name="AnswerReview.Incorrect" xml:space="preserve"><value>Incorrect</value></data>
+  <data name="AnswerReview.Unanswered" xml:space="preserve"><value>Unanswered</value></data>
+  <data name="AnswerReview.Flagged" xml:space="preserve"><value>Flagged</value></data>
+  <data name="AnswerReview.Correct" xml:space="preserve"><value>Correct</value></data>
+  <data name="AnswerReview.FilterCount" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="AnswerReview.YourAnswer" xml:space="preserve"><value>Your answer</value></data>
+  <data name="AnswerReview.CorrectAnswer" xml:space="preserve"><value>Correct answer</value></data>
+  <data name="AnswerReview.Deleted" xml:space="preserve"><value>This question has been removed from the exam.</value></data>
+  <data name="AnswerReview.Edited" xml:space="preserve"><value>This question was edited after the attempt.</value></data>
+  <data name="AnswerReview.EditedNote" xml:space="preserve"><value>Your answer isn't shown because the question was edited after the attempt.</value></data>
+  <data name="AnswerReview.Empty" xml:space="preserve"><value>No questions in this filter.</value></data>
+  <data name="AnswerReview.Row" xml:space="preserve"><value>Question {0} · {1}</value></data>
+  <data name="AnswerReview.BackToResults" xml:space="preserve"><value>Back to Results</value></data>
+  <data name="Outcome.Correct" xml:space="preserve"><value>Correct</value></data>
+  <data name="Outcome.Incorrect" xml:space="preserve"><value>Incorrect</value></data>
+  <data name="Outcome.Unanswered" xml:space="preserve"><value>Unanswered</value></data>
+  <data name="Mode.Practice" xml:space="preserve"><value>Practice</value></data>
+  <data name="Mode.Exam" xml:space="preserve"><value>Exam</value></data>
+  <data name="About.Body" xml:space="preserve"><value>Exam Suite {0}
+A multiple-choice exam practice app.
+© 2026 Nt0. Licensed under Apache-2.0.
+Uses Microsoft.Data.Sqlite, SQLitePCLRaw, SQLite, Windows App SDK.</value></data>
+</root>
