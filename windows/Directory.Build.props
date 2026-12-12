@@ -1,0 +1,19 @@
+<Project>
+  <!-- Cấu hình chung cho mọi project trong windows/ (plan-windows-v1.md Phần 2). -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Deterministic>true</Deterministic>
+    <Authors>Nt0</Authors>
+    <Copyright>© 2026 Nt0</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <!-- Đường dẫn repo để test đọc oracle tại chỗ (fixtures/, schema/, đề mẫu). -->
+    <ExamSuiteRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</ExamSuiteRepoRoot>
+  </PropertyGroup>
+</Project>

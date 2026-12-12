@@ -1,0 +1,5 @@
+# Oracle dùng chung phải giữ nguyên từng byte trên mọi máy, kể cả Windows có core.autocrlf (CI bản Windows lần đầu: git
+# đổi LF thành CRLF trong fixtures/oef/do-dai-khong-lo.oef, PR #17). Gói đề luôn là nhị phân.
+fixtures/** -text
+*.oef binary
+*.exam binary

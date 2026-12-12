@@ -1,0 +1,9 @@
+<Solution>
+  <!-- Chỉ project net10.0 thuần và test của chúng: build và test trên macOS, Linux, Windows. -->
+  <Folder Name="/src/">
+    <Project Path="src/ExamSuite.Core/ExamSuite.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ExamSuite.Core.Tests/ExamSuite.Core.Tests.csproj" />
+  </Folder>
+</Solution>

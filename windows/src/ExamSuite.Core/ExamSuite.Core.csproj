@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lõi bản Windows: chỉ BCL của .NET, không Windows SDK (plan-windows-v1.md Phần 2; ADR 0015). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ExamSuite.Core</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ExamSuite.Core.Tests" />
+  </ItemGroup>
+</Project>
