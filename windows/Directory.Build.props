@@ -16,4 +16,10 @@
     <!-- Đường dẫn repo để test đọc oracle tại chỗ (fixtures/, schema/, đề mẫu). -->
     <ExamSuiteRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</ExamSuiteRepoRoot>
   </PropertyGroup>
+  <!-- Chỉ để đo đề lớn trên bản Release tối ưu (docs/notes/windows-measurements.md): -p:ExamSuiteIsolation=true bật chế
+       độ cô lập của UI test để app không ghi vào %LocalAppData%. Bản phát hành không bật (check_windows_rules.py với tham số
+       release-dir kiểm). -->
+  <PropertyGroup Condition="'$(ExamSuiteIsolation)' == 'true'">
+    <DefineConstants>$(DefineConstants);EXAMSUITE_ISOLATION</DefineConstants>
+  </PropertyGroup>
 </Project>

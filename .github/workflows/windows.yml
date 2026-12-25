@@ -3,8 +3,11 @@ name: Windows
 # Kiểm windows/ trên runner Windows theo mỗi PR chạm windows/ hoặc oracle dùng chung (Nt0 chốt QW10 2026-12-12,
 # docs/product/plan-windows-v1.md Phần 4, ADR 0015). Check `windows` xanh trên SHA cuối là bằng chứng merge cho phần
 # luật repo + build + test của windows/. Không đổi workflow `CI` của macOS và `Android`. Tag phát hành Windows là
-# `windows-v*` (W5 thêm job đóng gói khi gắn tag).
+# `windows-v*` (do Nt0 gắn, docs/process/windows-release.md): job `release` đóng .zip và bộ cài của hai bản cho x64 và
+# arm64 rồi tạo GitHub Release dạng Pre-release (QW8).
 on:
+  push:
+    tags: ["windows-v*"]
   pull_request:
     paths:
       - "windows/**"
@@ -23,6 +26,7 @@ permissions:
 
 jobs:
   windows:
+    if: github.event_name != 'push'
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -39,17 +43,22 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('windows/Directory.Packages.props', 'windows/**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
-      - name: Luật repo, test, build app, đóng .zip x64
+      - name: Cài Inno Setup nếu runner chưa có
         shell: pwsh
-        run: windows/scripts/check_windows.ps1 -Rid win-x64 -Package
-      - name: Đóng .zip arm64
+        run: windows/scripts/install_inno.ps1
+      - name: Luật repo, test, build app, đóng .zip và bộ cài x64
         shell: pwsh
-        run: windows/scripts/check_windows.ps1 -Rid win-arm64 -Package
-      - name: Tải .zip bản Học viên và bản Admin
+        run: windows/scripts/check_windows.ps1 -Rid win-x64 -Package -Installer
+      - name: Đóng .zip và bộ cài arm64
+        shell: pwsh
+        run: windows/scripts/check_windows.ps1 -Rid win-arm64 -Package -Installer
+      - name: Tải .zip và bộ cài của bản Học viên và bản Admin
         uses: actions/upload-artifact@v4
         with:
           name: ExamSuite-windows-zip
-          path: windows/artifacts/*.zip
+          path: |
+            windows/artifacts/*.zip
+            windows/artifacts/*-setup.exe
           retention-days: 14
       - name: Báo cáo khi thất bại
         if: failure()
@@ -58,3 +67,65 @@ jobs:
           name: windows-test-results
           path: windows/**/TestResults/
           retention-days: 7
+
+  # Tag windows-v<phiên bản>[-nhãn] (Nt0 gắn trên commit của main đã qua cổng GW3): phiên bản phải khớp <Version> của hai
+  # project app, không thì dừng trước khi build. Release là Pre-release, ghi chú lấy từ mục cùng phiên bản của
+  # windows/CHANGELOG.md. Chưa ký mã (QW8).
+  release:
+    name: Bộ cài và GitHub Release (tag windows-v*)
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/windows-v')
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: windows/global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tag phải khớp Version của hai app
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = $env:TAG -replace '^windows-v', ''
+          $base = ($version -split '-')[0]
+          foreach ($p in 'windows/src/ExamSuite.Student/ExamSuite.Student.csproj', 'windows/src/ExamSuite.Admin/ExamSuite.Admin.csproj') {
+            $declared = ([xml](Get-Content $p)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+            if ($declared -ne $base) { throw "Tag $env:TAG không khớp Version $declared của ${p}: không build, không tạo Release" }
+          }
+          "Tag $env:TAG khớp Version $base"
+      - name: Cài Inno Setup nếu runner chưa có
+        shell: pwsh
+        run: windows/scripts/install_inno.ps1
+      - name: Đóng .zip và bộ cài x64
+        shell: pwsh
+        run: windows/scripts/check_windows.ps1 -Rid win-x64 -Package -Installer
+      - name: Đóng .zip và bộ cài arm64
+        shell: pwsh
+        run: windows/scripts/check_windows.ps1 -Rid win-arm64 -Package -Installer
+      - name: Tạo GitHub Release (Pre-release)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = $env:TAG -replace '^windows-v', ''
+          $base = ($version -split '-')[0]
+          $notes = New-Object System.Collections.Generic.List[string]
+          $found = $false
+          foreach ($line in Get-Content -Encoding utf8 windows/CHANGELOG.md) {
+            if ($line.StartsWith("## [$base]")) { $found = $true; continue }
+            if ($found -and $line.StartsWith('## [')) { break }
+            if ($found) { $notes.Add($line) }
+          }
+          if ($notes.Count -eq 0) { $notes.Add('Xem windows/CHANGELOG.md.') }
+          $notes.Add('')
+          $notes.Add('Cài đặt: docs/install-windows.md. Bản chưa ký mã: SmartScreen sẽ cảnh báo (More info → Run anyway).')
+          Set-Content -Encoding utf8 release-notes.md $notes
+          $assets = Get-ChildItem windows/artifacts -File | Where-Object { $_.Name -like '*.zip' -or $_.Name -like '*-setup.exe' } | ForEach-Object { $_.FullName }
+          if ($assets.Count -ne 8) { throw "Cần 8 file (2 bản × 2 kiến trúc × .zip và bộ cài), có $($assets.Count)" }
+          gh release create $env:TAG --prerelease --title "Exam Suite cho Windows $version" --notes-file release-notes.md @assets

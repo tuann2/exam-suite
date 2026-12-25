@@ -15,6 +15,7 @@
     <SelfContained>true</SelfContained>
     <DefaultLanguage>vi-VN</DefaultLanguage>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <Version>0.1.0</Version>
     <Product>Exam Suite Admin</Product>
   </PropertyGroup>
@@ -37,4 +38,10 @@
   <Target Name="CopyAppPriToPublish" AfterTargets="Publish">
     <Copy SourceFiles="$(OutDir)$(AssemblyName).pri" DestinationFolder="$(PublishDir)" Condition="Exists('$(OutDir)$(AssemblyName).pri')" />
   </Target>
+  <ItemGroup>
+    <!-- Giấy phép đi kèm app (ADR 0001, W5): LICENSE, NOTICE của repo và thông báo bên thứ ba của bản Windows. -->
+    <Content Include="$(ExamSuiteRepoRoot)\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(ExamSuiteRepoRoot)\NOTICE" Link="NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(ExamSuiteRepoRoot)\windows\THIRD_PARTY_NOTICES.md" Link="THIRD_PARTY_NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

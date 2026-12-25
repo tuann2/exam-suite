@@ -20,14 +20,10 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-#if DEBUG
-        const bool debugBuild = true;
-#else
-        const bool debugBuild = false;
-#endif
         try
         {
-            _shell = new AppShell(AppVariant.Student, AppDataPaths.Default(AppVariant.Student, debugBuild), Environment.GetCommandLineArgs().Skip(1).ToList());
+            var options = AppLaunch.Options;
+            _shell = new AppShell(AppVariant.Student, options.DataDirectory, options.Files);
             _shell.Launch();
             StartupLog.Write("Launch xong");
         }

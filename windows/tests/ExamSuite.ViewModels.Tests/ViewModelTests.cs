@@ -147,6 +147,23 @@ public class ContrastTests
         }
         Assert.True(Rgb.Contrast(p.Border, p.Background) >= 1.2);
     }
+
+    [Theory]
+    [InlineData(0x000000u, 0xFFFFFFu, 0xFFFF00u, true)]  // Night sky / Aquatic kiểu nền tối
+    [InlineData(0xFFFAEFu, 0x202020u, 0x1C5E75u, false)] // Desert kiểu nền sáng
+    public void Contrast_themes_dùng_màu_hệ_thống_không_pha_nền(uint window, uint text, uint hotlight, bool dark)
+    {
+        var p = ReadingPalette.Contrast(Rgb.Hex(window), Rgb.Hex(text), Rgb.Hex(hotlight));
+        Assert.True(p.IsContrast);
+        Assert.Equal(dark, p.IsDark);
+        Assert.Equal(Rgb.Hex(window), p.Background);
+        Assert.Equal(p.Background, p.SelectedOptionBackground);
+        Assert.Equal(p.Background, p.ExplanationBackground);
+        Assert.Equal(p.Background, p.Tinted(p.Positive));
+        foreach (var tone in new[] { p.Text, p.SecondaryText, p.Positive, p.Critical, p.Warning, p.Border }) Assert.Equal(Rgb.Hex(text), tone);
+        Assert.Equal(Rgb.Hex(hotlight), p.Accent);
+        Assert.False(ReadingPalette.White.IsContrast);
+    }
 }
 
 public class LibraryViewModelTests

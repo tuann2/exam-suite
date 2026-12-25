@@ -59,6 +59,7 @@ public static class Pickers
 {
     public static async Task<IReadOnlyList<string>> PickExamFilesAsync(Window owner, bool multiple)
     {
+        if (PickerOverride.ChosenFile is { } chosen) return [chosen];
         var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
         picker.FileTypeFilter.Add(".exam");
         picker.FileTypeFilter.Add(".oef");

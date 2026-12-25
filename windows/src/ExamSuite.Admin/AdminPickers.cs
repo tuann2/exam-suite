@@ -1,3 +1,4 @@
+using ExamSuite.UI.Infrastructure;
 using Microsoft.UI.Xaml;
 using Windows.Storage.Pickers;
 
@@ -14,6 +15,7 @@ public static class AdminPickers
 
     public static async Task<string?> PickImportFileAsync(Window owner)
     {
+        if (PickerOverride.ChosenFile is { } chosen) return chosen;
         var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
         foreach (var ext in ImportExtensions) picker.FileTypeFilter.Add(ext);
         Attach(picker, owner);
@@ -23,6 +25,7 @@ public static class AdminPickers
 
     public static async Task<string?> PickExamToEditAsync(Window owner)
     {
+        if (PickerOverride.ChosenFile is { } chosen) return chosen;
         var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
         picker.FileTypeFilter.Add(".exam");
         Attach(picker, owner);
@@ -32,6 +35,7 @@ public static class AdminPickers
 
     public static async Task<string?> PickImageAsync(Window owner)
     {
+        if (PickerOverride.ChosenFile is { } chosen) return chosen;
         var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary, ViewMode = PickerViewMode.Thumbnail };
         foreach (var ext in ImageExtensions) picker.FileTypeFilter.Add(ext);
         Attach(picker, owner);
@@ -42,6 +46,7 @@ public static class AdminPickers
     /// <summary>Lưu thành: chọn chỗ và tên file <c>.exam</c>; <c>null</c> nếu huỷ.</summary>
     public static async Task<string?> PickSaveLocationAsync(Window owner, string suggestedFileName)
     {
+        if (PickerOverride.ChosenFile is { } chosen) return chosen;
         var picker = new FileSavePicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary, SuggestedFileName = Path.GetFileNameWithoutExtension(suggestedFileName), DefaultFileExtension = ".exam" };
         picker.FileTypeChoices.Add(AdminLoc.S("Admin.ExamFileType"), [".exam"]);
         Attach(picker, owner);
