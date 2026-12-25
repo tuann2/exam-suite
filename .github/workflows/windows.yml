@@ -95,7 +95,7 @@ jobs:
           $base = ($version -split '-')[0]
           foreach ($p in 'windows/src/ExamSuite.Student/ExamSuite.Student.csproj', 'windows/src/ExamSuite.Admin/ExamSuite.Admin.csproj') {
             $declared = ([xml](Get-Content $p)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-            if ($declared -ne $base) { throw "Tag $env:TAG không khớp Version $declared của $p: không build, không tạo Release" }
+            if ($declared -ne $base) { throw "Tag $env:TAG không khớp Version $declared của ${p}: không build, không tạo Release" }
           }
           "Tag $env:TAG khớp Version $base"
       - name: Cài Inno Setup nếu runner chưa có
